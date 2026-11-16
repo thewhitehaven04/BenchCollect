@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+dist/
+.pnpm-store/
+
+# Env and local secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+.venv/
+*.pyc
+
+# .NET
+bin/
+obj/
+
+# Local tooling
+.idea/
+.vscode/
