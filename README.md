@@ -17,33 +17,37 @@ no UI yet.
   request budget.
 - [`docs/plan.md`](docs/plan.md) — phases, canonical model, fetch policy, proof strategy,
   risks.
+- [`docs/decisions.md`](docs/decisions.md) — every decision with its rejected alternatives
+  and the measurements behind it, plus the measurement method and its failure modes.
 - [`docs/progress.md`](docs/progress.md) — phase status, checklists, dated log.
 
 ## Layout, as it is built
 
 ```
-docs/                 scope, progress, per-source notes
-tests/fixtures/       hand-captured source pages, the offline corpus
-src/
-  BenchCollect.sln
-  BenchCollect.Core/      fetch policy, cache, adapters, canonical model, SQL access
-  BenchCollect.Api/       ASP.NET Core minimal API
-  BenchCollect.Ingest/    console app: audit, ingest, reparse, verify
-  BenchCollect.Tests/     fixtures, mocked transport, schema assertions
-web/                  Vue 3 + Vite SPA, typed client generated from OpenAPI
+BenchCollect.sln
+docs/                   scope, stack, decisions, plan, sources, progress
+db/migrations/          plain SQL, applied by DbUp, zero-padded names
+src/BenchCollect.Core/      fetch policy, raw store, adapters, canonical model, SQL
+src/BenchCollect.Api/       minimal API, OpenAPI document, serves the SPA from wwwroot
+src/BenchCollect.Ingest/    console app: migrate, discover, fetch, parse, derive, audit
+tests/BenchCollect.Tests/   xUnit v3
+tests/fixtures/             captured source files, the offline corpus
+web/                        Vue 3 + Vite SPA, typed client generated from OpenAPI
 ```
 
 ## Data sources
 
-- SPEC CPU 2026 — published results, HTML tables, complete.
-- Geekbench 7 and 6 — sampled by curated chip list.
+- SPEC CPU 2026 — published results, one `.csv` per result carrying values, configuration
+  and compiler flags, complete.
+- Geekbench 7 and 6 — sampled by curated chip list; parked on a managed challenge.
 
 Blender Open Data is out of scope. GPU benchmarks are out of scope. See
 `docs/scope.md` for the reasoning.
 
 ## Ingestion rules
 
-Requests are polite by design: one at a time per host, a five-second floor between
-requests, `robots.txt` honoured, `429` ends that host for the night. A full first
-ingest spans several nightly runs. Raw payloads are cached so parser fixes never
-refetch.
+Requests are polite by design: one at a time per host, a fifteen-second floor between
+requests, `robots.txt` honoured, `429` ends that host for the night. A full first ingest is
+768 requests, about three hours. Raw payloads are cached under a mirrored path so parser
+fixes never refetch; a write-once content hash proves the cache still matches what was
+parsed.

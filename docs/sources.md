@@ -29,6 +29,75 @@ Disallow: /search
 No `Crawl-delay` directive. `geekbench.com` has no search disallows; it is the marketing
 host and is not a data source.
 
+### Listing surface, observed
+
+Captured 2026-11-16 from a real browser session, before the challenge dropped it.
+
+| Element | Shape |
+|---|---|
+| Latest results | `/v7/cpu`, 30 result links per page |
+| Pagination | `/v7/cpu?page=N`, links to page 100 present |
+| Sort variants | `/v7/cpu/singlecore`, `/v7/cpu/multicore` |
+| Result page | `/v7/cpu/<id>`, IDs are sequential integers (896723 and downward at audit time) |
+| Row fields | System, chip with clock and core count, platform, upload date, single and multi score |
+| Device charts | `/processor-benchmarks`, `/android-benchmarks`, `/ios-benchmarks`, `/mac-benchmarks` |
+| Search | `/search` and `/v7/*/search`, disallowed by robots.txt and unused |
+
+Sequential IDs mean enumeration does not depend on search. It does depend on the listing
+pages for chip attribution, since IDs carry no chip information.
+
+### Challenge behaviour, observed
+
+- First navigation to `/v7/cpu` passed after the browser ran the challenge bundle.
+- A second navigation, same browser and IP, was challenged again and did not resolve.
+  The tab session was then lost and the browser reported no page.
+- Conclusion: the bot score sits near the boundary. Success is probabilistic per
+  navigation, and a challenge can terminate a run rather than merely delay it.
+- `/session/new` is challenged as well, so authorisation sits behind the wall rather
+  than in front of it. A Geekbench account session cannot bypass `cf_clearance`.
+- Headed Chrome driven over CDP fails: `navigator.webdriver` is `true`, which the score
+  reads. Passing would require suppressing automation flags, i.e. fingerprint forgery,
+  which the policy excludes.
+- Not attempted, and not to be attempted: entering account credentials through
+  automation, patching navigator properties, stealth plugins, proxy rotation.
+  Remaining non-forging option: the operator drives their own Chrome, clears the
+  challenge manually, and the collector attaches to that cleared session at human pace.
+  Grey, occasional batches only, never a scheduled job.
+
+### Operator decision
+
+Browser-driven collection is explicitly permitted by the project owner, with these limits:
+human pace, one page at a time, no parallel tabs, no challenge-solving services, no proxy
+rotation, no TLS or header forgery beyond using a stock browser, and no visits to paths
+disallowed by `robots.txt`. A challenge that does not pass on its own stops the run; it is
+never retried in a loop and never solved by automation.
+
+Design consequence: the browser transport is a last-resort source, collected in small
+sampled batches, and the project must work with SPEC alone if Geekbench batches fail.
+
+### Plain HTTP client, blocked
+
+Checked 2026-11-16 with a plain HTTP client and an identifying user agent.
+
+| Request | Result |
+|---|---|
+| `GET /v7/cpu` | `403`, `cf-mitigated: challenge`, "Just a moment..." interstitial |
+| `GET /v7/cpu/1` | `403` |
+| `GET /robots.txt` | `200` (Cloudflare always exposes robots.txt) |
+
+The zone is behind a Cloudflare managed challenge: a JavaScript challenge that needs a
+real browser bundle to solve. This is not a rate limit and not a header or user-agent
+check, so politeness settings cannot fix it.
+
+Automated collection by a plain client would require circumvention: TLS fingerprint
+spoofing, or a browser patched to hide its automation. Both are excluded by policy.
+
+**Status:** the operator permits browser-driven collection, but every automated attempt
+so far has been blocked — plain client, headed Chrome over CDP, and logged-out session
+pages alike. The remaining non-forging option needs a human-cleared browser session and
+yields occasional batches, not a scheduled crawl. Until that is proven, Geekbench is
+treated as unavailable and SPEC carries the project.
+
 ### Consequences
 
 - Search endpoints must not be used. Longest-match precedence makes the `Disallow`
@@ -39,7 +108,7 @@ host and is not a data source.
   curated chip list resolved against individual result pages. To be determined in
   phase 0; if no usable frame exists, coverage narrows to listing-page depth or we ask
   Geekbench for API access.
-- Self-imposed rules, not site requirements: one request per host per five seconds,
+- Self-imposed rules, not site requirements: one request per host per fifteen seconds,
   identifiable user agent, and no wholesale republishing of the result set. Nothing in
   `robots.txt` or the content signals proscribes redistribution; that caution comes from
   ordinary copyright and, in the EU, the sui generis database right on the compilation.
@@ -48,10 +117,84 @@ host and is not a data source.
 
 ### To confirm in phase 0
 
-- Which non-search paths enumerate results per device in v7 and v6.
-- Whether the v7 listing pages paginate, and by what parameter.
-- Cloudflare behaviour under plain HTTP clients: expect challenges, do not circumvent.
+- Whether any sanctioned access exists: Geekbench licensed data or a Browser API. Enquire
+  before closing the source permanently.
+- Whether a small, human-captured snapshot is acceptable as reference rows. It would not
+  be a crawl, and it would not be fresh.
 
 ## SPEC CPU 2026
 
-Not yet audited.
+Audited 2026-11-16. Host: `www.spec.org`, plain Apache, no bot protection, HTTP 200 for all
+static paths.
+
+### robots.txt
+
+```
+User-agent: *
+Crawl-delay: 5
+Disallow: /cgi-bin/
+Disallow: /includes/
+Disallow: /auto/
+Disallow: *.txt.rev*
+Disallow: /gwpg/*eadme.txt
+Disallow: /jhtest/
+Disallow: /cpu2006/publications/SIGARCH-2007-03/
+Disallow: /forums/
+```
+
+Consequences:
+
+- **`/cgi-bin/` is disallowed** — the `osgresults` query CGI is explicitly "not intended for
+  non-interactive use". The collector must not use it, even though it accepts a plain form
+  POST and offers `format=csvdump`. It was probed during the audit before this file was
+  read; it is off limits from here on.
+- `Crawl-delay: 5` is published, so the project floor doubles it to **10 seconds** per
+  request on this host.
+- The static results tree is allowed, and that is the whole ingestion path.
+
+### Allowed structure
+
+| Path | Content |
+|---|---|
+| `/cpu2026/results/` | Quarter index: `res2026q2`, `res2026q3`, `res2026q4` |
+| `/cpu2026/results/res2026qN/` | One row per published result, linking `.csv`, `.txt`, `.cfg`, `.html`, `.pdf`, `.ps` |
+| `.../<id>.csv` | Full results table: benchmark, base and peak threads, run time, ratio, selected flag, iteration rows, hardware and software disclosure, compiler flags |
+| `.../<id>.txt` | Summary table plus hardware and software disclosure: CPU name, memory population, compiler and category, OS, BIOS settings, environment variables |
+| `.../<id>.cfg` | Full run configuration, ~80 KB: compiler name and version, flags, harness invocation |
+
+Result file names are `cpu2026-YYYYMMDD-NNNNN.{csv,txt,cfg,html,pdf,ps}`, one per published
+result, immutable once published.
+
+### Counts, observed
+
+| Quarter | Results |
+|---|---|
+| `res2026q2` | 289 |
+| `res2026q3` | 210 |
+| `res2026q4` | 265 |
+| **Total** | **764** |
+
+### Budget
+
+| Item | Requests |
+|---|---|
+| Quarter indexes | 4 |
+| Per result: `.csv` only | 764 |
+| **Total** | **768** |
+
+Everything the canonical model needs is in the `.csv`: metrics, the hardware and software
+disclosure (CPU name, memory population, OS), and compiler flags. `.txt` and `.cfg` are
+therefore not fetched. At the 15-second floor that is about **3 hours 12 minutes**, one
+evening rather than an overnight run.
+
+Earlier versions of this budget fetched `.csv` and `.cfg` together, 1 532 requests and
+~6 h 23 min. The reduction is a source fact, not a policy change: the flags turned out to be
+in the CSV. If a future field is only in `.txt` or `.cfg`, adding that file costs 764
+requests and a revised budget.
+
+### Parsing consequence
+
+The primary path is delimited data, not HTML: one `.csv` per result carrying numbers,
+configuration and compiler flags. AngleSharp is needed only for the quarter index pages,
+which are small and rarely change. The earlier plan of scraping HTML result tables is
+withdrawn — strictly more work and more fragile.
