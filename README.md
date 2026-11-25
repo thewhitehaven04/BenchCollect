@@ -4,8 +4,8 @@ Collects publicly available CPU benchmark results (SPEC CPU, Geekbench) into one
 queryable model with preserved provenance, and serves them to a local dashboard for
 comparison and analysis.
 
-Current state: repository skeleton and project documents only. No ingestion, no API,
-no UI yet.
+Current state: solution skeleton, schema migrations, offline audit and fetch policy
+in place. No parser, loader, API data endpoint or UI yet.
 
 ## Documents
 
@@ -44,10 +44,29 @@ web/                        Vue 3 + Vite SPA, typed client generated from OpenAP
 Blender Open Data is out of scope. GPU benchmarks are out of scope. See
 `docs/scope.md` for the reasoning.
 
+## Ingest commands
+
+```
+dotnet run --project src/BenchCollect.Ingest -- migrate [--connection <string>] [--migrations <dir>]
+dotnet run --project src/BenchCollect.Ingest -- audit   [--fixtures <dir>]
+```
+
+`migrate` applies `db/migrations/*.sql` with DbUp; running it twice is a no-op.
+`audit` prints the request plan from the captured quarter indexes and never touches
+the network.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | `migrate` failed; DbUp's error is on stderr |
+| 2 | Unknown command; usage text is on stderr |
+| 3 | `audit` found no quarter index in the fixtures directory |
+| 4 | `audit` found duplicate `.csv` links in a quarter index |
+
 ## Ingestion rules
 
 Requests are polite by design: one at a time per host, a fifteen-second floor between
 requests, `robots.txt` honoured, `429` ends that host for the night. A full first ingest is
-805 requests, about three and a half hours. Raw payloads are cached under a mirrored path so
+805 requests, about 3 h 21 min. Raw payloads are cached under a mirrored path so
 parser fixes never refetch; a write-once content hash proves the cache still matches what was
 parsed.
