@@ -1,0 +1,4 @@
+vendor,model,family,codename,segment,isa,cores,threads,base_mhz,boost_mhz,socket,part_number,launch_date,source_url,aliases
+amd,AMD EPYC 9965,EPYC,,server,x86-64,192,384,2250,3700,,,,https://www.spec.org/cpu2026/results/res2026q3/cpu2026-20260805-00416.csv,
+amd,AMD EPYC 9976,EPYC,,server,x86-64,256,512,2550,4100,,,,https://www.spec.org/cpu2026/results/res2026q4/cpu2026-20261103-00870.csv,
+intel,Xeon 6315P,Xeon,,server,x86-64,4,,2800,4700,,,,https://www.spec.org/cpu2026/results/res2026q3/cpu2026-20260629-00323.csv,

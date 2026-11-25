@@ -24,6 +24,50 @@
           }
         }
       }
+    },
+    "/api/observations": {
+      "get": {
+        "tags": [
+          "BenchCollect.Api"
+        ],
+        "operationId": "listObservations",
+        "parameters": [
+          {
+            "name": "benchmarkCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Observation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -36,6 +80,88 @@
         "properties": {
           "status": {
             "type": "string"
+          }
+        }
+      },
+      "Observation": {
+        "required": [
+          "benchmarkCode",
+          "level",
+          "mode",
+          "cpuModel",
+          "vendorTerm",
+          "platformModel",
+          "value",
+          "workers",
+          "quarter",
+          "resultKey",
+          "sourceUrl",
+          "contentHash"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkCode": {
+            "type": "string"
+          },
+          "level": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cpuModel": {
+            "type": "string"
+          },
+          "vendorTerm": {
+            "type": "string"
+          },
+          "platformModel": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "workers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "quarter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resultKey": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "contentHash": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }

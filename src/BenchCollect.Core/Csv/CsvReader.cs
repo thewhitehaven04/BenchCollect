@@ -1,12 +1,12 @@
-namespace BenchCollect.Core.Sources.Spec2026;
+namespace BenchCollect.Core.Csv;
 
-/// <summary>Malformed CSV: unclosed quote, or a row that cannot be understood.</summary>
-public sealed class SpecCsvFormatException(string message) : Exception(message);
+/// <summary>Malformed CSV: an unclosed quote.</summary>
+public sealed class CsvFormatException(string message) : Exception(message);
 
 /// <summary>
-/// Minimal RFC 4180 reader. SPEC uses quoted fields containing commas and
-/// doubled quotes; the truncated fixture must fail here rather than produce a
-/// short row that later looks plausible.
+/// Minimal RFC 4180 reader. Quoted fields may contain commas, newlines and
+/// doubled quotes. An unclosed quote fails loudly rather than yielding a short
+/// row that later looks plausible.
 /// </summary>
 public static class CsvReader
 {
@@ -85,7 +85,7 @@ public static class CsvReader
 
         if (inQuotes)
         {
-            throw new SpecCsvFormatException($"unclosed quote, file ends inside row {rowNumber}");
+            throw new CsvFormatException($"unclosed quote, file ends inside row {rowNumber}");
         }
 
         if (field.Length > 0 || fields.Count > 0)

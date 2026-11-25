@@ -223,3 +223,10 @@ A viewer can follow any charted value back to its source record.
   disclosure with its continuation lines (the `00323` memory and OS fields wrap). Six
   parser tests cover base+peak, base-only, the speed layout where `# Threads` and `Ratio`
   replace `# Copies` and `Rate`, and both malformed cases. Suite: 16 unit tests, offline.
+- 2026-11-25 — Frontend plan extended with a shared component layer above the shadcn-vue
+  primitives: tabs, navigation, buttons, form controls and charts, plus one filter bar,
+  one provenance link and one set of loading, empty and error states. Charts are named the
+  critical piece because every screen reads through them. Its boundary and props are
+  settled while the first two screens are built, and phase 4's exit criteria now forbid
+  screen-local markup that duplicates the layer. Recorded as an open decision in
+  `scope.md`; no frontend code written. TanStack Query remains the data layer per D9.

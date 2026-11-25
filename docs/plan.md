@@ -135,8 +135,16 @@ version.
 Comparison view, chip detail, filters, linked selection across charts. Charts are a
 hand-written D3 layer: scales and layout from D3 submodules, DOM from Vue.
 
+A shared component layer sits above the shadcn primitives and the hand-written table,
+card, badge and skeleton. It covers tabs, navigation, buttons, form controls and charts —
+the chart layer is the load-bearing part — plus one filter bar, one provenance link and one
+set of loading, empty and error states. Screens compose that layer rather than repeating
+markup or styles. Which components belong in it, and their props, is settled while the
+first two screens are built, not in advance.
+
 Exit criteria: provenance is one click from any value; the shell renders a few thousand
-rows without blocking the main thread; each chart renders within its own view chunk.
+rows without blocking the main thread; each chart renders within its own view chunk; no
+screen-local markup duplicates a component from the shared layer.
 
 ### Phase 5 — Operations
 

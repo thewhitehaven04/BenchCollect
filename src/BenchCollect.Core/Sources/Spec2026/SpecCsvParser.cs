@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using BenchCollect.Core.Csv;
 
 namespace BenchCollect.Core.Sources.Spec2026;
+
+/// <summary>Result file is not a SPEC CPU 2026 submission the parser understands.</summary>
+public sealed class SpecCsvFormatException(string message) : Exception(message);
 
 public enum SpecComponent
 {
@@ -59,7 +63,15 @@ public static partial class SpecCsvParser
 {
     public static SpecSubmission Parse(string csv, string resultKey)
     {
-        var rows = CsvReader.Read(csv);
+        IReadOnlyList<IReadOnlyList<string>> rows;
+        try
+        {
+            rows = CsvReader.Read(csv);
+        }
+        catch (CsvFormatException exception)
+        {
+            throw new SpecCsvFormatException($"{resultKey}: {exception.Message}");
+        }
 
         var (component, mode) = ReadTitle(rows, resultKey);
 

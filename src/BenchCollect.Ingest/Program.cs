@@ -1,6 +1,7 @@
-﻿using BenchCollect.Ingest;
+﻿using BenchCollect.Core.Curation;
+using BenchCollect.Core.Ingest;
+using BenchCollect.Ingest;
 using DbUp;
-using DbUp.Engine;
 
 return Run(args);
 
@@ -14,16 +15,15 @@ static int Run(string[] args)
         "audit" => Audit.Run(
             Argument(args, "--fixtures") ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026"),
             Audit.FloorFromEnvironment()),
+        "curate" => Curate(args),
+        "load" => Load(args),
         _ => Usage(),
     };
 }
 
 static int Migrate(string[] args)
 {
-    var connectionString = Argument(args, "--connection")
-        ?? Environment.GetEnvironmentVariable("BENCHCOLLECT_DB")
-        ?? "Host=localhost;Port=55432;Database=benchcollect;Username=benchcollect;Password=benchcollect";
-
+    var connectionString = ConnectionString(args);
     var scripts = Argument(args, "--migrations")
         ?? Path.Combine(RepositoryRoot(), "db", "migrations");
 
@@ -46,6 +46,52 @@ static int Migrate(string[] args)
     Console.WriteLine("migrate: up to date");
     return 0;
 }
+
+static int Load(string[] args)
+{
+    var fixtures = Argument(args, "--fixtures")
+        ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026");
+    var csvPaths = Directory.GetFiles(fixtures, "cpu2026-*.csv")
+        .Where(path => !path.EndsWith(".malformed.csv", StringComparison.Ordinal));
+
+    var summary = new SpecLoader(ConnectionString(args))
+        .LoadAsync(csvPaths)
+        .GetAwaiter()
+        .GetResult();
+
+    Console.WriteLine($"load: {summary.Loaded} loaded, {summary.Skipped} skipped, {summary.Unmatched} unmatched");
+    return summary.Unmatched == 0 ? 0 : 5;
+}
+
+static int Curate(string[] args)
+{
+    var action = args.ElementAtOrDefault(1);
+    if (action is not ("apply" or "export"))
+    {
+        return Usage();
+    }
+
+    var directory = Argument(args, "--dir")
+        ?? Path.Combine(RepositoryRoot(), "db", "curation");
+    var service = new CurationService(ConnectionString(args));
+
+    if (action == "apply")
+    {
+        service.ApplyAsync(directory).GetAwaiter().GetResult();
+    }
+    else
+    {
+        service.ExportAsync(directory).GetAwaiter().GetResult();
+    }
+
+    Console.WriteLine($"curate {action}: {directory}");
+    return 0;
+}
+
+static string ConnectionString(string[] args) =>
+    Argument(args, "--connection")
+    ?? Environment.GetEnvironmentVariable("BENCHCOLLECT_DB")
+    ?? "Host=localhost;Port=55432;Database=benchcollect;Username=benchcollect;Password=benchcollect";
 
 static string? Argument(string[] args, string name)
 {
@@ -72,6 +118,8 @@ static int Usage()
 
           migrate [--connection <string>] [--migrations <dir>]
           audit   [--fixtures <dir>]
+          curate  apply|export [--dir <dir>]
+          load    [--fixtures <dir>]
         """);
     return 2;
 }
