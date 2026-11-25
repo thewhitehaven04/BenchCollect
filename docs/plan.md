@@ -241,9 +241,10 @@ The floor is **15 seconds per host**, operator-set on 2026-11-16.
   bot protection.
 - Every run records its request count.
 
-Consequence: a full first ingest is **768 requests, about three hours** at the floor — one
-evening, not several nights. The rate is unchanged; the request count fell because the
-source carries everything in one CSV per result.
+Consequence: a full first ingest is **805 requests, about three hours twenty minutes** at
+the floor — one evening, not several nights. The rate is unchanged; the request count fell
+because the source carries everything in one CSV per result. The count moves with the open
+quarter, so audit compares against the captured indexes rather than a constant.
 
 ## Proof
 

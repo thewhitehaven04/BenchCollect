@@ -102,7 +102,7 @@ the parse and the normalisation exist once.
 - **SQLite.** Genuinely close: one file, zero operations, WAL fits one writer and many
   readers. Rejected on D16, mainly so the SQL and the engine match what .NET work uses.
 - **Regex instead of an HTML parser.** Three index pages, but a regex that silently matches
-  250 of 289 links is the failure mode the project most wants to avoid (D18).
+  250 of 302 links is the failure mode the project most wants to avoid (D18).
 - **Native AOT.** Would cut the 27 MB trimmed publish further, but Dapper maps by
   reflection and would need hand-written mappers for no benefit at this size (D14).
 

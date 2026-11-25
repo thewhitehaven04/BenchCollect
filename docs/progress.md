@@ -19,8 +19,10 @@ done.
 
 - [x] `docs/sources.md`: SPEC result URL structure and pagination, Geekbench result and
       search URL shapes, both terms of service, both `robots.txt`, per-host request budget.
-- [ ] `tests/fixtures/`: hand-captured pages for both sources, including one malformed
-      SPEC table.
+- [x] `tests/fixtures/spec2026/`: `robots.txt`, three quarter indexes, two result CSVs and
+      one truncated copy, each with a `.url` sidecar, plus a README of counts and hashes.
+- [ ] Geekbench fixtures: none yet. The source sits behind a challenge, so phase 2 decides
+      whether a human-cleared batch is worth taking.
 - [x] Schema design closed: twenty-eight tables, eighteen enum types, append-only scoped to
       `measurement`, views for current state and quality (§ `plan.md`, D22–D34).
 - [ ] `db/migrations/0001_init.sql` and `0002_seed_reference.sql`, applied by DbUp.
@@ -178,3 +180,12 @@ A viewer can follow any charted value back to its source record.
   `btrim` on alias keys, and scoping append-only to `measurement`. Rejected a false FD (`result_date → quarter`), a suite-identity finding that
   ignored per-suite tables, and a separator rule that would break phrase aliases. Outcomes in
   D34.
+- 2026-11-25 — Phase 0 fixtures captured from SPEC: `robots.txt`, the three quarter indexes,
+  two result CSVs (4-copy base-only, 768-copy base and peak) and one truncated copy, each
+  with a `.url` sidecar. Gate on the CSV contents passed — values, hardware and software
+  disclosure, and compiler flags are all in the one file, so `.txt` and `.cfg` stay unfetched.
+  Counts moved: q4 now lists 302 results, not the 265 audited on 2026-11-16, so the total is
+  801 and the budget 805 requests / ~3 h 21 min. Consequence: D18's count guard compares
+  against the captured fixtures, not against live constants, because q4 is still publishing.
+  Eight requests were spent instead of six: the first two CSV responses went to a nonexistent
+  nested path, and were discarded and fetched again rather than reusing a partial file.

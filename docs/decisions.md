@@ -15,7 +15,8 @@ adapter slot; it shares code with 2026 and must remain a separate benchmark iden
 GPU benchmarks of any kind. Geekbench as a first-class source (see D3).
 
 **Evidence.** SPEC publishes 764 CPU 2026 results across `res2026q2` (289), `res2026q3`
-(210), `res2026q4` (265).
+(210), `res2026q4` (265) as audited 2026-11-16. Recheck 2026-11-25: 289 / 210 / 302, 801
+total, because q4 is still publishing.
 
 ---
 
@@ -126,7 +127,7 @@ npm returns 404. TanStack Router ships React and Solid adapters only.
 client fetches. None applies: no public crawlability requirement, few users, and the
 interactive core is client-rendered regardless. Daily updates make data *cacheable*, which
 favours cached rendering only when visits per entity exceed one per day; with a handful of
-users, prerendering 764 chip pages would do far more work than a handful of API queries.
+users, prerendering 801 chip pages would do far more work than a handful of API queries.
 
 **If the cold-load waterfall ever matters.** Do not add SSR. Serve `index.html` from the
 .NET API with an inlined `__DATA__` JSON block for the route, seed TanStack Query from it.
@@ -173,7 +174,7 @@ shared axes and ticks. Estimated ~a week including tests.
 | Library | gz | Why rejected |
 |---|---|---|
 | ECharts | 120–200 KB | Earlier choice; covers all four types for free, but the project chose flexibility and size |
-| LightningChart JS | unknown, WebGL | Commercial licence, monolithic, aimed at streaming millions of points; dataset is 764 results |
+| LightningChart JS | unknown, WebGL | Commercial licence, monolithic, aimed at streaming millions of points; dataset is 801 results |
 | Vega-Lite | 250–400 KB | No parallel coordinates; only leverage is precompiling to Vega |
 | Plotly | 300–500 KB | Has `parcoords`, but too heavy and slow for a dense dashboard |
 | Highcharts | 70–110 KB floor | Covers all four including parallel coordinates, but commercial licence and global theming |
@@ -338,9 +339,11 @@ index pages.
 **Evidence.** AngleSharp 1.x has a dedicated `net10.0` build whose dependency group is
 empty, so it adds one 1.19 MB DLL and nothing transitive.
 
-**Guard.** Hard count assertions per quarter (289 / 210 / 265). The index is the single
-point where a silent parse failure loses hundreds of results while still producing a
-plausible dataset.
+**Guard.** Count assertions per quarter against the captured fixtures (289 / 210 / 302 on
+2026-11-25), not against constants for the live site: `res2026q4` grows while the quarter is
+open, so a hard-coded live count would fail for a correct parse. The fixtures are the stable
+frame; the index is the single point where a silent parse failure loses hundreds of results
+while still producing a plausible dataset.
 
 **Rejected.** Regex over `href` (zero dependencies, but under-matches silently), and
 HtmlAgilityPack (fine, older API, no advantage).
@@ -777,6 +780,9 @@ software disclosure, compiler flags — so `.txt` and `.cfg` are not fetched.
 |---|---|---|
 | Earlier budget (csv + cfg) | 1 532 | 6 h 23 min |
 | **Current (csv only)** | **768** | **3 h 12 min** |
+
+Recheck 2026-11-25, after q4 published more: 801 results, **805 requests**, about 3 h 21 min.
+The method is unchanged; the count tracks an open quarter.
 
 `fetch_kind` keeps `result_cfg` as a reserved value: an enum value cannot be removed, and
 SPEC may publish something cfg-only later.

@@ -48,6 +48,6 @@ Blender Open Data is out of scope. GPU benchmarks are out of scope. See
 
 Requests are polite by design: one at a time per host, a fifteen-second floor between
 requests, `robots.txt` honoured, `429` ends that host for the night. A full first ingest is
-768 requests, about three hours. Raw payloads are cached under a mirrored path so parser
-fixes never refetch; a write-once content hash proves the cache still matches what was
+805 requests, about three and a half hours. Raw payloads are cached under a mirrored path so
+parser fixes never refetch; a write-once content hash proves the cache still matches what was
 parsed.

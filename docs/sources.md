@@ -167,30 +167,37 @@ result, immutable once published.
 
 ### Counts, observed
 
-| Quarter | Results |
-|---|---|
-| `res2026q2` | 289 |
-| `res2026q3` | 210 |
-| `res2026q4` | 265 |
-| **Total** | **764** |
+Rechecked 2026-11-25 from the captured indexes in `tests/fixtures/spec2026/`. `res2026q4`
+is still publishing, so its number grows until the quarter closes.
+
+| Quarter | Results, 2026-11-16 | Results, 2026-11-25 |
+|---|---|---|
+| `res2026q2` | 289 | 289 |
+| `res2026q3` | 210 | 210 |
+| `res2026q4` | 265 | 302 |
+| **Total** | **764** | **801** |
 
 ### Budget
 
 | Item | Requests |
 |---|---|
-| Quarter indexes | 4 |
-| Per result: `.csv` only | 764 |
-| **Total** | **768** |
+| `robots.txt` | 1 |
+| Quarter indexes | 3 |
+| Per result: `.csv` only | 801 |
+| **Total** | **805** |
 
 Everything the canonical model needs is in the `.csv`: metrics, the hardware and software
 disclosure (CPU name, memory population, OS), and compiler flags. `.txt` and `.cfg` are
-therefore not fetched. At the 15-second floor that is about **3 hours 12 minutes**, one
+therefore not fetched. At the 15-second floor that is about **3 hours 21 minutes**, one
 evening rather than an overnight run.
 
 Earlier versions of this budget fetched `.csv` and `.cfg` together, 1 532 requests and
 ~6 h 23 min. The reduction is a source fact, not a policy change: the flags turned out to be
-in the CSV. If a future field is only in `.txt` or `.cfg`, adding that file costs 764
-requests and a revised budget.
+in the CSV. If a future field is only in `.txt` or `.cfg`, adding that file costs one
+request per result and a revised budget.
+
+The 801-result count is a snapshot: the quarter is open, so the number to assert against is
+the one in the captured fixture indexes, not a constant.
 
 ### Parsing consequence
 
