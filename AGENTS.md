@@ -17,6 +17,29 @@ not apply here:
 The rest of the global git rules still hold: `master` is never renamed, and nothing is
 pushed without an explicit instruction.
 
+## Features: one branch, one workspace
+
+Every feature is self-contained:
+
+- **One branch**, short and descriptive: `frontier-queue`, `spec-parser`, `curation`. Orca
+  may prefix the branch with the operator name on creation; rename it to the bare feature
+  name if it does, because the branch becomes the merge subject.
+- **One Orca worktree**, created for that branch, and all feature work happens there, not in
+  the main checkout:
+
+  ```
+  orca worktree create --name <feature> --no-parent
+  git branch -m <feature>          # if Orca prefixed the branch
+  ```
+
+- The main checkout stays on `master` and is not edited while a feature is open.
+- A feature branch lives until its boundary. At the boundary: tests pass, the branch is
+  merged into `master`, and the worktree is removed.
+- Do not stack features on one branch. If a second feature starts before the first closes,
+  it gets its own branch and worktree.
+- `wip:` commits stay allowed for preserving work inside the feature branch; they are
+  squashed or superseded before the merge.
+
 ## Commits
 
 Still never commit automatically; the global rule stands. When a commit is asked for, cut
