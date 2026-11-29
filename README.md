@@ -49,19 +49,26 @@ Blender Open Data is out of scope. GPU benchmarks are out of scope. See
 ```
 dotnet run --project src/BenchCollect.Ingest -- migrate [--connection <string>] [--migrations <dir>]
 dotnet run --project src/BenchCollect.Ingest -- audit   [--fixtures <dir>]
+dotnet run --project src/BenchCollect.Ingest -- curate  apply|export [--dir <dir>]
+dotnet run --project src/BenchCollect.Ingest -- load    [--fixtures <dir>]
+dotnet run --project src/BenchCollect.Ingest -- work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
+dotnet run --project src/BenchCollect.Ingest -- requeue [--kind <kind>]
 ```
 
 `migrate` applies `db/migrations/*.sql` with DbUp; running it twice is a no-op.
 `audit` prints the request plan from the captured quarter indexes and never touches
-the network.
+the network. `curate` applies or exports the authoritative CSV vocabulary. `load` reads
+the fixture corpus. `work` drains the frontier queue; `requeue` returns failed rows to
+pending.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | `migrate` failed; DbUp's error is on stderr |
+| 1 | A command failed: `migrate` error, or `work` fetched with at least one failed row |
 | 2 | Unknown command; usage text is on stderr |
 | 3 | `audit` found no quarter index in the fixtures directory |
 | 4 | `audit` found duplicate `.csv` links in a quarter index |
+| 5 | `load` left at least one submission unmatched |
 
 ## Ingestion rules
 

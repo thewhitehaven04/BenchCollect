@@ -352,6 +352,9 @@ HtmlAgilityPack (fine, older API, no advantage).
 
 ## D19 — Fetch pacing: `System.Threading.RateLimiting`, retry hand-written
 
+*Superseded by D39: the frontier's politeness lives in the Postgres gate and the rate
+limiter is retired. The floor, the double-delay rule and the 429 rule still stand.*
+
 **Decided.** `TokenBucketRateLimiter` with `TokenLimit=1`, `TokensPerPeriod=1`,
 `ReplenishmentPeriod=15 s`, `QueueLimit=1`, `AutoReplenishment=true`. Jitter applied after
 acquiring the lease, through an injected `TimeProvider`.
@@ -832,6 +835,141 @@ findings, one blocking.
 
 **Deferred.** `derived_value.metric` should be a vocabulary table shaped like `power_kind`,
 carrying its required power kind. Another reason not to write that table into `0001`.
+
+---
+
+## D35 — Fetch order: quarter ascending, then result date ascending
+
+**Decided 2026-11-26.** Targets are fetched in `(quarter, result_key)` order. The result
+key starts with the test date, so within a quarter this is date ascending; quarters run
+oldest first, so closed quarters finish before the open one starts.
+
+**Why not global date order.** The date in the filename is the test date, not the
+publication date, so a global sort could interleave quarters and pull a submission from an
+open quarter between two closed ones. Quarter is the real grouping; date orders inside it.
+
+**Consequence.** An interrupted run leaves a contiguous prefix done, and the next run
+resumes at the first missing key instead of scattering holes. The order costs nothing: the
+budget is a count, not a rate.
+
+**Rejected.** Newest first (resume logic would re-scan a growing tail), and index order
+(the index is not guaranteed sorted and q4 is still being appended).
+
+---
+
+## D36 — One fetcher per SPEC suite, shared base class
+
+**Decided 2026-11-26.** Each suite gets its own fetcher and its own cursor:
+`SpecCpu2026Fetcher` and a future `SpecCpu2017Fetcher`, both deriving `SpecFetcher`. The
+base owns behaviour that is identical between them: conditional GET on quarter indexes,
+key extraction, set difference against stored results, the ascending fetch order, the
+fetch policy, raw cache and `fetch_target` transitions. A subclass supplies its results
+root, its result-key pattern and its parser.
+
+**Cursor.** `(quarter, result_key)`, scoped to one fetcher. Suite is not part of the key:
+a run belongs to exactly one suite, so including it only widens a key that never varies
+inside a cursor. The tuple is a comparator for ordering, not an identity: dedupe stays
+global through `fetch_target.url` unique and `result(source, result_key)` unique, and the
+cursor is the last committed position in that order.
+
+**Why a base class rather than one parameterised fetcher.** The URL layout and the
+artefact names are the same shape, so the shared code is real, not imagined. A suite
+parameter would put a branch in every shared method. A base class puts the differences in
+one subclass each.
+
+**Rejected.** A composite cursor `(suite, quarter, result_key)` — couples unrelated
+progress and gains nothing. Separate fetcher codebases with no base — two copies of the
+index and resume logic.
+
+---
+
+## D37 — Frontier claims: a two-minute database lease
+
+**Decided 2026-11-26.** A claimed frontier row carries `claimed_by` and `lease_until`,
+written as `now() + 2 minutes` by the database clock. The lease is a visibility deadline,
+not a lock: other workers ignore the row until it expires, then the claim query treats it as
+claimable again.
+
+`HttpClient.Timeout` is 60 seconds, so a request plus the longest host-gate wait (15 s)
+stays inside the lease. There is no heartbeat; a request that cannot finish in the budget
+fails instead of being extended. A worker that stops deliberately releases the row to
+`pending` immediately rather than waiting for expiry.
+
+Lease comparisons use the database clock only. Worker clocks on different machines are not
+trusted.
+
+**Rejected.** Renewal heartbeats (requests are bounded), and Postgres row locks as the
+mechanism (they end at commit and cannot express crash recovery).
+
+---
+
+## D38 — Frontier: `fetch_target` is the queue
+
+**Decided 2026-11-26.** The frontier is the existing `fetch_target` table, drained with
+`for update skip locked`. A separate queue table and a message broker were both rejected:
+the queue element and the artefact ledger are the same row, and a broker would move dedupe
+out of the database and add a second source of truth for 805 rows.
+
+| Concern | Decision |
+|---|---|
+| Producer | one-shot `ingest plan` on cron; conditional GET of robots and indexes, insert pending rows, exit |
+| Order | `sort_key` assigned by the fetcher, `unique (host, sort_key)`; order exists inside a host only |
+| Claim | `for update skip locked`, ordered by `sort_key` |
+| Crash recovery | the claim query also matches `fetching` rows whose `lease_until` has passed |
+| `attempts` | incremented in the claim statement; an expired-lease reclaim counts, and past the cap marks the row `failed` instead of fetching |
+| Lease | two minutes, database clock (D37) |
+| Retry | transport retries inside the worker; after them the row is terminal `failed`, requeued only by `ingest requeue --failed` |
+| Host choice | the due host with pending work, ordered by `next_allowed_at`, blocked hosts excluded, host name as tie-break |
+| Host gate | atomic `update … returning` on `host_state.next_allowed_at`; zero rows means wait |
+| Effective floor | `max(15 s, 2 × crawl_delay)`, computed once and stored as `min_interval_ms` |
+| Blocked host | checked after claiming and before the gate; the row returns to `pending` and the worker stops on that host |
+| Index and robots fetches | performed by the planner directly; `fetch_target` rows are written for provenance, not queued |
+| Write-once hash | `before update` trigger rejects a change to a non-null `content_hash`; `fetched` and `parsed` require it |
+| Raw storage | object-store key behind a storage interface; a local implementation is the first backend |
+| Worker ↔ host | a worker picks a host first, then claims within it; `--host` restricts the choice |
+
+Schema changes, edited into `0001_init.sql` because no database has been seeded:
+
+- `fetch_target`: add `sort_key text not null`, `claimed_by text`, `lease_until
+  timestamptz`; `unique (host, sort_key)`; partial index `(host, sort_key)` where `status =
+  'pending'`; lease index `(lease_until)` where `status = 'fetching'`; check that
+  `claimed_by` and `lease_until` are both null or both set; check that a `fetching` row has
+  a lease and a `fetched` or `parsed` row has a hash.
+- `host_state`: add `min_interval_ms integer not null default 15000`, `next_allowed_at
+  timestamptz not null default '-infinity'`.
+- No `available_at` column: retry is terminal, so there is nothing to schedule.
+
+---
+
+## D39 — Frontier corrections accepted after review
+
+**Decided 2026-11-29.** The D38 plan was reviewed adversarially. The following corrections are
+accepted and supersede the earlier text where they conflict. No further code is written until
+the revised plan is approved as a whole.
+
+| Concern | Correction |
+|---|---|
+| Lease and retry windows | The claim is one statement: pick the due host, take its permit and claim the row. No permit wait happens inside a lease. |
+| Stale workers | Every terminal update is owner-guarded: `where id = @id and claimed_by = @worker and status = 'fetching'`. Zero rows means the worker lost its lease; it logs and stops. |
+| Crashed requests | A claim that returned null backs off before retrying instead of looping. |
+| Robots | robots.txt is parsed (`RobotsPolicy`), conditionally refreshed by the planner, and checked by every worker before each request. Disallowed paths fail the row without a request. |
+| Effective floor | The robots parse writes `crawl_delay_ms`, and `min_interval_ms = max(15 000, 2 × crawl_delay_ms)`. The gate reads `min_interval_ms` only. |
+| Mutable pages | The write-once trigger applies to `kind = 'result_csv'` only; robots and quarter indexes legitimately change, and their hash tracks the last fetch. |
+| 429 | Releasing a 429 row refunds the attempt, so a blocked host cannot exhaust the cap without a request. |
+| Duplicate politeness | `FetchPolicy` is retired; the Postgres gate is the single enforcement point. A short post-permit jitter is kept. |
+| Error handling | Request timeout and raw-cache conflict fail the row instead of killing the run. |
+| User agent | Every request carries `BenchCollect/0.1`. |
+| Exit code | `ingest work` exits 1 when any row failed. |
+| Raw keys | One key function shared by loader and worker. |
+| Hash mismatch | The unreachable in-worker check is dropped; the trigger and the raw store protect the bytes. |
+
+Tests added to the plan: 429 sets `blocked_until` and leaves the row pending; a disallowed
+path is never fetched; `304` leaves the frontier and ledger unchanged.
+
+**Supersedes D19.** `System.Threading.RateLimiting`, the in-process floor and the hand-written
+retry loop no longer govern the frontier. The 15-second floor, the 15→30 s doubling, retries on
+5xx only and the 429 rule stand; their implementation moves into the database gate and the
+worker.
 
 ---
 

@@ -248,6 +248,17 @@ The floor is **15 seconds per host**, operator-set on 2026-11-16.
 - Identifiable user agent with a contact address. No spoofing, no proxies, no circumventing
   bot protection.
 - Every run records its request count.
+- Targets are ordered by quarter, then by result date ascending (the date in the result
+  key), so an interrupted run resumes on a contiguous prefix (D35). Each suite has its own
+  fetcher and cursor; the suite is never part of the cursor key (D36).
+- A frontier row is claimed with a two-minute lease written by the database clock, and the
+  request timeout is shorter than the lease (D37).
+- The frontier is `fetch_target` itself, drained with `for update skip locked` (D38). A
+  one-shot `ingest plan` fills it from the quarter indexes; workers claim in `sort_key`
+  order per host, and the host gate serialises requests cluster-wide.
+- The claim is one statement: due host, permit, row. Terminal writes carry the worker id;
+  a stale worker cannot overwrite a reclaimed row. robots.txt is parsed and checked before
+  every request, and the gate uses the stored `min_interval_ms` (D39).
 
 Consequence: a full first ingest is **805 requests, about three hours twenty-one
 minutes** at the floor — one evening, not several nights. The rate is unchanged; the request count fell

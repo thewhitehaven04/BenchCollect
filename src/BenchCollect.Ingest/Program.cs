@@ -17,6 +17,8 @@ static int Run(string[] args)
             Audit.FloorFromEnvironment()),
         "curate" => Curate(args),
         "load" => Load(args),
+        "work" => Work(args),
+        "requeue" => Requeue(args),
         _ => Usage(),
     };
 }
@@ -61,6 +63,40 @@ static int Load(string[] args)
 
     Console.WriteLine($"load: {summary.Loaded} loaded, {summary.Skipped} skipped, {summary.Unmatched} unmatched");
     return summary.Unmatched == 0 ? 0 : 5;
+}
+
+static int Work(string[] args)
+{
+    var connectionString = ConnectionString(args);
+    var host = Argument(args, "--host");
+    var worker = Argument(args, "--worker")
+        ?? $"{Environment.MachineName}:{Environment.ProcessId}";
+    var rawRoot = Argument(args, "--raw") ?? Path.Combine(RepositoryRoot(), "raw");
+    var max = int.TryParse(Argument(args, "--max"), out var parsed) ? parsed : (int?)null;
+
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+    var workerRunner = new FetchWorker(
+        new FrontierStore(connectionString),
+        new LocalRawStore(rawRoot),
+        http,
+        worker,
+        maxRequests: max);
+
+    var summary = workerRunner.RunAsync(host).GetAwaiter().GetResult();
+    Console.WriteLine($"work: {summary.Fetched} fetched, {summary.Failed} failed, {summary.Released} released");
+    return 0;
+}
+
+static int Requeue(string[] args)
+{
+    var kind = Argument(args, "--kind");
+    var count = new FrontierStore(ConnectionString(args))
+        .RequeueFailedAsync(kind)
+        .GetAwaiter()
+        .GetResult();
+
+    Console.WriteLine($"requeue: {count} row(s) pending");
+    return 0;
 }
 
 static int Curate(string[] args)
@@ -120,6 +156,8 @@ static int Usage()
           audit   [--fixtures <dir>]
           curate  apply|export [--dir <dir>]
           load    [--fixtures <dir>]
+          work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
+          requeue [--kind <kind>]
         """);
     return 2;
 }

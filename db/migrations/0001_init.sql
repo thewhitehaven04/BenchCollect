@@ -221,9 +221,12 @@ create table fetch_target (
     id              uuid primary key default gen_random_uuid(),
     host            text not null,
     url             text not null unique,
+    sort_key        text not null,
     kind            fetch_kind not null,
     status          fetch_status not null default 'pending',
     attempts        integer not null default 0 check (attempts >= 0),
+    claimed_by      text,
+    lease_until     timestamptz,
     http_status     integer,
     content_hash    text,
     content_length  bigint,
@@ -233,11 +236,36 @@ create table fetch_target (
     requested_at    timestamptz,
     fetched_at      timestamptz,
     error           text,
-    created_at      timestamptz not null default now()
+    created_at      timestamptz not null default now(),
+    unique (host, sort_key),
+    check ((claimed_by is null) = (lease_until is null)),
+    check (status <> 'fetching' or lease_until is not null),
+    check (status not in ('fetched', 'parsed') or content_hash is not null)
 );
 
-create index fetch_target_frontier on fetch_target (status)
-    where status in ('pending', 'fetched', 'fetching');
+create index fetch_target_queue on fetch_target (host, sort_key)
+    where status = 'pending';
+
+create index fetch_target_lease on fetch_target (lease_until)
+    where status = 'fetching';
+
+-- The hash is written once for immutable result artefacts. Listing pages and
+-- robots.txt may legitimately change, so their hash tracks the last fetch.
+create function fetch_target_keep_content_hash() returns trigger
+language plpgsql as $$
+begin
+    if old.kind = 'result_csv'
+       and old.content_hash is not null
+       and new.content_hash is distinct from old.content_hash then
+        raise exception 'content_hash is write-once (url %)', old.url;
+    end if;
+    return new;
+end;
+$$;
+
+create trigger fetch_target_content_hash_immutable
+    before update on fetch_target
+    for each row execute function fetch_target_keep_content_hash();
 
 -- ---------------------------------------------------------------------------
 -- Observation
@@ -321,6 +349,8 @@ create table spec_cpu_2026_subtest_measurement (
 create table host_state (
     host             text primary key,
     crawl_delay_ms   integer not null default 0 check (crawl_delay_ms >= 0),
+    min_interval_ms  integer not null default 15000 check (min_interval_ms > 0),
+    next_allowed_at  timestamptz not null default '-infinity',
     last_request_at  timestamptz,
     blocked_until    timestamptz,
     updated_at       timestamptz not null default now()

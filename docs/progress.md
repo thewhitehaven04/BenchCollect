@@ -230,3 +230,33 @@ A viewer can follow any charted value back to its source record.
   settled while the first two screens are built, and phase 4's exit criteria now forbid
   screen-local markup that duplicates the layer. Recorded as an open decision in
   `scope.md`; no frontend code written. TanStack Query remains the data layer per D9.
+- 2026-11-26 — Fetch order fixed: quarter ascending, then result date ascending, which is
+  lexical on the result key already stored as `result_key`. Global date order was rejected
+  because the filename carries the test date, not the publication date. Recorded as D35;
+  no fetch command exists yet, so the ordering applies when it is written.
+- 2026-11-26 — Fetch architecture fixed as D36: one fetcher per SPEC suite over a shared
+  `SpecFetcher` base that owns index reconciliation, ascending order, policy, raw cache and
+  `fetch_target` transitions; subclasses supply results root, result-key pattern and parser.
+  Each suite has its own cursor, keyed `(quarter, result_key)` — suite is never part of the
+  cursor, because one run serves one suite. No fetcher code written yet.
+- 2026-11-26 — Frontier claim lease fixed at two minutes (D37), written with the database
+  clock, with a 60-second HTTP timeout so a request and the host-gate wait stay inside it.
+  Expired leases are reclaimed by the claim query; no heartbeat. Recorded in `plan.md`; the
+  queue schema is still uncommitted and will be edited in `0001_init.sql` directly, since
+  no database has been seeded.
+- 2026-11-26 — Frontier design closed as D38: `fetch_target` is the queue, `sort_key` is
+  unique per host and orders claims, planned by a one-shot `ingest plan`, drained by workers
+  that pick the due host first. Crash recovery through expired leases; `attempts` increments
+  at claim; retry terminal with an explicit `requeue --failed`; host gate in Postgres with a
+  stored `min_interval_ms`; index and robots fetches are planner-direct; write-once hash
+  enforced by a trigger; raw cache addressed by object-store key behind a storage interface.
+  Schema edits for `0001_init.sql` are listed in D38 and not yet applied.
+- 2026-11-29 — Frontier correction accepted after adversarial review, recorded as D39 and
+  superseding D19. The claim becomes one statement (due host, permit, row); terminal writes
+  are owner-guarded; robots.txt is parsed, conditionally refreshed and checked before every
+  request; `min_interval_ms` drives the gate from the published Crawl-delay; the write-once
+  trigger covers result CSVs only; 429 refunds the attempt; `FetchPolicy` is retired; the
+  worker carries a user agent, fails rows instead of crashing on timeout or cache conflict,
+  and exits 1 when anything failed. Tests for 429, robots and 304 are part of the plan.
+  Implementation is paused; partial uncommitted code exists and will be reconciled against
+  this revision after approval.

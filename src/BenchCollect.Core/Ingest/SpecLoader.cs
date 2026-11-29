@@ -84,7 +84,7 @@ public sealed partial class SpecLoader(string connectionString)
         }
 
         var resultId = await UpsertResultAsync(connection, resultKey, quarter.Groups[1].Value);
-        var fetchId = await UpsertFetchAsync(connection, sourceUrl, resultId, path, bytes);
+        var fetchId = await UpsertFetchAsync(connection, sourceUrl, quarter.Groups[1].Value, resultKey, resultId, path, bytes);
 
         var configurationId = await UpsertConfigurationAsync(
             connection, submission, cpuId.Value, platformId.Value, fetchId, bytes);
@@ -160,18 +160,22 @@ public sealed partial class SpecLoader(string connectionString)
     private static async Task<Guid> UpsertFetchAsync(
         NpgsqlConnection connection,
         string url,
+        string quarter,
+        string resultKey,
         Guid resultId,
         string path,
         byte[] bytes)
     {
         var host = new Uri(url).Host;
-        var rawPath = RawPath(url);
+        var rawPath = RawStoreKeys.For(url);
+        var sortKey = SortKey(quarter, resultKey);
 
         return await connection.ExecuteScalarAsync<Guid>(
             """
-            insert into fetch_target (host, url, kind, status, attempts, content_hash, content_length,
-                                      raw_path, result_id, requested_at, fetched_at)
-            values (@host, @url, 'result_csv', 'parsed', 1, @hash, @length, @rawPath, @resultId, now(), now())
+            insert into fetch_target (host, url, sort_key, kind, status, attempts, content_hash,
+                                      content_length, raw_path, result_id, requested_at, fetched_at)
+            values (@host, @url, @sortKey, 'result_csv', 'parsed', 1, @hash, @length, @rawPath,
+                    @resultId, now(), now())
             on conflict (url) do update set
                 status = 'parsed',
                 result_id = excluded.result_id
@@ -181,6 +185,7 @@ public sealed partial class SpecLoader(string connectionString)
             {
                 host,
                 url,
+                sortKey,
                 hash = Convert.ToHexStringLower(SHA256.HashData(bytes)),
                 length = bytes.LongLength,
                 rawPath,
@@ -371,15 +376,11 @@ public sealed partial class SpecLoader(string connectionString)
         }
     }
 
-    private static string RawPath(string url)
-    {
-        var uri = new Uri(url);
-        var segments = uri.AbsolutePath.Trim('/').Split('/');
-        var tail = segments.Length >= 2 ? segments[^2..] : segments;
-        return Path.Combine("raw", Path.Combine(tail));
-    }
 
     private static string Normalize(string value) => value.Trim().ToLowerInvariant();
+
+    /// <summary>Order inside a host: quarter, then result key. See D38.</summary>
+    public static string SortKey(string quarter, string resultKey) => $"result:{quarter}:{resultKey}";
 
     private static async Task<Guid?> UpsertCompilerReleaseAsync(
         NpgsqlConnection connection,
