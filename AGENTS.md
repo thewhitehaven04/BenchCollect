@@ -16,3 +16,57 @@ not apply here:
 
 The rest of the global git rules still hold: `master` is never renamed, and nothing is
 pushed without an explicit instruction.
+
+## Commits
+
+Still never commit automatically; the global rule stands. When a commit is asked for, cut
+one at a meaningful boundary, not per edit:
+
+- a feature as a whole;
+- a feature's MVP, when it works end to end;
+- a new self-sufficient service or library, once it stands on its own.
+
+Minor fixes, refactors, renames, doc tweaks and partially wired code wait inside the working
+tree until the next boundary. A commit that only renames a type or adjusts a comment is the
+spam this rule exists to prevent.
+
+Two exceptions:
+
+- A failing build or failing test suite is never committed as part of a boundary; fix it or
+  leave the work uncommitted.
+- If a change must be preserved before the boundary (risky experiment, handoff), commit it
+  with a `wip:` prefix and say so in the message; the boundary commit later squashes or
+  supersedes it.
+
+## Learnings
+
+A learnings entry is a **generic, reusable pattern**, not a project fact:
+
+- backend development: concurrency, idempotency, leases, ownership, transactions, error
+  handling, API contracts;
+- data engineering and pipelines: ingestion, cursors, dedupe, backfills, provenance, raw
+  caches, quality gates, scheduling;
+- operations and tooling where the lesson transfers to another project: build systems,
+  database driver behaviour, test-runner configuration.
+
+Not learnings: what BenchCollect decided, what changed this week, schema notes, or anything
+already true in `docs/`. Project facts live in `docs/progress.md` and `docs/decisions.md`.
+The one exception is a project fact that contradicted a reusable assumption; then the
+learning is the assumption, and the project is the evidence.
+
+The file lives outside the repository, because it is personal:
+`~/Documents/notes/benchcollect-learnings.md`.
+
+At the end of every feature or MVP boundary, before calling it done:
+
+1. Ask what we learned, in one question, and ask for a short description from the user.
+2. Restate it as a rule in one or two sentences and show what would be written.
+3. Write it to the file only when the user confirms the wording, or corrects it.
+4. If the user has nothing, ask once whether to record "nothing new" and move on.
+
+Do not declare the boundary complete, and do not proceed to the next feature, until the
+user confirms the entry or explicitly bypasses it (`skip learnings`, `no learnings today`).
+A bypass applies to that boundary only.
+
+Never invent a learning, and never promote a one-off fix into a rule without evidence from
+this repository.
