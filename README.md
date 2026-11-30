@@ -4,8 +4,9 @@ Collects publicly available CPU benchmark results (SPEC CPU, Geekbench) into one
 queryable model with preserved provenance, and serves them to a local dashboard for
 comparison and analysis.
 
-Current state: solution skeleton, schema migrations, offline audit and fetch policy
-in place. No parser, loader, API data endpoint or UI yet.
+Current state: solution skeleton, schema migrations, curated vocabulary, SPEC CSV loader,
+and the frontier queue with its planner and worker in place. No API data endpoint or UI
+yet.
 
 ## Documents
 
@@ -27,9 +28,9 @@ in place. No parser, loader, API data endpoint or UI yet.
 BenchCollect.sln
 docs/                   scope, stack, decisions, plan, sources, progress
 db/migrations/          plain SQL, applied by DbUp, zero-padded names
-src/BenchCollect.Core/      fetch policy, raw store, adapters, canonical model, SQL
+src/BenchCollect.Core/      frontier queue, planner, worker, raw store, adapters, SQL
 src/BenchCollect.Api/       minimal API, OpenAPI document, serves the SPA from wwwroot
-src/BenchCollect.Ingest/    console app: migrate, discover, fetch, parse, derive, audit
+src/BenchCollect.Ingest/    console app: migrate, audit, curate, load, plan, work, requeue
 tests/BenchCollect.Tests/   xUnit v3
 tests/fixtures/             captured source files, the offline corpus
 web/                        Vue 3 + Vite SPA, typed client generated from OpenAPI
@@ -51,6 +52,7 @@ dotnet run --project src/BenchCollect.Ingest -- migrate [--connection <string>] 
 dotnet run --project src/BenchCollect.Ingest -- audit   [--fixtures <dir>]
 dotnet run --project src/BenchCollect.Ingest -- curate  apply|export [--dir <dir>]
 dotnet run --project src/BenchCollect.Ingest -- load    [--fixtures <dir>]
+dotnet run --project src/BenchCollect.Ingest -- plan    [--raw <dir>]
 dotnet run --project src/BenchCollect.Ingest -- work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
 dotnet run --project src/BenchCollect.Ingest -- requeue [--kind <kind>]
 ```
@@ -58,13 +60,14 @@ dotnet run --project src/BenchCollect.Ingest -- requeue [--kind <kind>]
 `migrate` applies `db/migrations/*.sql` with DbUp; running it twice is a no-op.
 `audit` prints the request plan from the captured quarter indexes and never touches
 the network. `curate` applies or exports the authoritative CSV vocabulary. `load` reads
-the fixture corpus. `work` drains the frontier queue; `requeue` returns failed rows to
+the fixture corpus. `plan` fills the frontier from robots.txt and the quarter indexes
+with conditional GETs. `work` drains the frontier queue; `requeue` returns failed rows to
 pending.
 
 | Exit code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | A command failed: `migrate` error, or `work` fetched with at least one failed row |
+| 1 | A command failed: `migrate` or `plan` error, or `work` fetched with at least one failed row |
 | 2 | Unknown command; usage text is on stderr |
 | 3 | `audit` found no quarter index in the fixtures directory |
 | 4 | `audit` found duplicate `.csv` links in a quarter index |
@@ -72,8 +75,11 @@ pending.
 
 ## Ingestion rules
 
-Requests are polite by design: one at a time per host, a fifteen-second floor between
-requests, `robots.txt` honoured, `429` ends that host for the night. A full first ingest is
-805 requests, about 3 h 21 min. Raw payloads are cached under a mirrored path so
-parser fixes never refetch; a write-once content hash proves the cache still matches what was
-parsed.
+Requests are polite by design, coordinated through Postgres so every worker shares one
+host gate: one request at a time per host, a fifteen-second floor (or twice the published
+`Crawl-delay`, whichever is larger), `robots.txt` parsed and checked before every request,
+and `429` ends that host until the next 06:00. `ingest plan` refreshes robots.txt and the
+quarter indexes conditionally and fills the queue; `ingest work` drains it on any number of
+machines. A full first ingest is 805 requests, about 3 h 21 min. Raw payloads are cached
+under an object-store key so parser fixes never refetch; a write-once content hash proves
+the cache still matches what was parsed.

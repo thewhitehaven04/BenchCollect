@@ -5,6 +5,7 @@ using Npgsql;
 namespace BenchCollect.Tests;
 
 [Trait("Category", "IngestState")]
+[Collection("IngestState")]
 public sealed class FrontierStoreTests
 {
     private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("BENCHCOLLECT_TEST_DB");
@@ -17,9 +18,9 @@ public sealed class FrontierStoreTests
         await InsertTarget(host, "result:2026q4:z");
         await InsertTarget(host, "result:2026q4:a");
 
-        var first = await store.ClaimDueAsync("w1", Lease);
+        var first = await store.ClaimDueAsync("w1", Lease, host);
         await Task.Delay(20);
-        var second = await store.ClaimDueAsync("w1", Lease);
+        var second = await store.ClaimDueAsync("w1", Lease, host);
 
         Assert.Equal("result:2026q4:a", first!.SortKey);
         Assert.Equal("result:2026q4:z", second!.SortKey);
@@ -33,16 +34,16 @@ public sealed class FrontierStoreTests
         var host = await NewHost(intervalMs: 1);
         await InsertTarget(host, "result:2026q4:a");
 
-        var claimed = await store.ClaimDueAsync("w1", Lease);
+        var claimed = await store.ClaimDueAsync("w1", Lease, host);
         await Task.Delay(20);
-        var whileLeased = await store.ClaimDueAsync("w2", Lease);
+        var whileLeased = await store.ClaimDueAsync("w2", Lease, host);
 
         Assert.NotNull(claimed);
         Assert.Null(whileLeased);
 
         await Execute("update fetch_target set lease_until = now() - interval '1 minute' where id = @id",
             new { id = claimed!.Id });
-        var reclaimed = await store.ClaimDueAsync("w2", Lease);
+        var reclaimed = await store.ClaimDueAsync("w2", Lease, host);
 
         Assert.NotNull(reclaimed);
         Assert.Equal(2, reclaimed!.Attempts);
@@ -88,16 +89,53 @@ public sealed class FrontierStoreTests
         var store = Store();
         var host = await NewHost(intervalMs: 1);
         await InsertTarget(host, "result:2026q4:a");
-        var claimed = await store.ClaimDueAsync("w1", Lease);
+        var claimed = await store.ClaimDueAsync("w1", Lease, host);
         await store.FailAsync(claimed!.Id, "w1", 500, "boom");
 
         var requeued = await store.RequeueFailedAsync(null);
         await Task.Delay(20);
-        var next = await store.ClaimDueAsync("w1", Lease);
+        var next = await store.ClaimDueAsync("w1", Lease, host);
 
         Assert.True(requeued >= 1);
         Assert.NotNull(next);
         Assert.Equal(1, next!.Attempts);
+    }
+
+    [Fact]
+    public async Task A_stale_worker_cannot_write_a_terminal_state()
+    {
+        var store = Store();
+        var host = await NewHost(intervalMs: 1);
+        var url = $"https://{host}/{Guid.NewGuid():N}.csv";
+        await Execute(
+            """
+            insert into fetch_target (host, url, sort_key, kind, status)
+            values (@host, @url, 'result:2026q4:a', 'result_csv', 'pending')
+            """,
+            new { host, url });
+
+        var claimed = await store.ClaimDueAsync("w1", Lease, host);
+        await Execute(
+            "update fetch_target set claimed_by = 'w2', lease_until = now() + interval '1 minute' where id = @id",
+            new { id = claimed!.Id });
+
+        Assert.False(await store.CompleteAsync(claimed.Id, "w1", 200, new string('a', 64), 1, null, "key"));
+        Assert.False(await store.FailAsync(claimed.Id, "w1", 500, "boom"));
+        Assert.False(await store.ReleaseAsync(claimed.Id, "w1"));
+
+        var row = await RowAsync(url);
+        Assert.Equal("fetching", row.Status);
+        Assert.Equal("w2", row.ClaimedBy);
+    }
+
+    private sealed record Row(string Status, string? ClaimedBy);
+
+    private static async Task<Row> RowAsync(string url)
+    {
+        await using var connection = new NpgsqlConnection(ConnectionString);
+        return await connection.QuerySingleAsync<Row>(
+            "select status::text as Status, claimed_by as ClaimedBy from fetch_target where url = @url",
+            new { url });
     }
 
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);

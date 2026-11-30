@@ -178,7 +178,10 @@ public sealed partial class SpecLoader(string connectionString)
                     @resultId, now(), now())
             on conflict (url) do update set
                 status = 'parsed',
-                result_id = excluded.result_id
+                result_id = excluded.result_id,
+                content_hash = excluded.content_hash,
+                content_length = excluded.content_length,
+                raw_path = excluded.raw_path
             returning id
             """,
             new
@@ -186,7 +189,7 @@ public sealed partial class SpecLoader(string connectionString)
                 host,
                 url,
                 sortKey,
-                hash = Convert.ToHexStringLower(SHA256.HashData(bytes)),
+                hash = ContentHash.Of(bytes),
                 length = bytes.LongLength,
                 rawPath,
                 resultId,

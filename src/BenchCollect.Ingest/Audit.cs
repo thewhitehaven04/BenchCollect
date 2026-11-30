@@ -1,4 +1,4 @@
-using BenchCollect.Core.Fetch;
+using BenchCollect.Core.Ingest;
 using BenchCollect.Core.Sources.Spec2026;
 
 namespace BenchCollect.Ingest;
@@ -64,5 +64,5 @@ public static class Audit
         TimeSpan.FromSeconds(
             int.TryParse(Environment.GetEnvironmentVariable("BENCHCOLLECT_FLOOR_SECONDS"), out var seconds)
                 ? seconds
-                : FetchPolicy.DefaultFloor.TotalSeconds);
+                : FetchPoliteness.Floor.TotalSeconds);
 }

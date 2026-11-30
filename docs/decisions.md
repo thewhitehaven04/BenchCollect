@@ -895,6 +895,12 @@ stays inside the lease. There is no heartbeat; a request that cannot finish in t
 fails instead of being extended. A worker that stops deliberately releases the row to
 `pending` immediately rather than waiting for expiry.
 
+**Corrected 2026-11-29.** The budget covers the whole item, not one request. The worker caps
+each attempt at **40 seconds**, so a 5xx retry with its 10 s backoff and a second gate wait
+(≤15 s) stays inside the two-minute lease. `HttpClient.Timeout` alone does not bound the
+body under `ResponseHeadersRead`, so the worker cancels the attempt itself. One request plus
+a gate wait would have fit 60 s; the retry path did not.
+
 Lease comparisons use the database clock only. Worker clocks on different machines are not
 trusted.
 

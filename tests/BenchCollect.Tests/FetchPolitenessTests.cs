@@ -1,0 +1,17 @@
+using BenchCollect.Core.Ingest;
+
+namespace BenchCollect.Tests;
+
+public sealed class FetchPolitenessTests
+{
+    [Fact]
+    public void The_floor_is_fifteen_seconds_without_a_crawl_delay() =>
+        Assert.Equal(15_000, FetchPoliteness.MinimumIntervalMs(null));
+
+    [Fact]
+    public void A_crawl_delay_is_doubled_and_the_floor_wins()
+    {
+        Assert.Equal(15_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(5)));
+        Assert.Equal(20_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(10)));
+    }
+}

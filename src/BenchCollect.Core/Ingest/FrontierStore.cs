@@ -186,12 +186,63 @@ public sealed class FrontierStore(string connectionString)
             new { host });
     }
 
+    /// <summary>
+    /// Waits for the host gate and takes the next permit. False when the host is
+    /// blocked for the night. Used by the planner; a claimed row arrives with its
+    /// permit already taken.
+    /// </summary>
+    public async Task<bool> WaitForPermitAsync(
+        string host,
+        TimeSpan pollInterval,
+        CancellationToken cancellationToken = default)
+    {
+        while (true)
+        {
+            if (await IsHostBlockedAsync(host, cancellationToken))
+            {
+                return false;
+            }
+
+            if (await TryAcquireHostAsync(host, cancellationToken))
+            {
+                return true;
+            }
+
+            await Task.Delay(pollInterval, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Whether any row is left to fetch for this worker once blocked hosts are
+    /// excluded. False means the run has drained; a null claim with work left
+    /// means the gate is momentarily closed, so the worker backs off. See D39.
+    /// </summary>
+    public async Task<bool> HasUnblockedWorkAsync(
+        string? hostFilter = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+
+        return await connection.ExecuteScalarAsync<bool>(
+            """
+            select exists (
+                select 1
+                  from fetch_target t
+                  left join host_state h on h.host = t.host
+                 where (t.status = 'pending'
+                        or (t.status = 'fetching' and t.lease_until < now()))
+                   and coalesce(h.blocked_until, '-infinity'::timestamptz) <= now()
+                   and (@hostFilter is null or t.host = @hostFilter))
+            """,
+            new { hostFilter });
+    }
+
     public async Task<bool> IsHostBlockedAsync(string host, CancellationToken cancellationToken = default)
     {
         await using var connection = new NpgsqlConnection(connectionString);
 
         return await connection.ExecuteScalarAsync<bool>(
-            "select coalesce(blocked_until > now(), false) from host_state where host = @host",
+            "select coalesce((select blocked_until > now() from host_state where host = @host), false)",
             new { host });
     }
 

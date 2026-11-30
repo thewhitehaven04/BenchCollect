@@ -236,23 +236,28 @@ part and is not solved by any of this.
 
 ## Fetch policy
 
-Single implementation in `BenchCollect.Core`, driven by `System.Threading.RateLimiting`.
-The floor is **15 seconds per host**, operator-set on 2026-11-16.
+Single implementation: the Postgres host gate in `BenchCollect.Core` (D39). The floor is
+**15 seconds per host**, operator-set on 2026-11-16.
 
-- One request at a time per host, 15-second floor, jitter.
-- `robots.txt` honoured. A published `Crawl-delay` is doubled, and the effective floor is
-  whichever is larger, so SPEC's published 5 s becomes 10 s and its 15 s floor wins.
+- One request at a time per host across the cluster, 15-second floor, short post-permit
+  jitter.
+- `robots.txt` honoured. The planner parses it and doubles a published `Crawl-delay`; the
+  effective floor is whichever is larger, stored as `host_state.min_interval_ms`, so SPEC's
+  published 5 s becomes 10 s and its 15 s floor wins.
 - Conditional requests on mutable listing pages; immutable result pages fetched once.
-- Retries on 5xx only, exponential, two attempts. Any `429` ends that host for the night,
-  recorded in `host_state.blocked_until` so a restart cannot resume early.
+- Retries on 5xx only, 10 s backoff, two attempts; each attempt is capped at 40 s, body
+  included. Any `429` ends that host for the night,
+  recorded in `host_state.blocked_until` so a restart cannot resume early. A `429` refunds
+  the claim's attempt, so a blocked host cannot exhaust the cap without a request.
 - Identifiable user agent with a contact address. No spoofing, no proxies, no circumventing
   bot protection.
 - Every run records its request count.
 - Targets are ordered by quarter, then by result date ascending (the date in the result
   key), so an interrupted run resumes on a contiguous prefix (D35). Each suite has its own
   fetcher and cursor; the suite is never part of the cursor key (D36).
-- A frontier row is claimed with a two-minute lease written by the database clock, and the
-  request timeout is shorter than the lease (D37).
+- A frontier row is claimed with a two-minute lease written by the database clock. Each
+  request attempt is capped at 40 s, body included, and the whole retry path stays inside
+  the lease (D37).
 - The frontier is `fetch_target` itself, drained with `for update skip locked` (D38). A
   one-shot `ingest plan` fills it from the quarter indexes; workers claim in `sort_key`
   order per host, and the host gate serialises requests cluster-wide.

@@ -260,3 +260,21 @@ A viewer can follow any charted value back to its source record.
   and exits 1 when anything failed. Tests for 429, robots and 304 are part of the plan.
   Implementation is paused; partial uncommitted code exists and will be reconciled against
   this revision after approval.
+- 2026-11-29 — Frontier implemented against D39. `ingest plan` refreshes robots.txt and the
+  three quarter indexes with conditional GETs, stores raw pages, parses the result keys,
+  upserts `result`/`spec_result` and enqueues pending `fetch_target` rows with `sort_key`;
+  a 304 leaves the frontier and ledger untouched. The worker checks the parsed robots
+  policy before every request, guards every terminal write with `claimed_by`, fails a row
+  on request timeout and raw-cache conflict, sends `BenchCollect/0.1`, stops when it loses
+  its lease, and waits instead of looping when the gate is momentarily closed. `ingest plan`
+  and `ingest work` exit 1 on error or on any failed row. `FetchPolicy` and
+  `System.Threading.RateLimiting` are gone; `FetchPoliteness` holds the single floor. The
+  loader carries the fixture hash on conflict, so a row the planner enqueued can be parsed
+  without violating the parsed-status hash check. Each request attempt is capped at 40 s,
+  body included, so the 5xx retry path stays inside the two-minute lease; D37 records the
+  correction.
+- 2026-11-29 — Frontier tests: 29 pass with a test database. New ingest-state tests cover
+  429 blocking with a pending refunded row, a robots-disallowed path never requested,
+  timeout and raw-conflict row failures, a successful ledger write, one 5xx retry, a
+  missing robots cache releasing the row, a stale worker's rejected terminal write, the
+  planner's 304 no-op, planner enqueue order, crawl-delay interval and the floor rule.

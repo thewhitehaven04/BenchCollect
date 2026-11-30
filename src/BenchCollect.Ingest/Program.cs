@@ -1,5 +1,6 @@
 ﻿using BenchCollect.Core.Curation;
 using BenchCollect.Core.Ingest;
+using BenchCollect.Core.Sources.Spec2026;
 using BenchCollect.Ingest;
 using DbUp;
 
@@ -17,6 +18,7 @@ static int Run(string[] args)
             Audit.FloorFromEnvironment()),
         "curate" => Curate(args),
         "load" => Load(args),
+        "plan" => Plan(args),
         "work" => Work(args),
         "requeue" => Requeue(args),
         _ => Usage(),
@@ -65,6 +67,42 @@ static int Load(string[] args)
     return summary.Unmatched == 0 ? 0 : 5;
 }
 
+static int Plan(string[] args)
+{
+    var connectionString = ConnectionString(args);
+    var rawRoot = Argument(args, "--raw") ?? Path.Combine(RepositoryRoot(), "raw");
+
+    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
+    var planner = new FrontierPlanner(
+        new FrontierStore(connectionString),
+        new LocalRawStore(rawRoot),
+        http);
+
+    PlanSummary summary;
+    try
+    {
+        summary = planner
+            .PlanAsync(Spec2026Layout.ResultsRoot, Spec2026Layout.Quarters)
+            .GetAwaiter()
+            .GetResult();
+    }
+    catch (Exception exception)
+    {
+        Console.Error.WriteLine($"plan: {exception.Message}");
+        return 1;
+    }
+
+    Console.WriteLine(
+        $"plan: {summary.Requests} request(s), {summary.Indexes} index(es), " +
+        $"{summary.Changed} changed, {summary.Enqueued} new result(s)");
+    if (summary.Blocked)
+    {
+        Console.WriteLine("plan: host is blocked until the next 06:00, stopped");
+    }
+
+    return 0;
+}
+
 static int Work(string[] args)
 {
     var connectionString = ConnectionString(args);
@@ -82,9 +120,25 @@ static int Work(string[] args)
         worker,
         maxRequests: max);
 
-    var summary = workerRunner.RunAsync(host).GetAwaiter().GetResult();
-    Console.WriteLine($"work: {summary.Fetched} fetched, {summary.Failed} failed, {summary.Released} released");
-    return 0;
+    FetchRunSummary summary;
+    try
+    {
+        summary = workerRunner.RunAsync(host).GetAwaiter().GetResult();
+    }
+    catch (Exception exception)
+    {
+        Console.Error.WriteLine($"work: {exception.Message}");
+        return 1;
+    }
+
+    Console.WriteLine(
+        $"work: {summary.Fetched} fetched, {summary.Failed} failed, {summary.Released} released");
+    if (summary.LeaseLost)
+    {
+        Console.Error.WriteLine("work: lease lost, another worker reclaimed the row; stopped");
+    }
+
+    return summary.Failed == 0 ? 0 : 1;
 }
 
 static int Requeue(string[] args)
@@ -156,6 +210,7 @@ static int Usage()
           audit   [--fixtures <dir>]
           curate  apply|export [--dir <dir>]
           load    [--fixtures <dir>]
+          plan    [--raw <dir>]
           work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
           requeue [--kind <kind>]
         """);

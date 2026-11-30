@@ -48,7 +48,7 @@ comparison and analysis.
   stays replaceable.
 - **Backend:** .NET 10 LTS (`net10.0`, pinned in `global.json`), ASP.NET Core minimal API,
   Dapper + Npgsql over PostgreSQL 17, DbUp for plain-SQL forward-only migrations,
-  AngleSharp confined to the three SPEC index pages, `System.Threading.RateLimiting` for
+  AngleSharp confined to the three SPEC index pages, a Postgres host gate for
   the fetch floor, and a hand-written retry loop rather than Polly. The API contract is the
   built-in OpenAPI document, generated at build time. Ingest is a console application in
   the same solution, sharing the fetch policy and the source adapters. Rationale and
