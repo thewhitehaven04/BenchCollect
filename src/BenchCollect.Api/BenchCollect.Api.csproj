@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
+    <ProjectReference Include="..\BenchCollect.Application\BenchCollect.Application.csproj" />
     <ProjectReference Include="..\BenchCollect.Domain\BenchCollect.Domain.csproj" />
     <ProjectReference Include="..\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj" />
   </ItemGroup>

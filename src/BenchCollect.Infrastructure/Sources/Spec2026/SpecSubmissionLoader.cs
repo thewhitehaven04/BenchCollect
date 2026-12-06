@@ -1,73 +1,41 @@
 using System.Globalization;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using BenchCollect.Application.LoadFixtures.Ports;
 using BenchCollect.Domain;
-using BenchCollect.Infrastructure.Sources.Spec2026;
+using BenchCollect.Domain.Fetching;
+using BenchCollect.Infrastructure.Storage;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Infrastructure.Ingest;
-
-public sealed record LoadSummary(int Loaded, int Skipped, int Unmatched);
+namespace BenchCollect.Infrastructure.Sources.Spec2026;
 
 /// <summary>
-/// Fixtures into Postgres. A name resolves through an alias or an exact
-/// normalised model match; anything else lands in unmatched_name and the
-/// submission is skipped, never invented.
+/// One captured SPEC submission into canonical rows. A name resolves through an alias or an
+/// exact normalised model match; anything else lands in unmatched_name and the submission is
+/// skipped, never invented.
 /// </summary>
-public sealed partial class SpecLoader(string connectionString)
+public sealed partial class SpecSubmissionLoader(string connectionString) : ISubmissionLoader
 {
     private const string SourceCode = "spec_cpu_2026";
 
-    public async Task<LoadSummary> LoadAsync(
-        IEnumerable<string> csvPaths,
+    public async Task<LoadOutcome> LoadAsync(
+        SubmissionArtefact artefact,
         CancellationToken cancellationToken = default)
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
 
-        var loaded = 0;
-        var skipped = 0;
-        var unmatched = 0;
-
-        foreach (var path in csvPaths.OrderBy(p => p, StringComparer.Ordinal))
-        {
-            var result = await LoadOneAsync(connection, path, cancellationToken);
-            switch (result)
-            {
-                case LoadOutcome.Loaded:
-                    loaded++;
-                    break;
-                case LoadOutcome.Unmatched:
-                    unmatched++;
-                    skipped++;
-                    break;
-                default:
-                    skipped++;
-                    break;
-            }
-        }
-
-        return new LoadSummary(loaded, skipped, unmatched);
+        return await LoadOneAsync(connection, artefact, cancellationToken);
     }
 
     private async Task<LoadOutcome> LoadOneAsync(
         NpgsqlConnection connection,
-        string path,
+        SubmissionArtefact artefact,
         CancellationToken cancellationToken)
     {
-        var resultKey = Path.GetFileNameWithoutExtension(path);
-        var sidecar = Path.ChangeExtension(path, ".csv.url");
-        var sourceUrl = File.Exists(sidecar) ? File.ReadAllText(sidecar).Trim() : null;
-        if (sourceUrl is null)
-        {
-            return LoadOutcome.Skipped;
-        }
-
-        var bytes = await File.ReadAllBytesAsync(path, cancellationToken);
-        var submission = SpecCsvParser.Parse(Encoding.UTF8.GetString(bytes), resultKey);
-        var quarter = Quarter().Match(sourceUrl);
+        var submission = SpecCsvParser.Parse(Encoding.UTF8.GetString(artefact.Content), artefact.ResultKey);
+        var quarter = Quarter().Match(artefact.SourceUrl);
         if (!quarter.Success)
         {
             return LoadOutcome.Skipped;
@@ -84,11 +52,17 @@ public sealed partial class SpecLoader(string connectionString)
             return LoadOutcome.Unmatched;
         }
 
-        var resultId = await UpsertResultAsync(connection, resultKey, quarter.Groups[1].Value);
-        var fetchId = await UpsertFetchAsync(connection, sourceUrl, quarter.Groups[1].Value, resultKey, resultId, path, bytes);
+        var resultId = await UpsertResultAsync(connection, artefact.ResultKey, quarter.Groups[1].Value);
+        var fetchId = await UpsertFetchAsync(
+            connection,
+            artefact.SourceUrl,
+            quarter.Groups[1].Value,
+            artefact.ResultKey,
+            resultId,
+            artefact.Content);
 
         var configurationId = await UpsertConfigurationAsync(
-            connection, submission, cpuId.Value, platformId.Value, fetchId, bytes);
+            connection, submission, cpuId.Value, platformId.Value, fetchId, artefact.Content);
 
         foreach (var aggregate in submission.Aggregates)
         {
@@ -164,12 +138,11 @@ public sealed partial class SpecLoader(string connectionString)
         string quarter,
         string resultKey,
         Guid resultId,
-        string path,
         byte[] bytes)
     {
         var host = new Uri(url).Host;
-        var rawPath = RawStoreKeys.For(url);
-        var sortKey = SortKey(quarter, resultKey);
+        var rawPath = ArtefactKeys.For(url);
+        var sortKey = FetchOrder.SortKey(quarter, resultKey);
 
         return await connection.ExecuteScalarAsync<Guid>(
             """
@@ -209,15 +182,8 @@ public sealed partial class SpecLoader(string connectionString)
         var sockets = (short)(machine.Chips ?? 1);
 
         // Flags are not parsed out of the CSV yet, so the hash covers the
-        // machine and the compiler statement only. Recorded as a limitation.
-        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(
-            '\u001f',
-            platformId,
-            cpuId,
-            sockets,
-            machine.Memory ?? string.Empty,
-            machine.Os ?? string.Empty,
-            machine.Compiler ?? string.Empty))));
+        // machine and the compiler statement only. Recorded as a limitation. See D28.
+        var hash = ConfigurationHash.Of(platformId, cpuId, sockets, machine.Memory, machine.Os, machine.Compiler);
 
         var configurationId = await connection.ExecuteScalarAsync<Guid>(
             """
@@ -383,9 +349,6 @@ public sealed partial class SpecLoader(string connectionString)
 
     private static string Normalize(string value) => value.Trim().ToLowerInvariant();
 
-    /// <summary>Order inside a host: quarter, then result key. See D38.</summary>
-    public static string SortKey(string quarter, string resultKey) => $"result:{quarter}:{resultKey}";
-
     private static async Task<Guid?> UpsertCompilerReleaseAsync(
         NpgsqlConnection connection,
         string family,
@@ -434,13 +397,6 @@ public sealed partial class SpecLoader(string connectionString)
 
         return (languages.Distinct().ToArray(), family, major, minor,
             version.Groups["build"].Success ? version.Groups["build"].Value : null);
-    }
-
-    private enum LoadOutcome
-    {
-        Loaded,
-        Skipped,
-        Unmatched,
     }
 
     [GeneratedRegex(@"/res(20\d{2}q[1-4])/")]

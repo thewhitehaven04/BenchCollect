@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
     <PackageReference Include="xunit.v3" Version="4.0.3" />
   </ItemGroup>
@@ -19,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\BenchCollect.Application\BenchCollect.Application.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Domain\BenchCollect.Domain.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Api\BenchCollect.Api.csproj" />

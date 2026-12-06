@@ -1,29 +1,16 @@
+using BenchCollect.Application.Observations;
+using BenchCollect.Application.Observations.Ports;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Infrastructure.Store;
+namespace BenchCollect.Infrastructure.Observations;
 
-public sealed record Observation(
-    string BenchmarkCode,
-    string? Level,
-    string? Mode,
-    string CpuModel,
-    string VendorTerm,
-    string PlatformModel,
-    decimal? Value,
-    int? Workers,
-    string? Quarter,
-    string? ResultKey,
-    string SourceUrl,
-    string? ContentHash);
-
-/// <summary>Read-only projection of v_observation. The API owns no writes.</summary>
-public sealed class ObservationStore(string connectionString)
+public sealed class NpgsqlObservationReader(string connectionString) : IObservationReader
 {
     public async Task<IReadOnlyList<Observation>> ListAsync(
         string? benchmarkCode,
-        int limit,
-        CancellationToken cancellationToken)
+        int take,
+        CancellationToken cancellationToken = default)
     {
         await using var connection = new NpgsqlConnection(connectionString);
 
@@ -46,7 +33,7 @@ public sealed class ObservationStore(string connectionString)
              order by benchmark_code, value desc nulls last
              limit @limit
             """,
-            new { benchmarkCode, limit });
+            new { benchmarkCode, limit = take });
 
         return rows.ToArray();
     }

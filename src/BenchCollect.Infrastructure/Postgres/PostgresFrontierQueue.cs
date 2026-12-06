@@ -1,17 +1,9 @@
+using BenchCollect.Application.Frontier.Ports;
+using BenchCollect.Domain.Fetching;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Infrastructure.Ingest;
-
-public sealed record FrontierItem(
-    Guid Id,
-    string Host,
-    string Url,
-    string SortKey,
-    int Attempts,
-    string? ContentHash,
-    string Kind,
-    Guid? ResultId);
+namespace BenchCollect.Infrastructure.Postgres;
 
 /// <summary>
 /// fetch_target is the frontier. One statement picks the due host, takes its
@@ -19,7 +11,7 @@ public sealed record FrontierItem(
 /// again. Terminal updates are guarded by claimed_by so a stale worker cannot
 /// overwrite a reclaimed row. See D37, D38.
 /// </summary>
-public sealed class FrontierStore(string connectionString)
+public sealed class PostgresFrontierQueue(string connectionString) : IFrontierQueue
 {
     public async Task<FrontierItem?> ClaimDueAsync(
         string worker,
@@ -152,8 +144,6 @@ public sealed class FrontierStore(string connectionString)
             """,
             new { id, worker }) > 0;
     }
-
-    public sealed record CachedPage(string? Etag, string? RawPath, string? ContentHash, string Status);
 
     public async Task<CachedPage?> GetPageAsync(string url, CancellationToken cancellationToken = default)
     {
@@ -324,7 +314,7 @@ public sealed class FrontierStore(string connectionString)
                 {
                     host,
                     url = $"{baseUrl.TrimEnd('/')}/{key}.csv",
-                    sortKey = ResultSortKey(quarter, key),
+                    sortKey = FetchOrder.SortKey(quarter, key),
                     resultId,
                 }, transaction);
         }
@@ -362,8 +352,6 @@ public sealed class FrontierStore(string connectionString)
             """,
             new { host = new Uri(url).Host, url, sortKey, kind, etag, contentHash, rawPath });
     }
-
-    public static string ResultSortKey(string quarter, string resultKey) => $"result:{quarter}:{resultKey}";
 
     public async Task<int> RequeueFailedAsync(string? kind, CancellationToken cancellationToken = default)
     {

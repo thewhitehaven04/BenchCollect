@@ -1,12 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\BenchCollect.Application\BenchCollect.Application.csproj" />
     <ProjectReference Include="..\BenchCollect.Domain\BenchCollect.Domain.csproj" />
     <ProjectReference Include="..\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="dbup-postgresql" Version="7.0.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
   </ItemGroup>
 
   <PropertyGroup>

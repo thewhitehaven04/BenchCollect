@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BenchCollect.Domain", "src\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BenchCollect.Infrastructure", "src\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj", "{9284E7AA-270E-41B7-A595-D46F64705684}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BenchCollect.Application", "src\BenchCollect.Application\BenchCollect.Application.csproj", "{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -87,6 +89,18 @@ Global
 		{9284E7AA-270E-41B7-A595-D46F64705684}.Release|x64.Build.0 = Release|Any CPU
 		{9284E7AA-270E-41B7-A595-D46F64705684}.Release|x86.ActiveCfg = Release|Any CPU
 		{9284E7AA-270E-41B7-A595-D46F64705684}.Release|x86.Build.0 = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|x64.Build.0 = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Debug|x86.Build.0 = Debug|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|Any CPU.Build.0 = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|x64.ActiveCfg = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|x64.Build.0 = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|x86.ActiveCfg = Release|Any CPU
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -97,5 +111,6 @@ Global
 		{6FF13382-049D-4F32-857A-055E78763C9E} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{6A754F81-5412-4047-985C-7BE9B7B63D38} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{9284E7AA-270E-41B7-A595-D46F64705684} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{60BFD1B0-1D7F-4CB4-9FEF-94B7434F2659} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal

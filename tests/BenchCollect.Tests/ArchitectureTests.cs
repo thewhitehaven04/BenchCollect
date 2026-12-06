@@ -1,6 +1,7 @@
 using System.Reflection;
+using BenchCollect.Application.Observations;
 using BenchCollect.Domain.Fetching;
-using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Postgres;
 
 namespace BenchCollect.Tests;
 
@@ -13,13 +14,16 @@ public sealed class ArchitectureTests
     public void Assemblies_reference_only_the_layers_they_may()
     {
         AssertAllowed(typeof(FetchPoliteness).Assembly);
-        AssertAllowed(typeof(FrontierStore).Assembly, "BenchCollect.Domain");
+        AssertAllowed(typeof(ListObservationsHandler).Assembly, "BenchCollect.Domain");
+        AssertAllowed(typeof(PostgresFrontierQueue).Assembly, "BenchCollect.Application", "BenchCollect.Domain");
         AssertAllowed(
             typeof(HealthResponse).Assembly,
+            "BenchCollect.Application",
             "BenchCollect.Domain",
             "BenchCollect.Infrastructure");
         AssertAllowed(
             typeof(BenchCollect.Ingest.Audit).Assembly,
+            "BenchCollect.Application",
             "BenchCollect.Domain",
             "BenchCollect.Infrastructure");
 

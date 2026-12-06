@@ -35,7 +35,8 @@ Solution layout:
 ```
 BenchCollect.sln
 src/BenchCollect.Domain         value objects and pure rules, no dependencies
-src/BenchCollect.Infrastructure driven adapters: fetch policy, raw store, canonical model, SQL
+src/BenchCollect.Application    use cases: read path, frontier drain, planner, loader, curation
+src/BenchCollect.Infrastructure driven adapters: Postgres, HTTP, artefact files, robots, SPEC parsers
 src/BenchCollect.Api            endpoints, DI, OpenAPI, serves the SPA from wwwroot
 src/BenchCollect.Ingest         cli: migrate | discover | fetch | parse | derive | audit
 db/migrations/                  0001_*.sql, applied by DbUp, zero-padded names
@@ -44,8 +45,8 @@ tests/fixtures/                 captured source files, the offline corpus
 web/                            Vue 3 + Vite SPA, typed client generated from OpenAPI
 ```
 
-`Domain` and `Infrastructure` hold every rule, and both `Api` and `Ingest` reference them,
-so the fetch delay, the parse and the normalisation exist once.
+`Domain`, `Application` and `Infrastructure` hold every rule, and both `Api` and `Ingest`
+reference them, so the fetch delay, the parse and the normalisation exist once.
 
 ## Frontend
 

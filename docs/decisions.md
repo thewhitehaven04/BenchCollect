@@ -1005,6 +1005,47 @@ from 40 s to 30 s.
 
 ---
 
+## D41 — Layering: ports in the core, adapters outside, two composition roots
+
+**Decided 2026-12-06.** The backend is three assemblies inside one process. `Domain` is value
+objects and pure rules and references nothing. `Application` holds one handler per use case
+plus the interfaces it needs from outside: `IObservationReader`, `IFrontierQueue`,
+`IArtefactStore`, `IArtefactFetcher`, `IRobotsProvider`, `IIndexReader`, `ISubmissionLoader`,
+`ICurationFile`, `IVocabularyStore`. `Infrastructure`
+implements those interfaces against Postgres, HTTP, the file system, HTML and CSV. `Api` and
+`Ingest` are the only assemblies that name an adapter, and they are the composition roots.
+
+A driving port is a concrete handler, not an interface: `ListObservationsHandler`,
+`FetchFrontierHandler`, `PlanFrontierHandler`, `LoadFixturesHandler`, `ApplyCuration` and
+`ExportCuration`. An `IHandler` per use case would have one implementation and no test
+double, so it would add ceremony without a seam.
+
+`Ingest` gains `Microsoft.Extensions.DependencyInjection` 10.0.15 because a console app has
+no host to borrow a container from; `Api` reuses the ASP.NET host's. Registrations are
+explicit: no scanning, no registration by convention, no `IServiceProvider` below a
+composition root. Adapters are singletons holding configuration only, and every
+`NpgsqlConnection` is created inside the call that needs it.
+
+**Why a container at all.** `work` and `plan` each wire four adapters plus a handler. Before
+this they were constructed inline in `Program.cs`, which is the same graph written by hand
+and duplicated per verb.
+
+`load` and `curate` register their own seam the same way: `ISubmissionLoader` ->
+`SpecSubmissionLoader`, `ICurationFile` -> `CurationFile`, `IVocabularyStore` ->
+`PostgresVocabularyStore`. The loader stays a source-scoped adapter rather than a use case
+because its job is translating one external format into canonical rows; the shared
+translator port arrives with the second source.
+
+**Consequences.** `ArchitectureTests` enforces the allowed references, so a later slice
+cannot quietly reach outward. The one rule a test cannot check is the service-location ban
+inside the core; that stays a review rule.
+
+**Rejected.** Hand wiring kept in `Program.cs` (duplicates the graph per verb). A container
+in the core (service location inside the layer that must stay testable). Registration by
+convention (one place to read the graph beats one place to guess it).
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing

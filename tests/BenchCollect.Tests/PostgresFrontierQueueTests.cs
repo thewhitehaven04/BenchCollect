@@ -1,12 +1,12 @@
-using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Postgres;
 using Dapper;
 using Npgsql;
 
 namespace BenchCollect.Tests;
 
 [Trait("Category", "IngestState")]
-[Collection("IngestState")]
-public sealed class FrontierStoreTests
+[Collection("Database")]
+public sealed class PostgresFrontierQueueTests
 {
     private static readonly string? ConnectionString = Environment.GetEnvironmentVariable("BENCHCOLLECT_TEST_DB");
 
@@ -140,14 +140,14 @@ public sealed class FrontierStoreTests
 
     private static readonly TimeSpan Lease = TimeSpan.FromMinutes(2);
 
-    private static FrontierStore Store()
+    private static PostgresFrontierQueue Store()
     {
         if (ConnectionString is null)
         {
             Assert.Skip("BENCHCOLLECT_TEST_DB is not set");
         }
 
-        return new FrontierStore(ConnectionString);
+        return new PostgresFrontierQueue(ConnectionString);
     }
 
     private static async Task<string> NewHost(int intervalMs)

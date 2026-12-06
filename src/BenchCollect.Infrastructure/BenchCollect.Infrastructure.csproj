@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BenchCollect.Application\BenchCollect.Application.csproj" />
     <ProjectReference Include="..\BenchCollect.Domain\BenchCollect.Domain.csproj" />
   </ItemGroup>
 

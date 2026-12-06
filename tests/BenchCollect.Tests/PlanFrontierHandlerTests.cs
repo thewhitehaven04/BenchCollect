@@ -1,20 +1,24 @@
 using System.Net;
 using System.Text;
+using BenchCollect.Application.Frontier;
+using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Domain;
 using BenchCollect.Domain.Fetching;
-using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Fetching;
+using BenchCollect.Infrastructure.Http;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 
 namespace BenchCollect.Tests;
 
 [Trait("Category", "IngestState")]
-[Collection("IngestState")]
-public sealed class FrontierPlannerTests
+[Collection("Database")]
+public sealed class PlanFrontierHandlerTests
 {
     [Fact]
     public async Task A_304_from_the_index_leaves_the_frontier_and_ledger_unchanged()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         var resultsRoot = $"https://{host}/cpu2026/results/";
         var robotsUrl = $"https://{host}/robots.txt";
@@ -64,7 +68,7 @@ public sealed class FrontierPlannerTests
     public async Task A_changed_index_enqueues_pending_rows_in_quarter_order()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         var resultsRoot = $"https://{host}/cpu2026/results/";
         var robotsUrl = $"https://{host}/robots.txt";
@@ -127,7 +131,7 @@ public sealed class FrontierPlannerTests
     public async Task The_crawl_delay_sets_the_host_interval()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         var resultsRoot = $"https://{host}/cpu2026/results/";
 
@@ -148,7 +152,7 @@ public sealed class FrontierPlannerTests
     public async Task A_429_from_robots_blocks_the_host_and_stops()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         var resultsRoot = $"https://{host}/cpu2026/results/";
 
@@ -186,11 +190,16 @@ public sealed class FrontierPlannerTests
             """,
             new { url });
 
-    private static FrontierPlanner Planner(FrontierStore store, IRawStore rawStore, HttpClient http) =>
+    private static PlanFrontierHandler Planner(
+        IFrontierQueue queue,
+        IArtefactStore artefacts,
+        HttpClient http) =>
         new(
-            store,
-            rawStore,
-            http,
+            queue,
+            artefacts,
+            new HttpArtefactFetcher(http),
+            new CachedRobotsProvider(queue, artefacts),
+            new AngleSharpIndexReader(),
             gatePoll: TimeSpan.FromMilliseconds(5),
             floor: TimeSpan.FromMilliseconds(1));
 

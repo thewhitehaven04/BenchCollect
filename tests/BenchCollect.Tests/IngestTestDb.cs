@@ -1,5 +1,7 @@
+using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Domain;
-using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Postgres;
+using BenchCollect.Infrastructure.Storage;
 using Dapper;
 using Npgsql;
 
@@ -11,6 +13,19 @@ internal static class IngestTestDb
     public static readonly string? ConnectionString =
         Environment.GetEnvironmentVariable("BENCHCOLLECT_TEST_DB");
 
+    public static string RepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null
+               && !Directory.Exists(Path.Combine(directory.FullName, "tests", "fixtures", "spec2026")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName
+            ?? throw new InvalidOperationException("repository root not found");
+    }
+
     public static void RequireDatabase()
     {
         if (ConnectionString is null)
@@ -19,10 +34,10 @@ internal static class IngestTestDb
         }
     }
 
-    public static FrontierStore Store()
+    public static PostgresFrontierQueue Store()
     {
         RequireDatabase();
-        return new FrontierStore(ConnectionString!);
+        return new PostgresFrontierQueue(ConnectionString!);
     }
 
     public static async Task ExecuteAsync(string sql, object parameters)
@@ -86,15 +101,15 @@ internal static class IngestTestDb
 
     /// <summary>Records a robots.txt page and its raw copy the way the planner does.</summary>
     public static async Task CacheRobotsAsync(
-        FrontierStore store,
-        IRawStore rawStore,
+        IFrontierQueue queue,
+        IArtefactStore artefacts,
         string host,
         string text)
     {
         var url = $"https://{host}/robots.txt";
         var bytes = System.Text.Encoding.UTF8.GetBytes(text);
-        var key = await rawStore.SaveAsync(url, bytes, TestContext.Current.CancellationToken);
-        await store.UpsertPageAsync(
+        var key = await artefacts.SaveAsync(url, bytes, TestContext.Current.CancellationToken);
+        await queue.UpsertPageAsync(
             url,
             "robots",
             "robots",
@@ -115,16 +130,16 @@ internal sealed record TargetRow(
     string? ClaimedBy);
 
 /// <summary>A throwaway local raw cache, removed with the test.</summary>
-internal sealed class TempRawStore : IAsyncDisposable
+internal sealed class TempArtefactStore : IAsyncDisposable
 {
     public string Root { get; }
 
-    public LocalRawStore Store { get; }
+    public FileArtefactStore Store { get; }
 
-    public TempRawStore()
+    public TempArtefactStore()
     {
         Root = Directory.CreateTempSubdirectory("benchcollect-raw-").FullName;
-        Store = new LocalRawStore(Root);
+        Store = new FileArtefactStore(Root);
     }
 
     public ValueTask DisposeAsync()

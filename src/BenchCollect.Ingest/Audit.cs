@@ -1,5 +1,4 @@
 using BenchCollect.Domain.Fetching;
-using BenchCollect.Infrastructure.Ingest;
 using BenchCollect.Infrastructure.Sources.Spec2026;
 
 namespace BenchCollect.Ingest;

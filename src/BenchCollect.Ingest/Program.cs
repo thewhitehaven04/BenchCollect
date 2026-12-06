@@ -1,8 +1,19 @@
-﻿using BenchCollect.Infrastructure.Curation;
-using BenchCollect.Infrastructure.Ingest;
+﻿using BenchCollect.Application.Curation;
+using BenchCollect.Application.Curation.Ports;
+using BenchCollect.Application.Frontier;
+using BenchCollect.Application.Frontier.Ports;
+using BenchCollect.Application.LoadFixtures;
+using BenchCollect.Application.LoadFixtures.Ports;
+using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Infrastructure.Curation;
+using BenchCollect.Infrastructure.Fetching;
+using BenchCollect.Infrastructure.Http;
+using BenchCollect.Infrastructure.Postgres;
 using BenchCollect.Infrastructure.Sources.Spec2026;
+using BenchCollect.Infrastructure.Storage;
 using BenchCollect.Ingest;
 using DbUp;
+using Microsoft.Extensions.DependencyInjection;
 
 return Run(args);
 
@@ -55,11 +66,14 @@ static int Load(string[] args)
 {
     var fixtures = Argument(args, "--fixtures")
         ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026");
-    var csvPaths = Directory.GetFiles(fixtures, "cpu2026-*.csv")
-        .Where(path => !path.EndsWith(".malformed.csv", StringComparison.Ordinal));
+    var artefacts = new FixtureArtefacts().Read(fixtures);
 
-    var summary = new SpecLoader(ConnectionString(args))
-        .LoadAsync(csvPaths)
+    var services = new ServiceCollection()
+        .AddSingleton<ISubmissionLoader>(new SpecSubmissionLoader(ConnectionString(args)))
+        .AddSingleton<LoadFixturesHandler>();
+    using var provider = services.BuildServiceProvider();
+    var summary = provider.GetRequiredService<LoadFixturesHandler>()
+        .HandleAsync(artefacts)
         .GetAwaiter()
         .GetResult();
 
@@ -73,10 +87,22 @@ static int Plan(string[] args)
     var rawRoot = Argument(args, "--raw") ?? Path.Combine(RepositoryRoot(), "raw");
 
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-    var planner = new FrontierPlanner(
-        new FrontierStore(connectionString),
-        new LocalRawStore(rawRoot),
-        http);
+    var services = new ServiceCollection()
+        .AddSingleton<IFrontierQueue>(new PostgresFrontierQueue(connectionString))
+        .AddSingleton<IArtefactStore>(new FileArtefactStore(rawRoot))
+        .AddSingleton<IArtefactFetcher>(new HttpArtefactFetcher(http))
+        .AddSingleton<IRobotsProvider>(provider => new CachedRobotsProvider(
+            provider.GetRequiredService<IFrontierQueue>(),
+            provider.GetRequiredService<IArtefactStore>()))
+        .AddSingleton<IIndexReader, AngleSharpIndexReader>()
+        .AddSingleton(provider => new PlanFrontierHandler(
+            provider.GetRequiredService<IFrontierQueue>(),
+            provider.GetRequiredService<IArtefactStore>(),
+            provider.GetRequiredService<IArtefactFetcher>(),
+            provider.GetRequiredService<IRobotsProvider>(),
+            provider.GetRequiredService<IIndexReader>()));
+    using var provider = services.BuildServiceProvider();
+    var planner = provider.GetRequiredService<PlanFrontierHandler>();
 
     PlanSummary summary;
     try
@@ -113,12 +139,22 @@ static int Work(string[] args)
     var max = int.TryParse(Argument(args, "--max"), out var parsed) ? parsed : (int?)null;
 
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-    var workerRunner = new FetchWorker(
-        new FrontierStore(connectionString),
-        new LocalRawStore(rawRoot),
-        http,
-        worker,
-        maxRequests: max);
+    var services = new ServiceCollection()
+        .AddSingleton<IFrontierQueue>(new PostgresFrontierQueue(connectionString))
+        .AddSingleton<IArtefactStore>(new FileArtefactStore(rawRoot))
+        .AddSingleton<IArtefactFetcher>(new HttpArtefactFetcher(http))
+        .AddSingleton<IRobotsProvider>(provider => new CachedRobotsProvider(
+            provider.GetRequiredService<IFrontierQueue>(),
+            provider.GetRequiredService<IArtefactStore>()))
+        .AddSingleton(provider => new FetchFrontierHandler(
+            provider.GetRequiredService<IFrontierQueue>(),
+            provider.GetRequiredService<IArtefactStore>(),
+            provider.GetRequiredService<IArtefactFetcher>(),
+            provider.GetRequiredService<IRobotsProvider>(),
+            worker,
+            maxRequests: max));
+    using var provider = services.BuildServiceProvider();
+    var workerRunner = provider.GetRequiredService<FetchFrontierHandler>();
 
     FetchRunSummary summary;
     try
@@ -144,7 +180,7 @@ static int Work(string[] args)
 static int Requeue(string[] args)
 {
     var kind = Argument(args, "--kind");
-    var count = new FrontierStore(ConnectionString(args))
+    var count = new PostgresFrontierQueue(ConnectionString(args))
         .RequeueFailedAsync(kind)
         .GetAwaiter()
         .GetResult();
@@ -163,15 +199,20 @@ static int Curate(string[] args)
 
     var directory = Argument(args, "--dir")
         ?? Path.Combine(RepositoryRoot(), "db", "curation");
-    var service = new CurationService(ConnectionString(args));
+    var services = new ServiceCollection()
+        .AddSingleton<ICurationFile>(new CurationFile(directory))
+        .AddSingleton<IVocabularyStore>(new PostgresVocabularyStore(ConnectionString(args)))
+        .AddSingleton<ApplyCuration>()
+        .AddSingleton<ExportCuration>();
+    using var provider = services.BuildServiceProvider();
 
     if (action == "apply")
     {
-        service.ApplyAsync(directory).GetAwaiter().GetResult();
+        provider.GetRequiredService<ApplyCuration>().ApplyAsync().GetAwaiter().GetResult();
     }
     else
     {
-        service.ExportAsync(directory).GetAwaiter().GetResult();
+        provider.GetRequiredService<ExportCuration>().ExportAsync().GetAwaiter().GetResult();
     }
 
     Console.WriteLine($"curate {action}: {directory}");

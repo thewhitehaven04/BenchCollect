@@ -154,12 +154,12 @@ public static partial class SpecCsvParser
         }
 
         return new SpecSubmission(
-            resultKey,
-            component,
-            mode,
-            aggregates,
-            subtests,
-            ReadMachine(disclosure));
+            ResultKey: resultKey,
+            Component: component,
+            Mode: mode,
+            Aggregates: aggregates,
+            Subtests: subtests,
+            Machine: ReadMachine(disclosure));
     }
 
     private static (SpecComponent Component, SpecMode Mode) ReadTitle(
@@ -227,7 +227,11 @@ public static partial class SpecCsvParser
             break;
         }
 
-        aggregate = new SpecAggregateValue(level, value, raw, notRun);
+        aggregate = new SpecAggregateValue(
+            Level: level,
+            Value: value,
+            RawText: raw,
+            NotRun: notRun);
         return true;
     }
 
@@ -269,7 +273,10 @@ public static partial class SpecCsvParser
                 throw new SpecCsvFormatException("results table is missing its copy/thread or rate/ratio column");
             }
 
-            return new Header(worker, baseValue, peakValue);
+            return new Header(
+                WorkerColumn: worker,
+                BaseValueColumn: baseValue,
+                PeakValueColumn: peakValue);
         }
 
         public SpecSubtestValue Read(IReadOnlyList<string> row)
@@ -280,14 +287,14 @@ public static partial class SpecCsvParser
             var workersRaw = Field(row, WorkerColumn);
 
             return new SpecSubtestValue(
-                code,
-                workersRaw is not null && int.TryParse(workersRaw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var workers)
+                Code: code,
+                Workers: workersRaw is not null && int.TryParse(workersRaw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var workers)
                     ? workers
                     : null,
-                Parse(baseRaw),
-                baseRaw,
-                Parse(peakRaw),
-                peakRaw);
+                BaseValue: Parse(baseRaw),
+                BaseRawText: baseRaw,
+                PeakValue: Parse(peakRaw),
+                PeakRawText: peakRaw);
         }
 
         private static string? Field(IReadOnlyList<string> row, int index) =>

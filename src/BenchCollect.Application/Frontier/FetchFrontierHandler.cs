@@ -1,10 +1,8 @@
-using System.Net;
+using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Domain;
-using BenchCollect.Infrastructure.Sources;
+using BenchCollect.Domain.Fetching;
 
-namespace BenchCollect.Infrastructure.Ingest;
-
-public sealed record FetchRunSummary(int Fetched, int Failed, int Released, bool LeaseLost);
+namespace BenchCollect.Application.Frontier;
 
 /// <summary>
 /// One worker. The claim statement already picked the due host and took its
@@ -12,15 +10,15 @@ public sealed record FetchRunSummary(int Fetched, int Failed, int Released, bool
 /// owner-guarded; a stale worker stops instead of clobbering a reclaimed row.
 /// See D37, D39.
 /// </summary>
-public sealed class FetchWorker(
-    FrontierStore store,
-    IRawStore rawStore,
-    HttpClient http,
+public sealed class FetchFrontierHandler(
+    IFrontierQueue queue,
+    IArtefactStore artefacts,
+    IArtefactFetcher fetcher,
+    IRobotsProvider robots,
     string workerId,
     TimeSpan? lease = null,
     int maxAttempts = 2,
     int? maxRequests = null,
-    string userAgent = "BenchCollect/0.1",
     TimeSpan? backoff = null,
     TimeSpan? requestTimeout = null)
 {
@@ -28,7 +26,6 @@ public sealed class FetchWorker(
 
     private readonly TimeSpan _backoff = backoff ?? TimeSpan.FromSeconds(10);
     private readonly TimeSpan _requestTimeout = requestTimeout ?? TimeSpan.FromSeconds(40);
-    private readonly Dictionary<string, RobotsPolicy> _robots = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task<FetchRunSummary> RunAsync(
         string? hostFilter = null,
@@ -41,11 +38,11 @@ public sealed class FetchWorker(
 
         while (maxRequests is null || fetched + failed < maxRequests)
         {
-            var item = await store.ClaimDueAsync(
+            var item = await queue.ClaimDueAsync(
                 workerId, lease ?? TimeSpan.FromMinutes(2), hostFilter, cancellationToken);
             if (item is null)
             {
-                if (!await store.HasUnblockedWorkAsync(hostFilter, cancellationToken))
+                if (!await queue.HasUnblockedWorkAsync(hostFilter, cancellationToken))
                 {
                     break;
                 }
@@ -56,7 +53,7 @@ public sealed class FetchWorker(
 
             if (item.Attempts > maxAttempts)
             {
-                if (await store.FailAsync(item.Id, workerId, null, "attempts exhausted", cancellationToken))
+                if (await queue.FailAsync(item.Id, workerId, null, "attempts exhausted", cancellationToken))
                 {
                     failed++;
                     continue;
@@ -66,21 +63,21 @@ public sealed class FetchWorker(
                 break;
             }
 
-            RobotsPolicy robots;
+            RobotsPolicy policy;
             try
             {
-                robots = await RobotsForAsync(item.Host, cancellationToken);
+                policy = await robots.RulesForAsync(item.Host, cancellationToken);
             }
             catch (RobotsUnavailableException)
             {
-                await store.ReleaseAsync(item.Id, workerId, cancellationToken);
+                await queue.ReleaseAsync(item.Id, workerId, cancellationToken);
                 throw;
             }
 
             var path = new Uri(item.Url).PathAndQuery;
-            if (!robots.IsAllowed(path))
+            if (!policy.IsAllowed(path))
             {
-                if (await store.FailAsync(
+                if (await queue.FailAsync(
                         item.Id, workerId, null, "disallowed by robots.txt", cancellationToken))
                 {
                     failed++;
@@ -113,33 +110,16 @@ public sealed class FetchWorker(
             }
         }
 
-        return new FetchRunSummary(fetched, failed, released, leaseLost);
-    }
-
-    private async Task<RobotsPolicy> RobotsForAsync(string host, CancellationToken cancellationToken)
-    {
-        if (_robots.TryGetValue(host, out var cached))
-        {
-            return cached;
-        }
-
-        var url = $"https://{host}/robots.txt";
-        var page = await store.GetPageAsync(url, cancellationToken);
-        if (page?.RawPath is null)
-        {
-            throw new RobotsUnavailableException(
-                $"robots.txt is not cached for {host}; run `ingest plan` first");
-        }
-
-        var bytes = await rawStore.ReadAsync(page.RawPath, cancellationToken);
-        var policy = RobotsPolicy.Parse(System.Text.Encoding.UTF8.GetString(bytes.Span), userAgent);
-        _robots[host] = policy;
-        return policy;
+        return new FetchRunSummary(
+            Fetched: fetched,
+            Failed: failed,
+            Released: released,
+            LeaseLost: leaseLost);
     }
 
     private async Task<FetchItemOutcome> FetchAsync(FrontierItem item, CancellationToken cancellationToken)
     {
-        if (await store.IsHostBlockedAsync(item.Host, cancellationToken))
+        if (await queue.IsHostBlockedAsync(item.Host, cancellationToken))
         {
             return await ReleaseAsync(item, cancellationToken);
         }
@@ -149,17 +129,15 @@ public sealed class FetchWorker(
             // Short post-permit jitter; the gate already enforced the floor.
             await Task.Delay(TimeSpan.FromMilliseconds(Random.Shared.Next(0, 500)), cancellationToken);
 
-            // ResponseHeadersRead exempts the body from HttpClient.Timeout, so the
-            // attempt gets one budget that covers headers and body. See D37.
+            // One budget covering headers and body, so a stalled response cannot
+            // outlive the attempt. See D37.
             using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             attempt.CancelAfter(_requestTimeout);
 
-            HttpResponseMessage response;
+            FetchResult result;
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, item.Url);
-                request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
-                response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, attempt.Token);
+                result = await fetcher.GetAsync(item.Url, null, attempt.Token);
             }
             catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
             {
@@ -170,69 +148,44 @@ public sealed class FetchWorker(
                 return await FailAsync(item, null, exception.Message, cancellationToken);
             }
 
-            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            switch (result.Outcome)
             {
-                await store.BlockUntilNextMorningAsync(item.Host, cancellationToken);
-                response.Dispose();
-                return await ReleaseAsync(item, cancellationToken);
-            }
-
-            if ((int)response.StatusCode >= 500 && send < 2)
-            {
-                response.Dispose();
-                await Task.Delay(_backoff, cancellationToken);
-                if (!await WaitForPermitAsync(item.Host, cancellationToken))
-                {
+                case FetchOutcome.Throttled:
+                    await queue.BlockUntilNextMorningAsync(item.Host, cancellationToken);
                     return await ReleaseAsync(item, cancellationToken);
-                }
+                case FetchOutcome.ServerError when send < 2:
+                    await Task.Delay(_backoff, cancellationToken);
+                    if (!await WaitForPermitAsync(item.Host, cancellationToken))
+                    {
+                        return await ReleaseAsync(item, cancellationToken);
+                    }
 
-                continue;
-            }
-
-            if (!response.IsSuccessStatusCode)
-            {
-                var status = (int)response.StatusCode;
-                response.Dispose();
-                return await FailAsync(item, status, $"HTTP {status}", cancellationToken);
-            }
-
-            byte[] bytes;
-            string? etag;
-            try
-            {
-                bytes = await response.Content.ReadAsByteArrayAsync(attempt.Token);
-                etag = response.Headers.ETag?.Tag;
-            }
-            catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
-            {
-                response.Dispose();
-                return await FailAsync(item, null, "request timed out", cancellationToken);
-            }
-            catch (HttpRequestException exception)
-            {
-                response.Dispose();
-                return await FailAsync(item, null, exception.Message, cancellationToken);
+                    continue;
+                case FetchOutcome.ServerError:
+                case FetchOutcome.ClientError:
+                case FetchOutcome.NotModified:
+                    return await FailAsync(item, result.HttpStatus, result.Error!, cancellationToken);
             }
 
-            response.Dispose();
+            var bytes = result.Body ?? [];
 
             string key;
             try
             {
-                key = await rawStore.SaveAsync(item.Url, bytes, cancellationToken);
+                key = await artefacts.SaveAsync(item.Url, bytes, cancellationToken);
             }
             catch (InvalidOperationException exception)
             {
-                return await FailAsync(item, (int)HttpStatusCode.OK, exception.Message, cancellationToken);
+                return await FailAsync(item, result.HttpStatus, exception.Message, cancellationToken);
             }
 
-            var recorded = await store.CompleteAsync(
+            var recorded = await queue.CompleteAsync(
                 item.Id,
                 workerId,
-                (int)HttpStatusCode.OK,
+                result.HttpStatus ?? 200,
                 ContentHash.Of(bytes),
                 bytes.LongLength,
-                etag,
+                result.ETag,
                 key,
                 cancellationToken);
 
@@ -246,18 +199,18 @@ public sealed class FetchWorker(
         string error,
         CancellationToken cancellationToken)
     {
-        var failed = await store.FailAsync(item.Id, workerId, httpStatus, error, cancellationToken);
+        var failed = await queue.FailAsync(item.Id, workerId, httpStatus, error, cancellationToken);
         return failed ? FetchItemOutcome.Failed : FetchItemOutcome.Lost;
     }
 
     private async Task<FetchItemOutcome> ReleaseAsync(FrontierItem item, CancellationToken cancellationToken)
     {
-        var released = await store.ReleaseAsync(item.Id, workerId, cancellationToken);
+        var released = await queue.ReleaseAsync(item.Id, workerId, cancellationToken);
         return released ? FetchItemOutcome.Released : FetchItemOutcome.Lost;
     }
 
     private Task<bool> WaitForPermitAsync(string host, CancellationToken cancellationToken) =>
-        store.WaitForPermitAsync(host, GatePoll, cancellationToken);
+        queue.WaitForPermitAsync(host, GatePoll, cancellationToken);
 
     private enum FetchItemOutcome
     {
@@ -267,6 +220,3 @@ public sealed class FetchWorker(
         Lost,
     }
 }
-
-/// <summary>The planner has not cached robots.txt for this host yet.</summary>
-public sealed class RobotsUnavailableException(string message) : InvalidOperationException(message);

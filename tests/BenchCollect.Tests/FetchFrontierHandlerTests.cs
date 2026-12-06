@@ -1,18 +1,21 @@
 using System.Net;
+using BenchCollect.Application.Frontier;
+using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Domain;
-using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Fetching;
+using BenchCollect.Infrastructure.Http;
 
 namespace BenchCollect.Tests;
 
 [Trait("Category", "IngestState")]
-[Collection("IngestState")]
-public sealed class FetchWorkerTests
+[Collection("Database")]
+public sealed class FetchFrontierHandlerTests
 {
     [Fact]
     public async Task A_429_blocks_the_host_and_leaves_the_row_pending()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
@@ -45,7 +48,7 @@ public sealed class FetchWorkerTests
     public async Task A_disallowed_path_is_never_requested()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(
             store, raw.Store, host, "User-agent: *\nDisallow: /cpu2026/results/private/\n");
@@ -76,7 +79,7 @@ public sealed class FetchWorkerTests
     public async Task A_request_timeout_fails_the_row_instead_of_the_run()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
@@ -95,7 +98,7 @@ public sealed class FetchWorkerTests
     public async Task A_raw_cache_conflict_fails_the_row_instead_of_the_run()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
@@ -119,7 +122,7 @@ public sealed class FetchWorkerTests
     public async Task A_successful_fetch_records_the_ledger_and_the_raw_copy()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
@@ -153,7 +156,7 @@ public sealed class FetchWorkerTests
     public async Task A_5xx_is_retried_once()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
@@ -178,7 +181,7 @@ public sealed class FetchWorkerTests
     public async Task A_missing_robots_cache_releases_the_row_and_stops()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
 
@@ -196,16 +199,17 @@ public sealed class FetchWorkerTests
     public async Task A_stalled_response_is_cut_off_by_the_attempt_budget()
     {
         var store = IngestTestDb.Store();
-        await using var raw = new TempRawStore();
+        await using var raw = new TempArtefactStore();
         var host = await IngestTestDb.NewHostAsync(intervalMs: 1);
         await IngestTestDb.CacheRobotsAsync(store, raw.Store, host, "User-agent: *\nDisallow: /nothing\n");
         var url = await IngestTestDb.InsertTargetAsync(host, "result:2026q4:a");
 
         using var http = new HttpClient(new StallHandler());
-        var worker = new FetchWorker(
+        var worker = new FetchFrontierHandler(
             store,
             raw.Store,
-            http,
+            new HttpArtefactFetcher(http),
+            new CachedRobotsProvider(store, raw.Store),
             "w1",
             maxRequests: 1,
             backoff: TimeSpan.FromMilliseconds(1),
@@ -219,8 +223,18 @@ public sealed class FetchWorkerTests
         Assert.Equal("request timed out", row.Error);
     }
 
-    private static FetchWorker NewWorker(FrontierStore store, IRawStore rawStore, HttpClient http) =>
-        new(store, rawStore, http, "w1", maxRequests: 1, backoff: TimeSpan.FromMilliseconds(1));
+    private static FetchFrontierHandler NewWorker(
+        IFrontierQueue queue,
+        IArtefactStore artefacts,
+        HttpClient http) =>
+        new(
+            queue,
+            artefacts,
+            new HttpArtefactFetcher(http),
+            new CachedRobotsProvider(queue, artefacts),
+            "w1",
+            maxRequests: 1,
+            backoff: TimeSpan.FromMilliseconds(1));
 
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {

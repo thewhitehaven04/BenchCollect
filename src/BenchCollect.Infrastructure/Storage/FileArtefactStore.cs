@@ -1,37 +1,16 @@
-namespace BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Application.Frontier.Ports;
 
-/// <summary>
-/// Raw payload cache. The key is an object-store key, not a local path: a second
-/// worker on another machine must be able to resolve the same value.
-/// </summary>
-public interface IRawStore
-{
-    Task<string> SaveAsync(string url, ReadOnlyMemory<byte> bytes, CancellationToken cancellationToken = default);
-
-    Task<ReadOnlyMemory<byte>> ReadAsync(string key, CancellationToken cancellationToken = default);
-}
-
-/// <summary>One key scheme for the loader and the worker.</summary>
-public static class RawStoreKeys
-{
-    public static string For(string url)
-    {
-        var uri = new Uri(url);
-        var segments = uri.AbsolutePath.Trim('/').Split('/');
-        var tail = segments.Length >= 2 ? segments[^2..] : segments;
-        return Path.Combine(uri.Host, Path.Combine(tail));
-    }
-}
+namespace BenchCollect.Infrastructure.Storage;
 
 /// <summary>Local directory behind the object-store key. First backend, not the model.</summary>
-public sealed class LocalRawStore(string root) : IRawStore
+public sealed class FileArtefactStore(string root) : IArtefactStore
 {
     public async Task<string> SaveAsync(
         string url,
         ReadOnlyMemory<byte> bytes,
         CancellationToken cancellationToken = default)
     {
-        var key = RawStoreKeys.For(url);
+        var key = KeyFor(url);
         var path = Path.Combine(root, key);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
@@ -53,6 +32,10 @@ public sealed class LocalRawStore(string root) : IRawStore
     public Task<ReadOnlyMemory<byte>> ReadAsync(string key, CancellationToken cancellationToken = default) =>
         ReadFileAsync(Path.Combine(root, key), cancellationToken);
 
-    private static async Task<ReadOnlyMemory<byte>> ReadFileAsync(string path, CancellationToken cancellationToken) =>
+    public string KeyFor(string url) => ArtefactKeys.For(url);
+
+    private static async Task<ReadOnlyMemory<byte>> ReadFileAsync(
+        string path,
+        CancellationToken cancellationToken) =>
         await File.ReadAllBytesAsync(path, cancellationToken);
 }

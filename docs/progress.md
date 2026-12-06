@@ -27,7 +27,7 @@ done.
       `measurement`, views for current state and quality (§ `plan.md`, D22–D34).
 - [x] `db/migrations/0001_init.sql` and `0002_seed_reference.sql`, applied by DbUp; two
       runs in a row leave the second a no-op.
-- [ ] `db/curation/*.csv` with `ingest curate apply/export` and the round-trip test.
+- [x] `db/curation/*.csv` with `ingest curate apply/export` and the round-trip test.
 - [x] Solution skeleton on `net10.0`: `global.json`, four projects.
 - [x] Fetch policy module with mocked transport tests. No live request yet.
 - [x] Audit mode: logs the request plan and row count without touching the network.
@@ -288,3 +288,28 @@ A viewer can follow any charted value back to its source record.
   `Crawl-delay` (D40): the effective floor is `max(15 s, ceil(1.5 × published delay))`.
   SPEC behaviour is unchanged because its 5 s still falls under the 15 s floor; tests
   updated. No code change beyond the multiplier and its upward rounding.
+- 2026-12-06 — Hexagonal refactor slice 1: `BenchCollect.Application` holds the read path
+  (`ListObservationsQuery`, `ListObservationsHandler`, `IObservationReader`); the SQL moved
+  verbatim into `NpgsqlObservationReader`; the Api endpoint calls the handler and registers
+  the reader with it. A clamp test covers the limit bounds and a pipeline test drives
+  `WebApplicationFactory` through the database (D21), asserting the served fields and that
+  `limit=0` still returns one row. 43 tests, 0 skipped.
+- 2026-12-06 — Hexagonal refactor slice 2: the frontier drain moved into
+  `Application/Frontier/FetchFrontierHandler` behind four driven ports (`IFrontierQueue`,
+  `IArtefactStore`, `IArtefactFetcher`, `IRobotsProvider`), with `PostgresFrontierQueue`,
+  `HttpArtefactFetcher`, `FileArtefactStore` and `CachedRobotsProvider` as adapters. Robots
+  parsing split into `RobotsTextParser` over a domain `RobotsPolicy`, and the duplicated sort
+  key collapsed into `FetchOrder`. `ingest work` wires the graph with
+  `Microsoft.Extensions.DependencyInjection` (D41). 43 tests, 0 skipped; no assertion changed.
+- 2026-12-06 — Hexagonal refactor slice 3: the planner became
+  `Application/Frontier/PlanFrontierHandler` behind `IIndexReader`, with
+  `Infrastructure/Spec2026/AngleSharpIndexReader` wrapping `IndexParser`. Robots parsing moved
+  behind `IRobotsProvider` for the planner too, so the handler holds no HTTP and no SQL; the
+  result URL shape and the sort key stay in the queue adapter, recorded as a known impurity.
+  43 tests, 0 skipped; User-Agent and conditional-GET assertions unchanged.
+- 2026-12-06 — Hexagonal refactor slice 4: `SpecSubmissionLoader` (was `SpecLoader`) is a
+  driven adapter behind `LoadFixturesHandler`; curation split into `ApplyCuration` and
+  `ExportCuration` over `ICurationFile` and `IVocabularyStore`, with `CurationFile` and
+  `PostgresVocabularyStore` as adapters. The D28 configuration hash is now
+  `Domain/ConfigurationHash`, and the round-trip test proves export → apply → export is
+  byte-identical, closing the last Phase 0 checklist item. 44 tests, 0 skipped.

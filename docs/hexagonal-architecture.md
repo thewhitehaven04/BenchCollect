@@ -5,7 +5,7 @@ The dependency rule is onion's; the boundary vocabulary and the file layout are 
 Branch `onion-architecture`. Baseline before any change: `dotnet build` clean, 30 tests
 pass, 0 skipped, with `BENCHCOLLECT_TEST_DB` pointed at `benchcollect_test`.
 
-Status: not started. Nothing committed, nothing pushed.
+Status: slices 0-4 implemented on `onion-architecture`, 44 tests green. Not committed.
 
 ## Shape
 
@@ -214,9 +214,9 @@ Three conclusions, recorded:
    nothing on top of that.
 2. **The file layout is vertical slices inside the hexagon.** Eight use cases own their
    handler and ports; nothing is grouped by technical type.
-3. **Source modules are the next real boundary.** Today `Sources/Spec2026` holds the parser,
-   layout and index parser, while `SpecSubmissionLoader` in `Ingest` still knows SPEC's
-   metric labels (`2026_int_base`), the quarter regex and compiler text. Phase 2 adds
+3. **Source modules are the next real boundary.** Today `Infrastructure/Sources/Spec2026`
+   holds the parser, layout, index parser and the submission loader, and that loader still
+   knows SPEC's metric labels (`2026_int_base`), the quarter regex and compiler text. Phase 2 adds
    Geekbench; the seam that will matter is a module per source owning its adapters and its
    loader, with the canonical store shared. Layering does not supply that seam.
 4. **DDD or Clean would earn their keep only if** phase 3 grows real rules — comparable
@@ -340,13 +340,13 @@ These move into the core, and the architecture cannot decide them:
 |---|---|
 | First OCR source | `IExtractor`, confidence, review routing |
 | Second acquisition method | `ClaimDueAsync(kind)`, ledger renaming decision |
-| Second source, same method | `ISubmissionTranslator` port, sibling `Infrastructure/<Source>/` folder |
+| Second source, same method | shared translation port, sibling `Infrastructure/Sources/<Source>/` folder |
 | Second non-HTTP artefact | Source-neutral `ArtefactId` replacing the URL key |
 | First screenshot source | `provenance_kind` and `parse_method` migrations |
 
 ### Not built now
 
-No `IExtractor`, no `ISubmissionTranslator`, no generalised claim, no provenance tables, no
+No `IExtractor`, no shared translation port, no generalised claim, no provenance tables, no
 source-neutral artefact identity. Each arrives with its first consumer. Building them ahead
 is the scaffolding the repository's rules forbid.
 
@@ -513,10 +513,11 @@ driven ports   Application/Frontier/Ports/IFrontierQueue.cs
                Application/Frontier/Ports/IArtefactStore.cs
                    save(url, bytes) -> key | read(key) | keyFor(url)
                Application/Frontier/Ports/IArtefactFetcher.cs
-                   get(url, ifNoneMatch, ct) -> FetchResponse
+                   get(url, ifNoneMatch, ct) -> FetchResult
                Application/Frontier/Ports/IRobotsProvider.cs
                    rulesFor(host) -> RobotsPolicy, throws RobotsUnavailable
-port types     Application/Frontier/Ports/{FrontierItem,CachedPage,FetchRunSummary}.cs
+port types     Application/Frontier/Ports/{FrontierItem,CachedPage,FetchRunSummary,
+                                              FetchResult,FetchOutcome}.cs
                Application/Frontier/RobotsUnavailableException.cs
 domain         Domain/Fetching/FetchOrder.cs     SortKey(quarter, key), replaces the
                                                  duplicated ResultSortKey / SortKey
@@ -535,12 +536,15 @@ docs           docs/decisions.md D41: layering and the DI choice, written when t
 
 Port contract:
 
-- `FetchResponse(int Status, byte[]? Body, string? ETag, string? ReasonPhrase)`.
+- `FetchResult(FetchOutcome Outcome, byte[]? Body, string? ETag, int? HttpStatus, string? Error)`
+  with `FetchOutcome` one of `Fetched`, `NotModified`, `Throttled`, `ServerError`, `ClientError`.
+  The adapter maps the HTTP status and builds `Error` (`HTTP 404 Not Found`); `HttpStatus` is
+  carried so a row can record the column, and no core branch reads it.
 - No timeout parameter. The handler keeps its linked CTS with the 40 s cap (D37); the
   adapter takes the resulting token.
 - The adapter throws `TaskCanceledException` and `HttpRequestException` verbatim, so
-  "request timed out", `exception.Message` and `GET {url} returned {status} {reason}`
-  survive.
+  "request timed out" and `exception.Message` survive; a non-2xx the planner cannot use
+  surfaces the adapter's `Error`.
 - Tests build the real `HttpArtefactFetcher` over the existing `HttpMessageHandler` stubs,
   so the User-Agent and `If-None-Match` assertions keep their current object.
 - `FrontierItem` carries `Kind` as it does today, which is what makes a future
@@ -558,7 +562,7 @@ Proof: 30 tests green, assertions untouched; DB tests target `PostgresFrontierQu
 ```
 driving port   Application/Frontier/PlanFrontierHandler.cs   current PlanAsync, no HTTP, no SQL
 new driven port Application/Sources/Ports/IIndexReader.cs    keys from quarter index HTML
-adapter        Infrastructure/Spec2026/AngleSharpIndexReader.cs wraps IndexParser
+adapter        Infrastructure/Sources/Spec2026/AngleSharpIndexReader.cs wraps IndexParser
 ```
 
 Result URL shape (`{baseUrl}/{key}.csv`) and the sort key stay in the queue adapter.
@@ -573,9 +577,11 @@ Proof: 30 tests green; User-Agent and conditional-GET assertions unchanged.
 domain         Domain/ConfigurationHash.cs      D28 config hash, one implementation
 driving ports  Application/LoadFixtures/LoadFixturesHandler.cs   loop + Loaded/Skipped/Unmatched
                Application/Curation/{ApplyCuration,ExportCuration}.cs
-driven ports   Application/Curation/Ports/ICurationFile.cs
+driven ports   Application/LoadFixtures/Ports/ISubmissionLoader.cs
+               Application/Curation/Ports/ICurationFile.cs
                Application/Curation/Ports/IVocabularyStore.cs
-adapters       Infrastructure/Spec2026/SpecSubmissionLoader.cs   (was SpecLoader)
+adapters       Infrastructure/Sources/Spec2026/SpecSubmissionLoader.cs   (was SpecLoader)
+               Infrastructure/Sources/Spec2026/FixtureArtefacts.cs       corpus reader, no port
                Infrastructure/Curation/CurationFile.cs
                Infrastructure/Curation/PostgresVocabularyStore.cs
 docs           progress.md log line; extend D41 if the loader changes the composition
@@ -583,11 +589,11 @@ docs           progress.md log line; extend D41 if the loader changes the compos
 
 `SpecSubmissionLoader` stays a driven adapter on purpose: its job is translating one
 external format into canonical rows, not orchestrating a use case. It is already
-source-scoped (`Infrastructure/Spec2026/`), so a second source adds a sibling folder; the
-shared `ISubmissionTranslator` port is introduced only when that second translator exists.
+source-scoped (`Infrastructure/Sources/Spec2026/`), so a second source adds a sibling folder;
+the shared translation port arrives with the second source.
 
-Round-trip test added here: export -> apply -> export byte-identical. Phase 0 checklist
-item, still unticked.
+Round-trip test added here: `CurationRoundTripTests` proves export -> apply -> export
+byte-identical, so the Phase 0 checklist item is closed.
 
 Proof: 30 tests green plus the round-trip test.
 
@@ -633,7 +639,7 @@ MediatR, no `IHandler` interface per use case, no behaviour change, no rewrite o
 decision entries. One new test package (`Microsoft.AspNetCore.Mvc.Testing`), already named
 in `stack.md`.
 
-Also not built: no `IExtractor`, no `ISubmissionTranslator`, no generalised ledger claim, no
+Also not built: no `IExtractor`, no shared translation port, no generalised ledger claim, no
 provenance tables, no source-neutral artefact identity. Each is recorded in the future
 section with its trigger and arrives with its first consumer.
 
