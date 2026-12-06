@@ -1,9 +1,11 @@
 using System.Net;
 using System.Text;
-using BenchCollect.Core.Sources;
-using BenchCollect.Core.Sources.Spec2026;
+using BenchCollect.Domain;
+using BenchCollect.Domain.Fetching;
+using BenchCollect.Infrastructure.Sources;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Infrastructure.Ingest;
 
 public sealed record PlanSummary(int Requests, int Indexes, int Changed, int Enqueued, bool Blocked);
 

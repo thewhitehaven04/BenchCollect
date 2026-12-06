@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace BenchCollect.Core.Sources;
+namespace BenchCollect.Infrastructure.Sources;
 
 public sealed record RobotsRule(string Pattern, bool Allow);
 

@@ -1,4 +1,5 @@
-using BenchCollect.Core.Ingest;
+using BenchCollect.Domain.Fetching;
+using BenchCollect.Infrastructure.Ingest;
 
 namespace BenchCollect.Tests;
 

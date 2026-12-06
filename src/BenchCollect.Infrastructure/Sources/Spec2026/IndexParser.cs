@@ -1,6 +1,6 @@
 using AngleSharp.Html.Parser;
 
-namespace BenchCollect.Core.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec2026;
 
 /// <summary>
 /// The quarter index is the single point where a silent parse failure loses

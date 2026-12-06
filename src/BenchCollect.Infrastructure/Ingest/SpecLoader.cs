@@ -2,11 +2,12 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
-using BenchCollect.Core.Sources.Spec2026;
+using BenchCollect.Domain;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Infrastructure.Ingest;
 
 public sealed record LoadSummary(int Loaded, int Skipped, int Unmatched);
 

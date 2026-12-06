@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
-using BenchCollect.Core.Csv;
+using BenchCollect.Infrastructure.Csv;
 
-namespace BenchCollect.Core.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec2026;
 
 /// <summary>Result file is not a SPEC CPU 2026 submission the parser understands.</summary>
 public sealed class SpecCsvFormatException(string message) : Exception(message);

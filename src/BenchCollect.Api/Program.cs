@@ -1,4 +1,4 @@
-using BenchCollect.Core.Store;
+using BenchCollect.Infrastructure.Store;
 
 var builder = WebApplication.CreateBuilder(args);
 

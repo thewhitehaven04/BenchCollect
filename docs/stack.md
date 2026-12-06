@@ -34,17 +34,18 @@ Solution layout:
 
 ```
 BenchCollect.sln
-src/BenchCollect.Core      fetch policy, raw store, adapters, canonical model, SQL
-src/BenchCollect.Api       endpoints, DI, OpenAPI, serves the SPA from wwwroot
-src/BenchCollect.Ingest    cli: migrate | discover | fetch | parse | derive | audit
-db/migrations/             0001_*.sql, applied by DbUp, zero-padded names
-tests/BenchCollect.Tests   xUnit v3
-tests/fixtures/            captured source files, the offline corpus
-web/                       Vue 3 + Vite SPA, typed client generated from OpenAPI
+src/BenchCollect.Domain         value objects and pure rules, no dependencies
+src/BenchCollect.Infrastructure driven adapters: fetch policy, raw store, canonical model, SQL
+src/BenchCollect.Api            endpoints, DI, OpenAPI, serves the SPA from wwwroot
+src/BenchCollect.Ingest         cli: migrate | discover | fetch | parse | derive | audit
+db/migrations/                  0001_*.sql, applied by DbUp, zero-padded names
+tests/BenchCollect.Tests        xUnit v3
+tests/fixtures/                 captured source files, the offline corpus
+web/                            Vue 3 + Vite SPA, typed client generated from OpenAPI
 ```
 
-`Core` holds every rule, and both `Api` and `Ingest` reference it, so the fetch delay,
-the parse and the normalisation exist once.
+`Domain` and `Infrastructure` hold every rule, and both `Api` and `Ingest` reference them,
+so the fetch delay, the parse and the normalisation exist once.
 
 ## Frontend
 

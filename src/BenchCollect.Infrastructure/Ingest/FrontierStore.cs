@@ -1,7 +1,7 @@
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Infrastructure.Ingest;
 
 public sealed record FrontierItem(
     Guid Id,

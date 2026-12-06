@@ -278,3 +278,9 @@ A viewer can follow any charted value back to its source record.
   timeout and raw-conflict row failures, a successful ledger write, one 5xx retry, a
   missing robots cache releasing the row, a stale worker's rejected terminal write, the
   planner's 304 no-op, planner enqueue order, crawl-delay interval and the floor rule.
+- 2026-12-04 — Hexagonal refactor slice 0: `BenchCollect.Core` split into
+  `BenchCollect.Domain` (value objects and pure rules) and `BenchCollect.Infrastructure`
+  (adapters), namespace root rewritten, project references and solution retargeted. Code
+  unchanged: no SQL, signature, endpoint or migration differs. `ArchitectureTests` pins the
+  allowed-set dependency gate and `CsvReaderTests` covers quotes, newlines, CRLF, BOM, ragged
+  rows and the unclosed-quote guard; 39 tests, 0 skipped.

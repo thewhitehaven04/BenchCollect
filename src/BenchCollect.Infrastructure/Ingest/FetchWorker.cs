@@ -1,7 +1,8 @@
 using System.Net;
-using BenchCollect.Core.Sources;
+using BenchCollect.Domain;
+using BenchCollect.Infrastructure.Sources;
 
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Infrastructure.Ingest;
 
 public sealed record FetchRunSummary(int Fetched, int Failed, int Released, bool LeaseLost);
 

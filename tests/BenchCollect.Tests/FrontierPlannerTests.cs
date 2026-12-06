@@ -1,6 +1,8 @@
 using System.Net;
 using System.Text;
-using BenchCollect.Core.Ingest;
+using BenchCollect.Domain;
+using BenchCollect.Domain.Fetching;
+using BenchCollect.Infrastructure.Ingest;
 
 namespace BenchCollect.Tests;
 

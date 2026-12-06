@@ -1,9 +1,9 @@
 using System.Globalization;
-using BenchCollect.Core.Csv;
+using BenchCollect.Infrastructure.Csv;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Core.Curation;
+namespace BenchCollect.Infrastructure.Curation;
 
 /// <summary>
 /// The curation file is authoritative; the database follows it. `apply` is

@@ -1,7 +1,7 @@
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Core.Store;
+namespace BenchCollect.Infrastructure.Store;
 
 public sealed record Observation(
     string BenchmarkCode,

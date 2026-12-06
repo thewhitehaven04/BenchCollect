@@ -19,8 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\BenchCollect.Core\BenchCollect.Core.csproj" />
+    <ProjectReference Include="..\..\src\BenchCollect.Domain\BenchCollect.Domain.csproj" />
+    <ProjectReference Include="..\..\src\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Api\BenchCollect.Api.csproj" />
+    <ProjectReference Include="..\..\src\BenchCollect.Ingest\BenchCollect.Ingest.csproj" />
   </ItemGroup>
 
 </Project>

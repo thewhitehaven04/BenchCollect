@@ -1,4 +1,4 @@
-namespace BenchCollect.Core.Csv;
+namespace BenchCollect.Infrastructure.Csv;
 
 /// <summary>Deterministic RFC 4180 writer: same rows, same bytes.</summary>
 public static class CsvWriter

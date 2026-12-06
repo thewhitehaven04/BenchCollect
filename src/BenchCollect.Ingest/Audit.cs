@@ -1,5 +1,6 @@
-using BenchCollect.Core.Ingest;
-using BenchCollect.Core.Sources.Spec2026;
+using BenchCollect.Domain.Fetching;
+using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 
 namespace BenchCollect.Ingest;
 

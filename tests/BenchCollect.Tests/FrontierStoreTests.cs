@@ -1,4 +1,4 @@
-using BenchCollect.Core.Ingest;
+using BenchCollect.Infrastructure.Ingest;
 using Dapper;
 using Npgsql;
 

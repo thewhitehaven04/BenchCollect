@@ -26,14 +26,15 @@ yet.
 
 ```
 BenchCollect.sln
-docs/                   scope, stack, decisions, plan, sources, progress
-db/migrations/          plain SQL, applied by DbUp, zero-padded names
-src/BenchCollect.Core/      frontier queue, planner, worker, raw store, adapters, SQL
-src/BenchCollect.Api/       minimal API, OpenAPI document, serves the SPA from wwwroot
-src/BenchCollect.Ingest/    console app: migrate, audit, curate, load, plan, work, requeue
-tests/BenchCollect.Tests/   xUnit v3
-tests/fixtures/             captured source files, the offline corpus
-web/                        Vue 3 + Vite SPA, typed client generated from OpenAPI
+docs/                            scope, stack, decisions, plan, sources, progress
+db/migrations/                   plain SQL, applied by DbUp, zero-padded names
+src/BenchCollect.Domain/         value objects and pure rules, no dependencies
+src/BenchCollect.Infrastructure/ driven adapters: frontier queue, planner, worker, raw store, SQL
+src/BenchCollect.Api/            minimal API, OpenAPI document, serves the SPA from wwwroot
+src/BenchCollect.Ingest/         console app: migrate, audit, curate, load, plan, work, requeue
+tests/BenchCollect.Tests/        xUnit v3
+tests/fixtures/                  captured source files, the offline corpus
+web/                             Vue 3 + Vite SPA, typed client generated from OpenAPI
 ```
 
 ## Data sources

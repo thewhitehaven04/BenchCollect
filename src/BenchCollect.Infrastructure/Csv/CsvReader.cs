@@ -1,4 +1,4 @@
-namespace BenchCollect.Core.Csv;
+namespace BenchCollect.Infrastructure.Csv;
 
 /// <summary>Malformed CSV: an unclosed quote.</summary>
 public sealed class CsvFormatException(string message) : Exception(message);

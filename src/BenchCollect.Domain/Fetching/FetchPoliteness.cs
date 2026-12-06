@@ -1,4 +1,4 @@
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Domain.Fetching;
 
 /// <summary>
 /// The single place the per-host floor is defined. The gate reads only

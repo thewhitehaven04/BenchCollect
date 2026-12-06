@@ -1,4 +1,4 @@
-using BenchCollect.Core.Sources.Spec2026;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 
 namespace BenchCollect.Tests;
 

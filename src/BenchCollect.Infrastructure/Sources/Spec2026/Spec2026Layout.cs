@@ -1,4 +1,4 @@
-namespace BenchCollect.Core.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec2026;
 
 /// <summary>
 /// Where SPEC CPU 2026 lives and which quarter indexes have been published.

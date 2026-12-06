@@ -1,6 +1,6 @@
-﻿using BenchCollect.Core.Curation;
-using BenchCollect.Core.Ingest;
-using BenchCollect.Core.Sources.Spec2026;
+﻿using BenchCollect.Infrastructure.Curation;
+using BenchCollect.Infrastructure.Ingest;
+using BenchCollect.Infrastructure.Sources.Spec2026;
 using BenchCollect.Ingest;
 using DbUp;
 

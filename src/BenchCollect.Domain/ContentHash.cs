@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Domain;
 
 /// <summary>One content hash for the loader, the worker and the planner.</summary>
 public static class ContentHash

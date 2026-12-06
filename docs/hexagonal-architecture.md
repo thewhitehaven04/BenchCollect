@@ -1,0 +1,673 @@
+# Hexagonal architecture refactor: ports and adapters
+
+Learning exercise: move BenchCollect onto hexagonal layering without changing behaviour.
+The dependency rule is onion's; the boundary vocabulary and the file layout are hexagonal's.
+Branch `onion-architecture`. Baseline before any change: `dotnet build` clean, 30 tests
+pass, 0 skipped, with `BENCHCOLLECT_TEST_DB` pointed at `benchcollect_test`.
+
+Status: not started. Nothing committed, nothing pushed.
+
+## Shape
+
+```mermaid
+flowchart LR
+    API["Api/Program.cs"]
+    CLI["Ingest/Program.cs"]
+
+    subgraph core["inside the hexagon"]
+        direction TB
+        H1["ListObservationsHandler"]
+        H2["FetchFrontierHandler"]
+        H3["PlanFrontierHandler"]
+        H4["LoadFixturesHandler"]
+        H5["ApplyCuration / ExportCuration"]
+        DOM["Domain: value objects, pure functions"]
+        H1 --> DOM
+        H2 --> DOM
+        H3 --> DOM
+        H4 --> DOM
+        H5 --> DOM
+    end
+
+    A1["NpgsqlObservationReader"]
+    A2["PostgresFrontierQueue"]
+    A3["HttpArtefactFetcher"]
+    A4["FileArtefactStore"]
+    A5["AngleSharpIndexReader"]
+
+    API -->|"driving port"| H1
+    CLI -->|"driving port"| H2
+    CLI -->|"driving port"| H3
+    CLI -->|"driving port"| H4
+    CLI -->|"driving port"| H5
+
+    H1 -.->|"IObservationReader"| A1
+    H2 -.->|"IFrontierQueue"| A2
+    H2 -.->|"IArtefactFetcher"| A3
+    H2 -.->|"IArtefactStore"| A4
+    H3 -.->|"IIndexReader"| A5
+```
+
+Rules:
+
+1. **The core owns the ports.** A driven port is an interface declared in `Application` and
+   implemented by an adapter in `Infrastructure`. Nothing in the core references an adapter.
+2. **A driving port is a concrete handler, not an interface.** `ListObservationsHandler` and
+   its siblings are called directly by their adapter. An `IHandler` interface would have one
+   implementation and no test double: ceremony, not a seam.
+3. **A driven port is an interface, one adapter, one real I/O edge.** Postgres, HTTP, the
+   file system, HTML, CSV. A port with no second implementation and no boundary crossing
+   does not exist.
+4. **Parsers are adapters.** Parsing is translation between an external format and the
+   canonical model, not a domain rule.
+5. **Two composition roots, one mechanism.** `Api/Program.cs` and `Ingest/Program.cs` are
+   the only places that name adapters. Both wire with `Microsoft.Extensions.DependencyInjection`
+   — Api through the ASP.NET host, Ingest through a `ServiceCollection` built per run.
+   Explicit registrations only: no scanning, no registration by convention, and no
+   `IServiceProvider` anywhere below a composition root.
+6. **No entity, aggregate or repository layer.** The domain is value objects and pure
+   functions; the invariants live in SQL constraints and three store tests. Recorded so a
+   later session does not grow it into DDD by ambition.
+
+## Projects
+
+| Assembly | Project references | Role |
+|---|---|---|
+| `BenchCollect.Domain` | none | value objects, pure rules |
+| `BenchCollect.Application` | Domain | use cases and driven ports |
+| `BenchCollect.Infrastructure` | Domain, Application | driven adapters |
+| `BenchCollect.Api` | Domain, Application, Infrastructure | driving adapter, composition root |
+| `BenchCollect.Ingest` | Domain, Application, Infrastructure | driving adapter, composition root |
+
+Iteration inside projects is by feature, not by technical type:
+`Application/Observations/`, `Application/Frontier/`, `Application/Curation/`,
+`Application/LoadFixtures/`, each with its handler and a `Ports/` folder.
+
+```mermaid
+flowchart TB
+    subgraph outside["driving adapters and composition roots"]
+        API["BenchCollect.Api"]
+        ING["BenchCollect.Ingest"]
+    end
+
+    subgraph hexagon["inside the hexagon"]
+        APP["BenchCollect.Application<br/>handlers, driven ports, read models"]
+        DOM["BenchCollect.Domain<br/>value objects, pure rules"]
+        APP --> DOM
+    end
+
+    subgraph driven["driven adapters"]
+        INF["BenchCollect.Infrastructure"]
+    end
+
+    API --> APP
+    API --> INF
+    ING --> APP
+    ING --> INF
+    APP -.->|"driven ports"| INF
+    INF --> DOM
+```
+
+## Dependency gate
+
+`tests/BenchCollect.Tests/ArchitectureTests.cs`, one `[Fact]`, reads
+`Assembly.GetReferencedAssemblies()`.
+
+Allowed set per assembly, asserted as a subset, never as equality:
+
+| Assembly | May reference |
+|---|---|
+| `BenchCollect.Domain` | none |
+| `BenchCollect.Application` | Domain |
+| `BenchCollect.Infrastructure` | Domain, Application |
+| `BenchCollect.Api` | Domain, Application, Infrastructure |
+| `BenchCollect.Ingest` | Domain, Application, Infrastructure |
+
+- Filter to assembly names starting `BenchCollect.` for the subset check, so Npgsql, Dapper,
+  AngleSharp, DbUp and ASP.NET Core references do not trip it.
+- Assert **subset, not equality**. Roslyn omits an assembly reference that no type uses, so
+  `Api.dll` legitimately carries no `BenchCollect.Domain` reference even though the project
+  declares one. A refactor that stops using a reference also stays green.
+- Domain additionally asserts, on the **unfiltered** reference list, that none of
+  `AngleSharp`, `Dapper`, `Npgsql`, `Microsoft.AspNetCore` appears. Running that check on
+  the already-filtered list would make it vacuous.
+- Anchor assemblies by a type, not by `typeof(Program)`: `typeof(FetchPoliteness)`,
+  `typeof(FrontierStore)`, `typeof(HealthResponse)` for Api, `typeof(BenchCollect.Ingest.Audit)`
+  for Ingest. Ingest declaring a public `Program` later would make that name ambiguous.
+- Slice 0 covers Domain, Infrastructure, Api and Ingest. Slice 1 adds the Application row.
+- `Tests.csproj` gains a project reference to Ingest so its assembly loads.
+
+Rule: a new package is allowed and needs one recorded reason in `decisions.md`, per
+`stack.md` ("records the choice and the reason so a later change is deliberate"). There is
+no package veto.
+
+## Composition
+
+Both roots use `Microsoft.Extensions.DependencyInjection`. Api gets it from the ASP.NET host;
+Ingest builds a `ServiceCollection` per run. No other file names a concrete adapter.
+
+| Root | Container | Registrations |
+|---|---|---|
+| Api | host `builder.Services` | `IObservationReader` -> `NpgsqlObservationReader`, `ListObservationsHandler` |
+| Ingest | `new ServiceCollection()` ... `BuildServiceProvider()`, disposed at exit | per verb: `IFrontierQueue` -> `PostgresFrontierQueue`, `IArtefactFetcher` -> `HttpArtefactFetcher`, `IArtefactStore` -> `FileArtefactStore`, `IRobotsProvider` -> `CachedRobotsProvider`, then the handler |
+
+Lifetimes:
+
+- **Singleton** for every adapter. Each holds configuration only — connection string, raw
+  root, user agent — and no mutable state; the `NpgsqlConnection` is created and disposed
+  inside the call that needs it.
+- Register by **type** when an adapter owns an `IDisposable` field, so the container disposes
+  it. An instance registration (`AddSingleton(new ...)`) is never disposed by the container.
+- `HttpClient` stays a per-run `using` in Ingest, not a registered service: one burst of
+  requests, then exit. `HttpClientFactory` would be a package for no gain.
+- `Scoped` appears only if a request-scoped resource arrives. Nothing today needs it.
+
+What the container does not own:
+
+- **DbUp.** `migrate` calls `DeployChanges` directly; it is a deploy step, not a service, and
+  `Program.cs` runs during `dotnet build` for OpenAPI generation (D20).
+- **The core.** No handler takes `IServiceProvider`. Every dependency arrives through a
+  constructor parameter.
+- **Tests.** A fixture composes by hand and passes fakes, which is exactly why driven ports
+  are interfaces and driving ports are not.
+
+Package cost: `Microsoft.Extensions.DependencyInjection` in `Ingest`, because a console app
+has no host to borrow one from. Universally available for .NET, no transitive surprise, and
+recorded in D40 with its reason.
+
+## Why this and not the alternatives
+
+Measured on the current tree: 2 362 lines in `Core`, 354 in the two hosts.
+
+| Kind of code | Lines | Where it ends up |
+|---|---|---|
+| Parsing, CSV, robots text, layout constants | ~690 | driven adapters |
+| Orchestration: worker, planner, loader, curation loop | ~700 | use cases |
+| SQL, mapping, connection handling | ~900 | driven adapters |
+| Pure rules: floor, precedence, hash, normalise, order | ~120 | domain |
+| CLI and API surface | ~350 | driving adapters |
+
+The domain is about 120 lines while the driven adapters hold ~1 600. This system is an ETL
+pipeline with a read-only projection, not a domain model wearing a database. That
+measurement drives every choice below.
+
+| Architecture | Core idea | Cost | Fit |
+|---|---|---|---|
+| Classic layered (N-tier) | UI -> BLL -> DAL | Rules leak into SQL, no test seam | 3/5: the starting state |
+| Onion (Palermo) | Concentric rings, dependencies inward | Needs a domain that justifies a ring; more rings to name | 3/5: right rule, thin centre |
+| **Hexagonal (Cockburn)** | Symmetric inside/outside, driving and driven ports | Same dependency direction, precise about edges | **4/5** |
+| Clean Architecture (Martin) | Onion plus interactors and boundary DTOs | Interactor and DTO ceremony per use case | 2/5 |
+| **Vertical slice** | Folder per use case, self-contained | Duplication where slices share nothing | **4/5**: eight CLI verbs and one read endpoint |
+| DDD | Aggregates, repositories, domain events | Invariants here are SQL constraints | 1/5 |
+| CQRS | Separate write and read models | Already true physically: ingest writes, `v_*` reads | 3/5, no new code |
+| Event sourcing, broker | State as events | 805 rows; D38 already rejected a broker | 0/5 |
+| Microservices | Independently deployable | One operator, one machine, three hours of crawling | 0/5 |
+| **Pipes and filters** | Idempotent stages with typed payloads | A contract per stage | **5/5** for ingest |
+| **Functional core, imperative shell** | Pure functions inside, I/O at the edge | None | **5/5** for the code |
+| **Modular monolith by source** | One module per source: layout, parser, loader, index reader | Canonical model stays shared | **4/5**: the phase-2 shape |
+
+Three conclusions, recorded:
+
+1. **Hexagonal is the accurate name.** `IFrontierQueue`, `IArtefactFetcher`, `IArtefactStore`,
+   `IIndexReader` are driven ports; the CLI verbs and the read endpoint are driving ports
+   whose adapters are `Ingest/Program.cs` and the minimal API. Onion's extra rings add
+   nothing on top of that.
+2. **The file layout is vertical slices inside the hexagon.** Eight use cases own their
+   handler and ports; nothing is grouped by technical type.
+3. **Source modules are the next real boundary.** Today `Sources/Spec2026` holds the parser,
+   layout and index parser, while `SpecSubmissionLoader` in `Ingest` still knows SPEC's
+   metric labels (`2026_int_base`), the quarter regex and compiler text. Phase 2 adds
+   Geekbench; the seam that will matter is a module per source owning its adapters and its
+   loader, with the canonical store shared. Layering does not supply that seam.
+4. **DDD or Clean would earn their keep only if** phase 3 grows real rules — comparable
+   cohorts, formula migration, quality gates — or curation becomes a workflow with
+   ambiguity rules. Neither is true today; `derived_value` is still deferred.
+
+## Future sources and acquisition methods
+
+Planned beyond the current scope: more benchmark sources (3DMark, Cinebench) and more
+acquisition methods than an HTTP GET (OCR of published screenshots, manual entry). That is
+growth on two axes, and both are outside the core. Hexagonal is what keeps that growth
+linear instead of a switch matrix, provided the seams are drawn at acquisition rather than
+at transport.
+
+### Two adapter families, not one
+
+```mermaid
+flowchart LR
+    subgraph intake["intake: transport"]
+        HTTP["IHttpFetcher (exists)"]
+        FOLDER["folder, clipboard"]
+        MANUAL["manual form"]
+    end
+
+    STORE[("artefact store: bytes")]
+
+    subgraph extraction["extraction"]
+        CSVX["CsvExtractor (exists)"]
+        OCRX["OcrExtractor"]
+        MANX["ManualExtractor"]
+    end
+
+    SUB["SourceSubmission<br/>source-shaped"]
+    CMD["canonical commands"]
+    CANON[("ICanonicalStore")]
+
+    subgraph translation["translation"]
+        TSPEC["Spec2026 (exists)"]
+        T2017["Spec2017"]
+        T3DM["3DMark"]
+        TCINE["Cinebench"]
+    end
+
+    HTTP --> STORE
+    FOLDER --> STORE
+    MANUAL --> STORE
+    STORE --> CSVX
+    STORE --> OCRX
+    STORE --> MANX
+    CSVX --> SUB
+    OCRX --> SUB
+    MANX --> SUB
+    SUB --> TSPEC
+    SUB --> T2017
+    SUB --> T3DM
+    SUB --> TCINE
+    TSPEC --> CMD
+    T2017 --> CMD
+    T3DM --> CMD
+    TCINE --> CMD
+    CMD --> CANON
+```
+
+Rules:
+
+- Intake moves bytes. Extraction turns bytes into source-shaped values. Translation turns
+  source-shaped values into canonical commands. Three jobs, three seams.
+- One extractor per method, one translator per source. Adding a method does not add a
+  translator, and adding a source does not add an extractor.
+- Without the split, OCR has to pretend it fetched a URL and manual entry has to fake an
+  artefact.
+
+| New thing | Adapter it adds | Core touched |
+|---|---|---|
+| 3DMark | source module: layout, index/API reader, parser, translator | no |
+| Cinebench screenshot | OCR extractor plus a Cinebench translator | no |
+| OCR engine swap (Tesseract, cloud) | one `IExtractor` implementation | no |
+| Manual entry | driving adapter (`ingest import`) issuing the same canonical commands | no |
+| Screenshot corpus | existing `IArtefactStore`; an image is bytes like a CSV | no |
+
+### The work-item ledger is shared
+
+`fetch_target` is already a work-item ledger: `kind`, `status`, `attempts`, a two-minute
+lease, owner-guarded terminal writes, and `ingest requeue` (D37–D39). OCR jobs and review
+jobs are the same problem.
+
+- Extend `fetch_kind` and add a `ClaimDueAsync(kind)` filter. Do not add a pipeline or a
+  table per method.
+- `FrontierItem` already carries `Kind`, so the filter is additive to the port.
+- Naming debt: `fetch_target` is really an acquisition ledger once a second kind lands. The
+  rename waits for that second kind.
+- `fetch_kind` additions cost two migrations each, because `alter type ... add value`
+  cannot run inside the transaction DbUp wraps (D27). Budget for that.
+
+### What hexagonal does not solve
+
+These move into the core, and the architecture cannot decide them:
+
+1. **Provenance and trust.** A screenshot-OCR value is not the same claim as a
+   server-published CSV value. `docs/plan.md` already designs the answer:
+   `provenance_kind` (`attested`, `vendor_published`, `third_party_attested`, `editorial`,
+   `screenshot`) with `trust_rank`, `measurement.provenance_id`, and
+   `measurement.parse_method` (`spec_csv@1`, `cinebench24_screen@1`) so a re-transcription
+   is distinguishable from a remeasurement. That is domain data, not a port, and it is what
+   makes a wrong OCR value a repairable fact instead of a corrupt row.
+2. **Non-determinism.** OCR yields a value plus a confidence. Below a threshold the use case
+   routes to review rather than inserting. This is where the Application layer stops being a
+   pass-through and a review workflow may grow its own state machine.
+3. **Manual input is a write, in a read-only API.** Keep the invariant: manual entry goes
+   through `ingest import` on the operator's machine, not through an API endpoint. Provenance
+   tier `editorial`, an operator identifier, and append-only `measurement` then make a
+   correction a new row rather than an edit.
+4. **Identity for non-HTTP artefacts.** Dedupe relies on `(source, result_key)` and
+   `fetch_target.url` unique. A screenshot has no URL and a manual row has no host. The first
+   such source needs a source-neutral identity, and it breaks `IArtefactStore`'s URL-keyed
+   signature by design. Expected, not a defect.
+
+### Triggers
+
+| Change | Introduce |
+|---|---|
+| First OCR source | `IExtractor`, confidence, review routing |
+| Second acquisition method | `ClaimDueAsync(kind)`, ledger renaming decision |
+| Second source, same method | `ISubmissionTranslator` port, sibling `Infrastructure/<Source>/` folder |
+| Second non-HTTP artefact | Source-neutral `ArtefactId` replacing the URL key |
+| First screenshot source | `provenance_kind` and `parse_method` migrations |
+
+### Not built now
+
+No `IExtractor`, no `ISubmissionTranslator`, no generalised claim, no provenance tables, no
+source-neutral artefact identity. Each arrives with its first consumer. Building them ahead
+is the scaffolding the repository's rules forbid.
+
+## Slice 0: project split, behaviour unchanged
+
+Reviewed adversarially on 2026-12-04: two blocking findings fixed here — missing using
+sites for the moved domain types, and an unsatisfiable exact-reference assertion for Api.
+
+### Order of work
+
+1. `dotnet sln remove src/BenchCollect.Core/BenchCollect.Core.csproj`, before the move,
+   while that path still exists.
+2. `git mv src/BenchCollect.Core src/BenchCollect.Infrastructure`; `git rm` `Class1.cs`;
+   `git mv` the csproj to `BenchCollect.Infrastructure.csproj`.
+3. `mkdir -p src/BenchCollect.Domain/Fetching`, then `git mv` the two domain files into it.
+4. Rewrite the root namespace in every file that stayed: `BenchCollect.Core.` ->
+   `BenchCollect.Infrastructure.`.
+5. Write both csproj files; retarget Api and Ingest; add Ingest to Tests.
+6. `dotnet sln add --solution-folder src` for both new projects; remove stale `bin`/`obj`
+   under the renamed directory, since a leftover `BenchCollect.Core.dll` would sit next to
+   the new assemblies.
+7. Build, then fix every `CS0246` and `CS0103` from the compiler output. No hand-enumerated
+   using list: the first attempt missed five sites.
+8. Add the two test files, update the four documents.
+9. Proof.
+
+### File moves
+
+| From (under `Infrastructure/`) | To | Namespace after |
+|---|---|---|
+| `Ingest/ContentHash.cs` | `src/BenchCollect.Domain/ContentHash.cs` | `BenchCollect.Domain` |
+| `Ingest/FetchPoliteness.cs` | `src/BenchCollect.Domain/Fetching/FetchPoliteness.cs` | `BenchCollect.Domain.Fetching` |
+| `Ingest/{FrontierStore,FetchWorker,FrontierPlanner,SpecLoader,RawStore}.cs` | `Infrastructure/Ingest/` | `BenchCollect.Infrastructure.Ingest` |
+| `Sources/RobotsPolicy.cs` | `Infrastructure/Sources/` | `BenchCollect.Infrastructure.Sources` |
+| `Sources/Spec2026/{SpecCsvParser,IndexParser,Spec2026Layout}.cs` | `Infrastructure/Sources/Spec2026/` | `...Sources.Spec2026` |
+| `Store/ObservationStore.cs` | `Infrastructure/Store/` | `...Store` |
+| `Curation/CurationService.cs` | `Infrastructure/Curation/` | `...Curation` |
+| `Csv/{CsvReader,CsvWriter}.cs` | `Infrastructure/Csv/` | `...Csv` |
+| `Class1.cs` | deleted | — |
+
+`Infrastructure/Ingest/` is a not-yet-sorted pile: slice 2 splits it into `Postgres/`,
+`Http/`, `Storage/` and slice 4 finishes with `Spec2026/`. Until then
+`BenchCollect.Infrastructure.Ingest` is a namespace, never a reference to the CLI assembly
+`BenchCollect.Ingest`.
+
+### Project files
+
+`BenchCollect.Domain.csproj` — `net10.0`, implicit usings, nullable. No packages, no
+project references. This is the assembly the dependency rule bottoms out on.
+
+`BenchCollect.Infrastructure.csproj` — `net10.0`, the same three packages the old `Core`
+carried (`AngleSharp 1.11.0`, `Dapper 2.1.100`, `Npgsql 11.0.0`), and a project reference to
+Domain. `dbup-postgresql` stays in Ingest.
+
+Api and Ingest reference Domain and Infrastructure in place of Core. Tests reference
+Infrastructure, Api and Ingest.
+
+### Namespaces and usings
+
+```
+sed -i '' 's/BenchCollect\.Core\./BenchCollect.Infrastructure./g' \
+  $(grep -rl "BenchCollect\.Core\." src tests --include=*.cs)
+```
+
+Then set the two domain files' namespaces by hand, and add the using for each of the eight
+known sites the compiler reports. The sed does not cover them, because the new namespaces
+`BenchCollect.Domain` and `BenchCollect.Domain.Fetching` never contained `BenchCollect.Core`:
+
+| File | Uses | Needs |
+|---|---|---|
+| `Infrastructure/Ingest/SpecLoader.cs:192` | `ContentHash` | `using BenchCollect.Domain;` |
+| `Infrastructure/Ingest/FetchWorker.cs:232` | `ContentHash` | `using BenchCollect.Domain;` |
+| `Infrastructure/Ingest/FrontierPlanner.cs:80,130,24,142` | `ContentHash`, `FetchPoliteness` | both usings |
+| `src/BenchCollect.Ingest/Audit.cs:67` | `FetchPoliteness.Floor` | `using BenchCollect.Domain.Fetching;` |
+| `tests/IngestTestDb.cs:101`, `FetchWorkerTests.cs:143`, `FrontierPlannerTests.cs:106` | `ContentHash` | `using BenchCollect.Domain;` |
+| `tests/FetchPolitenessTests.cs` | `FetchPoliteness` | `using BenchCollect.Domain.Fetching;` |
+
+### Tests
+
+The dependency gate is specified above, in **Dependency gate**. One `[Fact]`; slice 1 adds
+the Application row to the same test.
+
+`CsvReaderTests` covers the reader's real behaviour, not a plausible one:
+
+| Input | Assertion |
+|---|---|
+| `"a,b",c` | fields `a,b`, `c` |
+| `"a<newline>b",c` | one row, first field contains the newline |
+| `"a""b",c` | first field `a"b` |
+| `a,b` with CRLF | two fields, no `\r` in either |
+| literal `"\uFEFFa,b"` | first field `a` — the BOM is stripped by `CsvReader`, so the test must not round-trip a file, where `StreamReader` strips it first |
+| `a,b,` | three fields, last empty |
+| `a<newline><newline>b` | three rows: `["a"]`, `[""]`, `["b"]`. A blank line is a row with one empty field, not a skipped line |
+| inline `"a,b<newline>c` (ends inside a quote) | `CsvFormatException`. The captured truncated fixture stays covered by `SpecCsvParserTests` |
+
+### Documents
+
+| File | Change |
+|---|---|
+| `README.md` | layout block gains `Domain` and `Infrastructure` lines. `Application` joins in slice 1, when it exists |
+| `docs/stack.md:37` | the solution-layout block, and the paragraph below it that says `Core` holds every rule |
+| `docs/plan.md:239` | the fetch-policy sentence naming `BenchCollect.Core` |
+| `docs/progress.md` | one dated log line |
+
+Left stale on purpose: `decisions.md` D5, D18 and D28 name `BenchCollect.Core` — decision
+entries are history, and D40 records the change; `progress.md:201` is a dated log entry.
+
+### Proof
+
+```
+grep -rn "BenchCollect\.Core" src tests --include=*.cs --include=*.csproj   # empty
+dotnet build
+BENCHCOLLECT_TEST_DB="Host=localhost;Port=55432;Database=benchcollect_test;Username=benchcollect;Password=benchcollect" \
+  dotnet test -v q        # 39: 30 existing + 8 CsvReader + 1 architecture, 0 skipped
+git diff --exit-code openapi.json
+```
+
+Only namespace lines, project references and two new test files change. No production
+behaviour, no SQL, no endpoint, no migration.
+
+## Slice 1: read path inverted
+
+```
+driving port   Application/Observations/ListObservations.cs
+                 ListObservationsQuery + ListObservationsHandler
+driven port    Application/Observations/Ports/IObservationReader.cs
+adapter        Infrastructure/Observations/NpgsqlObservationReader.cs   SQL moved verbatim
+read model     Application/Observations/Observation.cs   keeps the name Observation
+delete         Infrastructure/Store/ObservationStore.cs
+wiring         Api/Program.cs: endpoint -> handler; registers IObservationReader + handler
+gate           ArchitectureTests: add Application row
+```
+
+```
+HandleAsync(query, ct):
+    take = Math.Clamp(query.Limit ?? 500, 1, 5000)
+    return reader.ListAsync(query.BenchmarkCode, take, ct)
+```
+
+`Tests.csproj` gains `Microsoft.AspNetCore.Mvc.Testing`, named in `stack.md` Tests row and
+decided in D21. New pipeline test:
+
+```
+tests/BenchCollect.Tests/ObservationEndpointTests.cs
+  skip when BENCHCOLLECT_TEST_DB is unset
+  arrange: apply db/curation/*.csv, load tests/fixtures/spec2026/*.csv
+  act:     WebApplicationFactory<Program> -> GET /api/observations?benchmarkCode=...
+  assert:  200; expected rows; SourceUrl, ContentHash, Quarter, ResultKey present
+  factory: UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString)
+```
+
+Proof: build; `git diff -M` shows the SQL as a move with no edit; clamp unit test
+(null -> 500, 0 -> 1, 99999 -> 5000); pipeline test green with the env var set;
+`git diff --exit-code openapi.json`.
+
+## Slice 2: frontier drain
+
+```
+driving port   Application/Frontier/FetchFrontierHandler.cs   current RunAsync + FetchAsync
+driven ports   Application/Frontier/Ports/IFrontierQueue.cs
+                   claim-due, complete, fail, release, has-unblocked-work, is-host-blocked,
+                   block-until-morning, wait-for-permit, get-cached-page, upsert-page,
+                   set-crawl-policy, enqueue-results, requeue-failed
+               Application/Frontier/Ports/IArtefactStore.cs
+                   save(url, bytes) -> key | read(key) | keyFor(url)
+               Application/Frontier/Ports/IArtefactFetcher.cs
+                   get(url, ifNoneMatch, ct) -> FetchResponse
+               Application/Frontier/Ports/IRobotsProvider.cs
+                   rulesFor(host) -> RobotsPolicy, throws RobotsUnavailable
+port types     Application/Frontier/Ports/{FrontierItem,CachedPage,FetchRunSummary}.cs
+               Application/Frontier/RobotsUnavailableException.cs
+domain         Domain/Fetching/FetchOrder.cs     SortKey(quarter, key), replaces the
+                                                 duplicated ResultSortKey / SortKey
+               Domain/Fetching/RobotsPolicy.cs   IsAllowed + longest-match precedence,
+                                                 public constructor
+adapters       Infrastructure/Postgres/PostgresFrontierQueue.cs   (was FrontierStore)
+               Infrastructure/Http/HttpArtefactFetcher.cs          User-Agent, If-None-Match
+               Infrastructure/Storage/FileArtefactStore.cs         (was LocalRawStore)
+               Infrastructure/Fetching/CachedRobotsProvider.cs
+               Infrastructure/Fetching/RobotsTextParser.cs         Parse() only
+wiring         src/BenchCollect.Ingest/Program.cs               ServiceCollection per run
+               src/BenchCollect.Ingest/BenchCollect.Ingest.csproj
+                   + Microsoft.Extensions.DependencyInjection 10.0.x
+docs           docs/decisions.md D40: layering and the DI choice, written when the package lands
+```
+
+Port contract:
+
+- `FetchResponse(int Status, byte[]? Body, string? ETag, string? ReasonPhrase)`.
+- No timeout parameter. The handler keeps its linked CTS with the 40 s cap (D37); the
+  adapter takes the resulting token.
+- The adapter throws `TaskCanceledException` and `HttpRequestException` verbatim, so
+  "request timed out", `exception.Message` and `GET {url} returned {status} {reason}`
+  survive.
+- Tests build the real `HttpArtefactFetcher` over the existing `HttpMessageHandler` stubs,
+  so the User-Agent and `If-None-Match` assertions keep their current object.
+- `FrontierItem` carries `Kind` as it does today, which is what makes a future
+  `ClaimDueAsync(kind)` additive rather than a port change (future section).
+- `IArtefactStore` keeps its URL-keyed signature. The first non-HTTP artefact replaces it
+  with a source-neutral identity; that rework is expected and recorded, not pre-built.
+
+Loop unchanged: claim -> attempts guard -> robots check -> fetch -> 429 / 5xx retry /
+timeout / ok -> owner-guarded terminal write -> drain or back off.
+
+Proof: 30 tests green, assertions untouched; DB tests target `PostgresFrontierQueue`.
+
+## Slice 3: planner
+
+```
+driving port   Application/Frontier/PlanFrontierHandler.cs   current PlanAsync, no HTTP, no SQL
+new driven port Application/Sources/Ports/IIndexReader.cs    keys from quarter index HTML
+adapter        Infrastructure/Spec2026/AngleSharpIndexReader.cs wraps IndexParser
+```
+
+Result URL shape (`{baseUrl}/{key}.csv`) and the sort key stay in the queue adapter.
+`fetch_target.url` is unique, so a format drift there silently forks the frontier, and no
+requirement asks for the move. Recorded as a known impurity.
+
+Proof: 30 tests green; User-Agent and conditional-GET assertions unchanged.
+
+## Slice 4: loader and curation
+
+```
+domain         Domain/ConfigurationHash.cs      D28 config hash, one implementation
+driving ports  Application/LoadFixtures/LoadFixturesHandler.cs   loop + Loaded/Skipped/Unmatched
+               Application/Curation/{ApplyCuration,ExportCuration}.cs
+driven ports   Application/Curation/Ports/ICurationFile.cs
+               Application/Curation/Ports/IVocabularyStore.cs
+adapters       Infrastructure/Spec2026/SpecSubmissionLoader.cs   (was SpecLoader)
+               Infrastructure/Curation/CurationFile.cs
+               Infrastructure/Curation/PostgresVocabularyStore.cs
+docs           progress.md log line; extend D40 if the loader changes the composition
+```
+
+`SpecSubmissionLoader` stays a driven adapter on purpose: its job is translating one
+external format into canonical rows, not orchestrating a use case. It is already
+source-scoped (`Infrastructure/Spec2026/`), so a second source adds a sibling folder; the
+shared `ISubmissionTranslator` port is introduced only when that second translator exists.
+
+Round-trip test added here: export -> apply -> export byte-identical. Phase 0 checklist
+item, still unticked.
+
+Proof: 30 tests green plus the round-trip test.
+
+## CSV reader and writer: measured, kept
+
+Candidates probed against the corpus on 2026-12-01, with the repository's own reader
+compiled into the probe for a cell-by-cell differential.
+
+| Candidate | Ragged rows (33 -> 2 cols) | Rejects truncated fixture | BOM | Cost |
+|---|---|---|---|---|
+| hand-rolled (current) | yes | **yes** | yes | 99 + 27 lines, no tests |
+| CsvHelper 33.0.1 | yes | **no**: 38 rows, silent | inherits reader | reflection package, only `CsvParser` used |
+| Sylvan.Data.Csv 1.4.4 | **no**: `FieldCount` fixed by first row | n/a | n/a | rectangular by design |
+| Sep 0.18.0 | yes, only with `DisableColCountCheck` | **no**: 41 rows, silent | **no**: `\uFEFF` kept in field 0 | pre-1.0, pulls `csFastFloat` |
+
+Sep with `{ Sep = Sep.New(','), HasHeader = false, DisableColCountCheck = true,
+Unescape = true }` is otherwise cell-identical: 5 fixtures, 3 872 rows, 9 274 cells, 0
+differences, plus 15 synthetic RFC 4180 cases.
+
+Decided: keep both, add tests.
+
+1. No candidate rejects the truncated fixture, which is the one guarantee the reader exists
+   for (`README.md`, `SpecCsvParserTests`). A swap is library plus an unterminated-quote
+   guard we still own.
+2. Sep needs its central invariant disabled, its header handling disabled, unescaping
+   enabled and a BOM strip, and still needs the guard. Parity at the cost of a pre-1.0
+   dependency.
+3. Sylvan cannot read the corpus. CsvHelper can, but for raw records it is the wrong part
+   of a reflection-heavy package.
+4. The real gap is coverage, not the implementation: there is no `CsvReaderTests` and no
+   test for quotes, newlines, CRLF or BOM. That test arrives in slice 0.
+5. The writer stays regardless: 27 lines, and its contract is byte-identical output against
+   the committed `db/curation/*.csv`. Library writers default to CRLF and different
+   quoting, and the round-trip test that would catch it arrives only in slice 4.
+
+Either way the CSV code sits behind `CsvReader.Read` / `CsvWriter.Write` in
+`Infrastructure`, so call sites and the port boundary do not move.
+
+## Out of scope by design
+
+No `IRepository<T>` per table, no entities, no aggregates, no CQRS, no unit of work, no
+MediatR, no `IHandler` interface per use case, no behaviour change, no rewrite of existing
+decision entries. One new test package (`Microsoft.AspNetCore.Mvc.Testing`), already named
+in `stack.md`.
+
+Also not built: no `IExtractor`, no `ISubmissionTranslator`, no generalised ledger claim, no
+provenance tables, no source-neutral artefact identity. Each is recorded in the future
+section with its trigger and arrives with its first consumer.
+
+## Risks
+
+| Risk | Note |
+|---|---|
+| SQL column typo in slice 1 | Not caught by the reader test; mitigated by a byte-identical move, reviewable in `git diff -M`, and covered by the pipeline test |
+| Pipeline test skips silently | It skips without `BENCHCOLLECT_TEST_DB`, so each slice proof must name the env var and report zero skips |
+| Slice 2 changes every worker test's construction | Assertions unchanged, construction changes |
+| Wide mechanical rename in slice 0 | No external consumers; solution and project references updated in the same step |
+| Container drifts toward service location | No `IServiceProvider` below a composition root; a test cannot catch this, so it is a review rule |
+| Ingest gains a package | `Microsoft.Extensions.DependencyInjection` only, for a host-less process; reason recorded in D40 |
+| First non-HTTP artefact breaks `IArtefactStore` | URL-keyed by design; replacement with a source-neutral identity is scheduled by the future section, not pre-built |
+
+## Proof commands
+
+```
+dotnet build
+
+BENCHCOLLECT_TEST_DB="Host=localhost;Port=55432;Database=benchcollect_test;Username=benchcollect;Password=benchcollect" \
+  dotnet test -v q
+
+git diff --exit-code openapi.json
+```
+
+## Order of edits
+
+1. Slice 0: split projects, architecture test, `CsvReaderTests`, README, progress log.
+2. Slice 1: Application project with the read path, its ports and the pipeline test.
+3. Slice 2: frontier handler, four driven ports, adapters, robots split, `FetchOrder`,
+   Ingest composition with the DI package, D40.
+4. Slice 3: planner handler and `IIndexReader`.
+5. Slice 4: loader handler, curation split, round-trip test, D40.
+
+Each slice ends green before the next begins. One commit at the end of the refactor, on
+request only.

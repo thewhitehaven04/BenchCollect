@@ -1,4 +1,4 @@
-namespace BenchCollect.Core.Ingest;
+namespace BenchCollect.Infrastructure.Ingest;
 
 /// <summary>
 /// Raw payload cache. The key is an object-store key, not a local path: a second
