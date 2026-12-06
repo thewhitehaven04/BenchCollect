@@ -58,8 +58,8 @@ comparison and analysis.
   committed client drifts from the API. This codegen step is mandatory, not optional.
 - **Fetching:** conservative by policy, operator-set floor of **15 seconds between
   requests per host** (raised from five seconds on 2026-11-16). A published `Crawl-delay`
-  is honoured and doubled, so the effective floor is the larger of 15 s and twice the
-  published delay. Jitter on top, one connection, `robots.txt` respected, one retry policy
+  is honoured with 50% headroom, so the effective floor is the larger of 15 s and 1.5× the
+  published delay, rounded up. Jitter on top, one connection, `robots.txt` respected, one retry policy
   for 5xx only, and any `429` aborts that host for the night. No user-agent spoofing, no
   proxies, no bypass of any protection.
 - **Caching:** raw payloads stored keyed by normalised URL with `content_hash`, so a

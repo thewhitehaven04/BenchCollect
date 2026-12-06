@@ -10,9 +10,10 @@ public sealed class FetchPolitenessTests
         Assert.Equal(15_000, FetchPoliteness.MinimumIntervalMs(null));
 
     [Fact]
-    public void A_crawl_delay_is_doubled_and_the_floor_wins()
+    public void A_crawl_delay_gains_half_again_and_the_floor_wins_below_the_threshold()
     {
         Assert.Equal(15_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(5)));
-        Assert.Equal(20_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(10)));
+        Assert.Equal(15_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(10)));
+        Assert.Equal(18_000, FetchPoliteness.MinimumIntervalMs(TimeSpan.FromSeconds(12)));
     }
 }

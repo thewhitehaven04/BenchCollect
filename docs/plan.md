@@ -241,9 +241,10 @@ Single implementation: the Postgres host gate in `BenchCollect.Infrastructure` (
 
 - One request at a time per host across the cluster, 15-second floor, short post-permit
   jitter.
-- `robots.txt` honoured. The planner parses it and doubles a published `Crawl-delay`; the
-  effective floor is whichever is larger, stored as `host_state.min_interval_ms`, so SPEC's
-  published 5 s becomes 10 s and its 15 s floor wins.
+- `robots.txt` honoured. The planner parses it and adds 50% headroom to a published
+  `Crawl-delay`; the effective floor is whichever is larger, stored as
+  `host_state.min_interval_ms`, so SPEC's published 5 s becomes 7.5 s and its 15 s floor
+  wins.
 - Conditional requests on mutable listing pages; immutable result pages fetched once.
 - Retries on 5xx only, 10 s backoff, two attempts; each attempt is capped at 40 s, body
   included. Any `429` ends that host for the night,

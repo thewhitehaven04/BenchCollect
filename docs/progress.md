@@ -284,3 +284,7 @@ A viewer can follow any charted value back to its source record.
   unchanged: no SQL, signature, endpoint or migration differs. `ArchitectureTests` pins the
   allowed-set dependency gate and `CsvReaderTests` covers quotes, newlines, CRLF, BOM, ragged
   rows and the unclosed-quote guard; 39 tests, 0 skipped.
+- 2026-12-06 — Fetch policy doubling replaced by 50% headroom over a published
+  `Crawl-delay` (D40): the effective floor is `max(15 s, ceil(1.5 × published delay))`.
+  SPEC behaviour is unchanged because its 5 s still falls under the 15 s floor; tests
+  updated. No code change beyond the multiplier and its upward rounding.

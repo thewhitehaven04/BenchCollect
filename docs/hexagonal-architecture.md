@@ -173,7 +173,7 @@ What the container does not own:
 
 Package cost: `Microsoft.Extensions.DependencyInjection` in `Ingest`, because a console app
 has no host to borrow one from. Universally available for .NET, no transitive surprise, and
-recorded in D40 with its reason.
+recorded in D41 with its reason.
 
 ## Why this and not the alternatives
 
@@ -452,7 +452,7 @@ the Application row to the same test.
 | `docs/progress.md` | one dated log line |
 
 Left stale on purpose: `decisions.md` D5, D18 and D28 name `BenchCollect.Core` — decision
-entries are history, and D40 records the change; `progress.md:201` is a dated log entry.
+entries are history, and D41 records the change; `progress.md:201` is a dated log entry.
 
 ### Proof
 
@@ -530,7 +530,7 @@ adapters       Infrastructure/Postgres/PostgresFrontierQueue.cs   (was FrontierS
 wiring         src/BenchCollect.Ingest/Program.cs               ServiceCollection per run
                src/BenchCollect.Ingest/BenchCollect.Ingest.csproj
                    + Microsoft.Extensions.DependencyInjection 10.0.x
-docs           docs/decisions.md D40: layering and the DI choice, written when the package lands
+docs           docs/decisions.md D41: layering and the DI choice, written when the package lands
 ```
 
 Port contract:
@@ -578,7 +578,7 @@ driven ports   Application/Curation/Ports/ICurationFile.cs
 adapters       Infrastructure/Spec2026/SpecSubmissionLoader.cs   (was SpecLoader)
                Infrastructure/Curation/CurationFile.cs
                Infrastructure/Curation/PostgresVocabularyStore.cs
-docs           progress.md log line; extend D40 if the loader changes the composition
+docs           progress.md log line; extend D41 if the loader changes the composition
 ```
 
 `SpecSubmissionLoader` stays a driven adapter on purpose: its job is translating one
@@ -646,7 +646,7 @@ section with its trigger and arrives with its first consumer.
 | Slice 2 changes every worker test's construction | Assertions unchanged, construction changes |
 | Wide mechanical rename in slice 0 | No external consumers; solution and project references updated in the same step |
 | Container drifts toward service location | No `IServiceProvider` below a composition root; a test cannot catch this, so it is a review rule |
-| Ingest gains a package | `Microsoft.Extensions.DependencyInjection` only, for a host-less process; reason recorded in D40 |
+| Ingest gains a package | `Microsoft.Extensions.DependencyInjection` only, for a host-less process; reason recorded in D41 |
 | First non-HTTP artefact breaks `IArtefactStore` | URL-keyed by design; replacement with a source-neutral identity is scheduled by the future section, not pre-built |
 
 ## Proof commands
@@ -665,9 +665,9 @@ git diff --exit-code openapi.json
 1. Slice 0: split projects, architecture test, `CsvReaderTests`, README, progress log.
 2. Slice 1: Application project with the read path, its ports and the pipeline test.
 3. Slice 2: frontier handler, four driven ports, adapters, robots split, `FetchOrder`,
-   Ingest composition with the DI package, D40.
+   Ingest composition with the DI package, D41.
 4. Slice 3: planner handler and `IIndexReader`.
-5. Slice 4: loader handler, curation split, round-trip test, D40.
+5. Slice 4: loader handler, curation split, round-trip test, D41.
 
 Each slice ends green before the next begins. One commit at the end of the refactor, on
 request only.

@@ -77,8 +77,8 @@ pending.
 ## Ingestion rules
 
 Requests are polite by design, coordinated through Postgres so every worker shares one
-host gate: one request at a time per host, a fifteen-second floor (or twice the published
-`Crawl-delay`, whichever is larger), `robots.txt` parsed and checked before every request,
+host gate: one request at a time per host, a fifteen-second floor (or 50% headroom over the
+published `Crawl-delay`, whichever is larger), `robots.txt` parsed and checked before every request,
 and `429` ends that host until the next 06:00. `ingest plan` refreshes robots.txt and the
 quarter indexes conditionally and fills the queue; `ingest work` drains it on any number of
 machines. A full first ingest is 805 requests, about 3 h 21 min. Raw payloads are cached

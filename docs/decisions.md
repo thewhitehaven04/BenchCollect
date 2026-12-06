@@ -22,6 +22,9 @@ total, because q4 is still publishing.
 
 ## D2 — Fetch policy: 15-second floor, no circumvention
 
+*Doubling superseded by D40: the effective floor now adds half again,
+`max(15 s, ceil(1.5 × published Crawl-delay))`. The 15-second floor and the rest stand.*
+
 **Decided.** One request at a time per host, **15 seconds between requests**, jitter,
 identifiable user agent with contact details, `robots.txt` honoured, published `Crawl-delay`
 doubled, and the effective floor is the larger of the two. Retries on 5xx only. Any `429`
@@ -949,6 +952,9 @@ Schema changes, edited into `0001_init.sql` because no database has been seeded:
 
 ## D39 — Frontier corrections accepted after review
 
+*Doubling superseded by D40: the effective floor is
+`max(15 000, ceil(1.5 × crawl_delay_ms))`. The rest stands.*
+
 **Decided 2026-11-29.** The D38 plan was reviewed adversarially. The following corrections are
 accepted and supersede the earlier text where they conflict. No further code is written until
 the revised plan is approved as a whole.
@@ -976,6 +982,26 @@ path is never fetched; `304` leaves the frontier and ledger unchanged.
 retry loop no longer govern the frontier. The 15-second floor, the 15→30 s doubling, retries on
 5xx only and the 429 rule stand; their implementation moves into the database gate and the
 worker.
+
+---
+
+## D40 — Fetch policy: 50% headroom over a published Crawl-delay
+
+**Decided 2026-12-06 by the operator.** The effective interval for one host is
+`max(15 s, ceil(1.5 × published Crawl-delay))`, replacing the doubling in D2, D38 and D39.
+A published delay gets half again, and the pace is rounded upward so it is never faster
+than 1.5×.
+
+**Why this is a decision and not a measurement.** The crawl stays deliberately slower than
+the host asks; the operator chose less headroom than doubling. Nothing was measured to force
+the change — it is a policy call.
+
+**Consequences.** SPEC publishes `Crawl-delay: 5`, so `1.5 × 5 = 7.5 s` stays under the 15 s
+floor and the 805-request / ~3 h 21 min budget is unchanged. A host publishing 20 s moves
+from 40 s to 30 s.
+
+**Rejected.** Doubling (the earlier rule, rejected now). Honouring the published delay as-is
+(already rejected in D2).
 
 ---
 

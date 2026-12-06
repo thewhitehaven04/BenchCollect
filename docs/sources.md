@@ -148,8 +148,8 @@ Consequences:
   non-interactive use". The collector must not use it, even though it accepts a plain form
   POST and offers `format=csvdump`. It was probed during the audit before this file was
   read; it is off limits from here on.
-- `Crawl-delay: 5` is published, so the project floor doubles it to **10 seconds** per
-  request on this host.
+- `Crawl-delay: 5` is published; with the project's 50% headroom that is **7.5 seconds**,
+  under the **15-second floor**, so the floor governs on this host.
 - The static results tree is allowed, and that is the whole ingestion path.
 
 ### Allowed structure

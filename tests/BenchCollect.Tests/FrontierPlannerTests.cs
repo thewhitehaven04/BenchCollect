@@ -141,7 +141,7 @@ public sealed class FrontierPlannerTests
             "select crawl_delay_ms as CrawlDelayMs, min_interval_ms as MinIntervalMs from host_state where host = @host",
             new { host });
         Assert.Equal(20_000, policy.CrawlDelayMs);
-        Assert.Equal(40_000, policy.MinIntervalMs);
+        Assert.Equal(30_000, policy.MinIntervalMs);
     }
 
     [Fact]
