@@ -5,7 +5,9 @@ The dependency rule is onion's; the boundary vocabulary and the file layout are 
 Branch `onion-architecture`. Baseline before any change: `dotnet build` clean, 30 tests
 pass, 0 skipped, with `BENCHCOLLECT_TEST_DB` pointed at `benchcollect_test`.
 
-Status: slices 0-4 implemented on `onion-architecture`, 44 tests green. Not committed.
+Status: slices 0-4 are implemented and committed (`f749824`, `71b0b39`); the robots
+single-read fix and this document are uncommitted. Slice 5, the source seam, is planned
+and not started.
 
 ## Shape
 
@@ -33,7 +35,8 @@ flowchart LR
     A2["PostgresFrontierQueue"]
     A3["HttpArtefactFetcher"]
     A4["FileArtefactStore"]
-    A5["AngleSharpIndexReader"]
+    A5["Spec2026Source"]
+    A6["Spec2026ResultLedger"]
 
     API -->|"driving port"| H1
     CLI -->|"driving port"| H2
@@ -45,7 +48,8 @@ flowchart LR
     H2 -.->|"IFrontierQueue"| A2
     H2 -.->|"IArtefactFetcher"| A3
     H2 -.->|"IArtefactStore"| A4
-    H3 -.->|"IIndexReader"| A5
+    H3 -.->|"IFrontierSource"| A5
+    H3 -.->|"IResultLedger"| A6
 ```
 
 Rules:
@@ -149,7 +153,7 @@ Ingest builds a `ServiceCollection` per run. No other file names a concrete adap
 | Root | Container | Registrations |
 |---|---|---|
 | Api | host `builder.Services` | `IObservationReader` -> `NpgsqlObservationReader`, `ListObservationsHandler` |
-| Ingest | `new ServiceCollection()` ... `BuildServiceProvider()`, disposed at exit | per verb: `IFrontierQueue` -> `PostgresFrontierQueue`, `IArtefactFetcher` -> `HttpArtefactFetcher`, `IArtefactStore` -> `FileArtefactStore`, `IRobotsProvider` -> `CachedRobotsProvider`, then the handler |
+| Ingest | `new ServiceCollection()` ... `BuildServiceProvider()`, disposed at exit | per verb: `IFrontierQueue` -> `PostgresFrontierQueue`, `IArtefactFetcher` -> `HttpArtefactFetcher`, `IArtefactStore` -> `FileArtefactStore`, `IRobotsProvider` -> `CachedRobotsProvider`, plus `IFrontierSource` -> `Spec2026Source` and `IResultLedger` -> `Spec2026ResultLedger` for `plan`, then the handler |
 
 Lifetimes:
 
@@ -340,7 +344,7 @@ These move into the core, and the architecture cannot decide them:
 |---|---|
 | First OCR source | `IExtractor`, confidence, review routing |
 | Second acquisition method | `ClaimDueAsync(kind)`, ledger renaming decision |
-| Second source, same method | shared translation port, sibling `Infrastructure/Sources/<Source>/` folder |
+| Second source, same method | a module implementing `IFrontierSource` and `IResultLedger`, a sibling `Infrastructure/Sources/<Source>/` folder, and a shared translation port |
 | Second non-HTTP artefact | Source-neutral `ArtefactId` replacing the URL key |
 | First screenshot source | `provenance_kind` and `parse_method` migrations |
 
@@ -552,6 +556,10 @@ Port contract:
 - `IArtefactStore` keeps its URL-keyed signature. The first non-HTTP artefact replaces it
   with a source-neutral identity; that rework is expected and recorded, not pre-built.
 
+`IRobotsProvider` takes the robots text the planner has just fetched, so a plan run parses it once
+and never re-reads the artefact it just wrote; a null text means "read the cached copy", which is
+the worker path and the 304 path.
+
 Loop unchanged: claim -> attempts guard -> robots check -> fetch -> 429 / 5xx retry /
 timeout / ok -> owner-guarded terminal write -> drain or back off.
 
@@ -565,9 +573,10 @@ new driven port Application/Sources/Ports/IIndexReader.cs    keys from quarter i
 adapter        Infrastructure/Sources/Spec2026/AngleSharpIndexReader.cs wraps IndexParser
 ```
 
-Result URL shape (`{baseUrl}/{key}.csv`) and the sort key stay in the queue adapter.
-`fetch_target.url` is unique, so a format drift there silently forks the frontier, and no
-requirement asks for the move. Recorded as a known impurity.
+Result URL shape (`{baseUrl}/{key}.csv`) and the sort key stayed in the queue adapter in
+this slice, recorded as a known impurity. Slice 5 removes it: both move into the source
+module, together with the result ledger, because a URL built in the queue cannot serve a
+second source.
 
 Proof: 30 tests green; User-Agent and conditional-GET assertions unchanged.
 
@@ -596,6 +605,85 @@ Round-trip test added here: `CurationRoundTripTests` proves export -> apply -> e
 byte-identical, so the Phase 0 checklist item is closed.
 
 Proof: 30 tests green plus the round-trip test.
+
+## Slice 5: the source seam
+
+Slices 1 to 4 left two SPEC-shaped facts in the core on purpose: `PlanFrontierHandler`
+builds `res{quarter}/`, `index:{quarter}`, `quarter_index` and a `result:{quarter}:{key}`
+sort key, and `PostgresFrontierQueue` inserts `result` and `spec_result` with a hard-coded
+`spec_cpu_2026`. One source made both cheap to ignore; before a second source arrives they
+become two ports.
+
+```
+ports (Application)
+  Sources/Ports/IFrontierSource.cs       SourceCode, UnitIndexUri, UnitIndexKind,
+                                         UnitIndexSortKey, ResultUri, ResultKind,
+                                         ResultSortKey, ReadResultKeys
+  Sources/Spec2026/Ports/IResultLedger.cs
+                                         RecordAsync(unit, keys) -> ResultKey + ResultId
+  Frontier/Ports/QueuedTarget.cs         Url, SortKey, Kind, ResultId
+  Frontier/Ports/IFrontierQueue.cs       EnqueueAsync(host, targets) replaces
+                                         EnqueueResultsAsync(host, quarter, baseUrl, keys)
+adapters (Infrastructure)
+  Sources/Spec2026/Spec2026Source.cs     wraps Spec2026Layout and IndexParser
+  Sources/Spec2026/Spec2026ResultLedger.cs  result and spec_result, written once
+  Postgres/PostgresFrontierQueue.cs      fetch_target only; no source code, no spec_result
+  Sources/Spec2026/SpecSubmissionLoader.cs
+                                         result id from the ledger, sort key from the source
+deleted
+  Application/Sources/Ports/IIndexReader.cs
+  Infrastructure/Sources/Spec2026/AngleSharpIndexReader.cs
+  Domain/Fetching/FetchOrder.cs
+```
+
+The plan loop keeps its shape; only the source facts change owner:
+
+```
+PlanAsync(resultsRoot, units):
+    refresh robots, apply policy, gate                     unchanged
+    foreach unit in units:
+        index = conditional GET source.UnitIndexUri(root, unit)
+        keys  = source.ReadResultKeys(index.html)
+        ids   = ledger.RecordAsync(unit, keys)             transaction 1
+        queue.EnqueueAsync(host, keys.Select(key =>
+            QueuedTarget(Url:     source.ResultUri(index, key),
+                         SortKey: source.ResultSortKey(unit, key),
+                         Kind:    source.ResultKind,
+                         ResultId: ids[key])))             transaction 2
+```
+
+Transactions, deliberately two:
+
+- The ledger records publication identity (`result`, `spec_result`) and the queue records
+  the fetch target. A crash between them leaves a `result` with no `fetch_target`; the next
+  `plan` re-records idempotently through `on conflict (source, result_key)` and enqueues,
+  because `fetch_target.url` is unique. The planner is already re-runnable by design.
+- The alternative, one transaction, would put `spec_result` back inside the neutral queue
+  and recreate the leak one layer lower.
+- `fetch_target.result_id` keeps its foreign key; the ledger supplies the id.
+
+What the planner no longer names: `res{unit}/`, `index:`, `result:`, `quarter_index`,
+`spec_cpu_2026`, `spec_result`. What it keeps: robots, the host gate, conditional GET, 304,
+a blocked host, request counting. The type name `PlanFrontierHandler` becomes true.
+
+`Spec2026ResultLedger` also serves `SpecSubmissionLoader`, which currently duplicates the
+`result` and `spec_result` upserts; after this slice that SQL exists once.
+
+Proof:
+
+```
+dotnet build --no-incremental                                     0 errors
+dotnet test (BENCHCOLLECT_TEST_DB)                                all green, 0 skipped
+git diff --exit-code openapi.json                                 unchanged
+grep -rn "res{\|index:\|result:\|spec_result\|spec_cpu_2026\|quarter" src/BenchCollect.Application  -> none
+```
+
+Test count moves by the source and ledger tests; report the real number rather than a
+prediction.
+
+Recorded as **D42** when the slice lands: D40 is the fetch policy, D41 the layering, and this
+is the next chronological entry. No rename of `PlanFrontierHandler` is needed once this slice
+is done, because the name stops being a half-truth.
 
 ## CSV reader and writer: measured, kept
 
@@ -654,6 +742,10 @@ section with its trigger and arrives with its first consumer.
 | Container drifts toward service location | No `IServiceProvider` below a composition root; a test cannot catch this, so it is a review rule |
 | Ingest gains a package | `Microsoft.Extensions.DependencyInjection` only, for a host-less process; reason recorded in D41 |
 | First non-HTTP artefact breaks `IArtefactStore` | URL-keyed by design; replacement with a source-neutral identity is scheduled by the future section, not pre-built |
+| `plan` writes two transactions | Publication identity first, fetch target second; a crash between them leaves a result with no target, recovered by re-running `plan`. One transaction would put `spec_result` back in the neutral queue |
+| Live SPEC run not performed | `plan` and `work` are proven against fixtures and stubs only. A live run was deliberately skipped on 2026-12-06 and stays an operational step with the operator present |
+| Submission loader is per source | `ISubmissionLoader` is source-scoped until a second source exists; the shared translation port is a trigger in the future section, not built ahead |
+| Local test database is a throwaway container | `benchcollect-pg` (postgres:17, port 55432) is kept running so the 44 tests can run without setup; it holds no data worth preserving |
 
 ## Proof commands
 
@@ -674,6 +766,9 @@ git diff --exit-code openapi.json
    Ingest composition with the DI package, D41.
 4. Slice 3: planner handler and `IIndexReader`.
 5. Slice 4: loader handler, curation split, round-trip test, D41.
+6. Slice 5: the source seam. `IFrontierSource` and `IResultLedger` in Application,
+   `Spec2026Source` and `Spec2026ResultLedger` in Infrastructure, the queue loses the
+   SPEC writes, `FetchOrder` retires into the source module.
 
 Each slice ends green before the next begins. One commit at the end of the refactor, on
 request only.

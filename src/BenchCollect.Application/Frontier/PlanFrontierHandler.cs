@@ -34,9 +34,9 @@ public sealed class PlanFrontierHandler(
         var enqueued = 0;
         var indexesRead = 0;
 
-        var robotsPage = await RefreshRobotsAsync(root, cancellationToken);
-        requests += robotsPage.Sent ? 1 : 0;
-        if (robotsPage.Blocked)
+        var robotsRefresh = await RefreshRobotsAsync(root, cancellationToken);
+        requests += robotsRefresh.Page.Sent ? 1 : 0;
+        if (robotsRefresh.Page.Blocked)
         {
             return new PlanSummary(
                 Requests: requests,
@@ -46,7 +46,7 @@ public sealed class PlanFrontierHandler(
                 Blocked: true);
         }
 
-        var policy = await robots.RulesForAsync(root.Host, cancellationToken);
+        var policy = await robots.RulesForAsync(root.Host, robotsRefresh.Text, cancellationToken);
         await ApplyPolicyAsync(root.Host, policy, cancellationToken);
 
         foreach (var quarter in quarters)
@@ -112,7 +112,7 @@ public sealed class PlanFrontierHandler(
             Blocked: false);
     }
 
-    private async Task<Page> RefreshRobotsAsync(Uri root, CancellationToken cancellationToken)
+    private async Task<RobotsRefresh> RefreshRobotsAsync(Uri root, CancellationToken cancellationToken)
     {
         var url = new Uri(root, "/robots.txt").ToString();
         var cached = await queue.GetPageAsync(url, cancellationToken);
@@ -120,7 +120,7 @@ public sealed class PlanFrontierHandler(
 
         if (page.Blocked)
         {
-            return page;
+            return new RobotsRefresh(Page: page, Text: null);
         }
 
         if (page.NotModified)
@@ -131,7 +131,7 @@ public sealed class PlanFrontierHandler(
                     $"robots.txt for {root.Host} answered 304 but no raw copy is recorded");
             }
 
-            return page;
+            return new RobotsRefresh(Page: page, Text: null);
         }
 
         var bytes = page.Body ?? [];
@@ -145,7 +145,7 @@ public sealed class PlanFrontierHandler(
             rawKey,
             cancellationToken);
 
-        return page;
+        return new RobotsRefresh(Page: page, Text: Encoding.UTF8.GetString(bytes));
     }
 
     private Task ApplyPolicyAsync(string host, RobotsPolicy policy, CancellationToken cancellationToken) =>
@@ -184,6 +184,8 @@ public sealed class PlanFrontierHandler(
             NotModified: false,
             Sent: true);
     }
+
+    private sealed record RobotsRefresh(Page Page, string? Text);
 
     private sealed record Page(string? ETag, byte[]? Body, bool Blocked, bool NotModified, bool Sent)
     {

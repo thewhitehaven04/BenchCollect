@@ -66,7 +66,7 @@ public sealed class FetchFrontierHandler(
             RobotsPolicy policy;
             try
             {
-                policy = await robots.RulesForAsync(item.Host, cancellationToken);
+                policy = await robots.RulesForAsync(item.Host, cancellationToken: cancellationToken);
             }
             catch (RobotsUnavailableException)
             {

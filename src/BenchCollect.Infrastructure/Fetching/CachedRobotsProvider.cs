@@ -13,8 +13,18 @@ public sealed class CachedRobotsProvider(
 {
     private readonly Dictionary<string, RobotsPolicy> _cache = new(StringComparer.OrdinalIgnoreCase);
 
-    public async Task<RobotsPolicy> RulesForAsync(string host, CancellationToken cancellationToken = default)
+    public async Task<RobotsPolicy> RulesForAsync(
+        string host,
+        string? robotsText = null,
+        CancellationToken cancellationToken = default)
     {
+        if (robotsText is not null)
+        {
+            var fresh = RobotsTextParser.Parse(robotsText, userAgent);
+            _cache[host] = fresh;
+            return fresh;
+        }
+
         if (_cache.TryGetValue(host, out var cached))
         {
             return cached;
