@@ -43,6 +43,7 @@ public sealed class ObservationEndpointTests
         Assert.All(rows, row =>
         {
             Assert.Equal("2026_int_base", row.BenchmarkCode);
+            Assert.Equal("cpu", row.ProductKind);
             Assert.False(string.IsNullOrEmpty(row.Quarter));
             Assert.False(string.IsNullOrEmpty(row.ResultKey));
             Assert.False(string.IsNullOrEmpty(row.SourceUrl));

@@ -5,6 +5,7 @@ public sealed record Observation(
     string? Level,
     string? Mode,
     string CpuModel,
+    string ProductKind,
     string VendorTerm,
     string PlatformModel,
     decimal? Value,

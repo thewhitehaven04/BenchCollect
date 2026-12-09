@@ -1080,6 +1080,33 @@ identity and the work item (couples the neutral queue to a source's tables).
 
 ---
 
+## D43 — The product kind: named at the boundary, not modelled
+
+**Decided 2026-12-09.** The read contract now says what is measured. `v_observation` exposes
+`'cpu'::text as product_kind` beside `cpu_model`, `Observation` carries `string ProductKind`,
+and the endpoint test asserts every served row reports `cpu`.
+
+**The value is a literal today.** No `product_kind` type, no `product` table, no change to
+`configuration`, `ConfigurationHash` or the curation files. One constant column in the view,
+one field in the read model, one additive property in the OpenAPI document.
+
+**Why `CpuModel` keeps its name.** Its value is `cpu.model`, a fact that has not changed;
+renaming it now would rename a fact and generalise nothing. `productKind` carries the
+assumption, and the CPU-shaped fields can be renamed when the model really holds another
+product.
+
+**Deferred, with its trigger.** Generalising to `product` plus `product_kind`, `cpu` as a 1:1
+child, `configuration.product_id`, re-pointed aliases and power rows, and a `ConfigurationHash`
+over `productId` is one migration, about ten source files, a curation-file split and two test
+cycles, plus a config-hash backfill and a reload test once a corpus is worth preserving. The
+trigger is the first non-CPU source taken seriously, or before loading a corpus worth
+preserving, whichever comes first.
+
+**Rejected now.** A Postgres `product_kind` type (a type before a second value). A `product`
+table with no second product. Renaming `cpu_model` to `product_model`.
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing

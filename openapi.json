@@ -89,6 +89,7 @@
           "level",
           "mode",
           "cpuModel",
+          "productKind",
           "vendorTerm",
           "platformModel",
           "value",
@@ -116,6 +117,9 @@
             ]
           },
           "cpuModel": {
+            "type": "string"
+          },
+          "productKind": {
             "type": "string"
           },
           "vendorTerm": {

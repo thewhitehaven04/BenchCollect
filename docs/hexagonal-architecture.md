@@ -697,6 +697,8 @@ implying it.
 db/migrations/0003_product_kind.sql   drop and recreate v_observation with
                                       'cpu'::text as product_kind
 Application/Observations/Observation.cs   + string ProductKind
+Infrastructure/Observations/NpgsqlObservationReader.cs
+                                      + product_kind as ProductKind in the select list
 tests/ObservationEndpointTests.cs      assert every served row reports "cpu"
 openapi.json                           regenerated; one additive property
 ```
@@ -745,6 +747,9 @@ dotnet build --no-incremental        0 errors
 dotnet test (BENCHCOLLECT_TEST_DB)   all green, 0 skipped
 git diff openapi.json                one added property, productKind
 ```
+
+The test database must have `0003` applied before the suite runs, because the pipeline test
+reads the view; the second `migrate` run is a no-op, as always.
 
 Recorded as **D43** when it lands. Independent of slice 5; either order works, numbering
 follows the order actually taken.

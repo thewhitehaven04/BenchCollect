@@ -20,6 +20,7 @@ public sealed class NpgsqlObservationReader(string connectionString) : IObservat
                    level as Level,
                    mode as Mode,
                    cpu_model as CpuModel,
+                   product_kind as ProductKind,
                    vendor_term as VendorTerm,
                    platform_model as PlatformModel,
                    value as Value,

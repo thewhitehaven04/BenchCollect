@@ -318,3 +318,7 @@ A viewer can follow any charted value back to its source record.
   `fetch_target` rows only, and `SpecSubmissionLoader` takes its result id and sort key from
   the adapters, so the `result`/`spec_result` SQL exists once (D42). The plan loop keeps two
   transactions by design and stays re-runnable. 48 tests, 0 skipped.
+- 2026-12-09 — Hexagonal refactor slice 6: `v_observation` carries `'cpu'::text as
+  product_kind`, `Observation` carries `ProductKind`, and the pipeline test asserts every
+  served row reports `cpu`; the OpenAPI document gains one property. The value stays a literal
+  and the product model stays deferred with its trigger (D43). 48 tests, 0 skipped.
