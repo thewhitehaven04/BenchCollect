@@ -58,11 +58,9 @@ public interface IFrontierQueue
         int minIntervalMs,
         CancellationToken cancellationToken = default);
 
-    Task<int> EnqueueResultsAsync(
+    Task<int> EnqueueAsync(
         string host,
-        string quarter,
-        string baseUrl,
-        IEnumerable<string> resultKeys,
+        IEnumerable<QueuedTarget> targets,
         CancellationToken cancellationToken = default);
 
     Task<int> RequeueFailedAsync(string? kind, CancellationToken cancellationToken = default);

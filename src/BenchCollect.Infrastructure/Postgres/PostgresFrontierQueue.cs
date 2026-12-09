@@ -1,5 +1,4 @@
 using BenchCollect.Application.Frontier.Ports;
-using BenchCollect.Domain.Fetching;
 using Dapper;
 using Npgsql;
 
@@ -274,12 +273,10 @@ public sealed class PostgresFrontierQueue(string connectionString) : IFrontierQu
             new { host, crawlDelayMs, minIntervalMs });
     }
 
-    /// <summary>Idempotent planner insert: one pending row per result key.</summary>
-    public async Task<int> EnqueueResultsAsync(
+    /// <summary>Idempotent planner insert: one pending row per target URL.</summary>
+    public async Task<int> EnqueueAsync(
         string host,
-        string quarter,
-        string baseUrl,
-        IEnumerable<string> resultKeys,
+        IEnumerable<QueuedTarget> targets,
         CancellationToken cancellationToken = default)
     {
         await using var connection = new NpgsqlConnection(connectionString);
@@ -287,35 +284,21 @@ public sealed class PostgresFrontierQueue(string connectionString) : IFrontierQu
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         var inserted = 0;
-        foreach (var key in resultKeys.Distinct(StringComparer.Ordinal))
+        foreach (var target in targets)
         {
-            var resultId = await connection.ExecuteScalarAsync<Guid>(
-                """
-                insert into result (source, result_key) values ('spec_cpu_2026', @key)
-                on conflict (source, result_key) do update set source = excluded.source
-                returning id
-                """,
-                new { key }, transaction);
-
-            await connection.ExecuteAsync(
-                """
-                insert into spec_result (result_id, quarter) values (@resultId, @quarter)
-                on conflict (result_id) do update set quarter = excluded.quarter
-                """,
-                new { resultId, quarter }, transaction);
-
             inserted += await connection.ExecuteAsync(
                 """
                 insert into fetch_target (host, url, sort_key, kind, status, result_id)
-                values (@host, @url, @sortKey, 'result_csv', 'pending', @resultId)
+                values (@host, @url, @sortKey, cast(@kind as fetch_kind), 'pending', @resultId)
                 on conflict (url) do nothing
                 """,
                 new
                 {
                     host,
-                    url = $"{baseUrl.TrimEnd('/')}/{key}.csv",
-                    sortKey = FetchOrder.SortKey(quarter, key),
-                    resultId,
+                    url = target.Url,
+                    sortKey = target.SortKey,
+                    kind = target.Kind,
+                    resultId = target.ResultId,
                 }, transaction);
         }
 

@@ -24,7 +24,10 @@ public sealed class ObservationEndpointTests
                 new PostgresVocabularyStore(IngestTestDb.ConnectionString!))
             .ApplyAsync(cancellationToken);
         var artefacts = new FixtureArtefacts().Read(Path.Combine(root, "tests", "fixtures", "spec2026"));
-        await new LoadFixturesHandler(new SpecSubmissionLoader(IngestTestDb.ConnectionString!))
+        var source = new Spec2026Source();
+        var ledger = new Spec2026ResultLedger(IngestTestDb.ConnectionString!, source);
+        await new LoadFixturesHandler(
+                new SpecSubmissionLoader(IngestTestDb.ConnectionString!, ledger, source))
             .HandleAsync(artefacts, cancellationToken);
 
         await using var factory = new WebApplicationFactory<Program>()

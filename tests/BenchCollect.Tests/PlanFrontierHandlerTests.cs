@@ -2,6 +2,8 @@ using System.Net;
 using System.Text;
 using BenchCollect.Application.Frontier;
 using BenchCollect.Application.Frontier.Ports;
+using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Domain;
 using BenchCollect.Domain.Fetching;
 using BenchCollect.Infrastructure.Fetching;
@@ -52,7 +54,7 @@ public sealed class PlanFrontierHandlerTests
             .PlanAsync(resultsRoot, ["2026q4"], TestContext.Current.CancellationToken);
 
         Assert.Equal(2, summary.Requests);
-        Assert.Equal(1, summary.Indexes);
+        Assert.Equal(1, summary.Units);
         Assert.Equal(0, summary.Changed);
         Assert.Equal(0, summary.Enqueued);
         Assert.Equal("\"v1\"", conditional);
@@ -164,7 +166,7 @@ public sealed class PlanFrontierHandlerTests
 
         Assert.True(summary.Blocked);
         Assert.Equal(1, summary.Requests);
-        Assert.Equal(0, summary.Indexes);
+        Assert.Equal(0, summary.Units);
 
         var blockedUntil = await IngestTestDb.ScalarAsync<DateTime>(
             "select blocked_until from host_state where host = @host", new { host });
@@ -193,15 +195,20 @@ public sealed class PlanFrontierHandlerTests
     private static PlanFrontierHandler Planner(
         IFrontierQueue queue,
         IArtefactStore artefacts,
-        HttpClient http) =>
-        new(
+        HttpClient http)
+    {
+        var source = new Spec2026Source();
+
+        return new PlanFrontierHandler(
             queue,
             artefacts,
             new HttpArtefactFetcher(http),
             new CachedRobotsProvider(queue, artefacts),
-            new AngleSharpIndexReader(),
+            source,
+            new Spec2026ResultLedger(IngestTestDb.ConnectionString!, source),
             gatePoll: TimeSpan.FromMilliseconds(5),
             floor: TimeSpan.FromMilliseconds(1));
+    }
 
     private static HttpResponseMessage Text(HttpStatusCode status, string body) => new(status)
     {

@@ -1,3 +1,3 @@
 namespace BenchCollect.Application.Frontier;
 
-public sealed record PlanSummary(int Requests, int Indexes, int Changed, int Enqueued, bool Blocked);
+public sealed record PlanSummary(int Requests, int Units, int Changed, int Enqueued, bool Blocked);

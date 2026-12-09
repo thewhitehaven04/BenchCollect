@@ -1,6 +1,7 @@
 using System.Text;
 using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Domain;
 using BenchCollect.Domain.Fetching;
 
@@ -8,15 +9,16 @@ namespace BenchCollect.Application.Frontier;
 
 /// <summary>
 /// One-shot producer. Refreshes robots.txt conditionally, updates the host gate
-/// from its Crawl-delay, then conditionally reads each quarter index and enqueues
-/// the missing result rows. A 304 changes nothing. See D38, D39.
+/// from its Crawl-delay, then conditionally reads each source unit index and enqueues
+/// the missing result rows. A 304 changes nothing. See D38, D39, D42.
 /// </summary>
 public sealed class PlanFrontierHandler(
     IFrontierQueue queue,
     IArtefactStore artefacts,
     IArtefactFetcher fetcher,
     IRobotsProvider robots,
-    IIndexReader indexes,
+    IFrontierSource source,
+    IResultLedger ledger,
     TimeSpan? gatePoll = null,
     TimeSpan? floor = null)
 {
@@ -25,14 +27,14 @@ public sealed class PlanFrontierHandler(
 
     public async Task<PlanSummary> PlanAsync(
         string resultsRoot,
-        IReadOnlyList<string> quarters,
+        IReadOnlyList<string> units,
         CancellationToken cancellationToken = default)
     {
         var root = new Uri(resultsRoot.TrimEnd('/') + "/");
         var requests = 0;
         var changed = 0;
         var enqueued = 0;
-        var indexesRead = 0;
+        var unitsRead = 0;
 
         var robotsRefresh = await RefreshRobotsAsync(root, cancellationToken);
         requests += robotsRefresh.Page.Sent ? 1 : 0;
@@ -40,7 +42,7 @@ public sealed class PlanFrontierHandler(
         {
             return new PlanSummary(
                 Requests: requests,
-                Indexes: indexesRead,
+                Units: unitsRead,
                 Changed: changed,
                 Enqueued: enqueued,
                 Blocked: true);
@@ -49,13 +51,14 @@ public sealed class PlanFrontierHandler(
         var policy = await robots.RulesForAsync(root.Host, robotsRefresh.Text, cancellationToken);
         await ApplyPolicyAsync(root.Host, policy, cancellationToken);
 
-        foreach (var quarter in quarters)
+        foreach (var unit in units)
         {
-            var url = new Uri(root, $"res{quarter}/").ToString();
-            var path = new Uri(url).PathAndQuery;
-            if (!policy.IsAllowed(path))
+            var indexUri = source.UnitIndexUri(root, unit);
+            var url = indexUri.ToString();
+            if (!policy.IsAllowed(indexUri.PathAndQuery))
             {
-                throw new InvalidOperationException($"quarter index {path} is disallowed by robots.txt");
+                throw new InvalidOperationException(
+                    $"unit index {indexUri.PathAndQuery} is disallowed by robots.txt");
             }
 
             var cached = await queue.GetPageAsync(url, cancellationToken);
@@ -68,14 +71,14 @@ public sealed class PlanFrontierHandler(
             if (page.Blocked)
             {
                 return new PlanSummary(
-                Requests: requests,
-                Indexes: indexesRead,
-                Changed: changed,
-                Enqueued: enqueued,
-                Blocked: true);
+                    Requests: requests,
+                    Units: unitsRead,
+                    Changed: changed,
+                    Enqueued: enqueued,
+                    Blocked: true);
             }
 
-            indexesRead++;
+            unitsRead++;
             if (page.NotModified)
             {
                 continue;
@@ -83,30 +86,33 @@ public sealed class PlanFrontierHandler(
 
             var bytes = page.Body ?? [];
             var html = Encoding.UTF8.GetString(bytes);
-            var keys = indexes.ReadResultKeys(html);
+            var keys = source.ReadResultKeys(html);
             var rawKey = await artefacts.SaveAsync(url, bytes, cancellationToken);
 
             await queue.UpsertPageAsync(
                 url,
-                $"index:{quarter}",
-                "quarter_index",
+                source.UnitIndexSortKey(unit),
+                source.UnitIndexKind,
                 page.ETag,
                 ContentHash.Of(bytes),
                 rawKey,
                 cancellationToken);
 
-            enqueued += await queue.EnqueueResultsAsync(
+            var recorded = await ledger.RecordAsync(keys, unit, cancellationToken);
+            enqueued += await queue.EnqueueAsync(
                 root.Host,
-                quarter,
-                url,
-                keys,
+                recorded.Select(result => new QueuedTarget(
+                    Url: source.ResultUri(indexUri, result.ResultKey).ToString(),
+                    SortKey: source.ResultSortKey(unit, result.ResultKey),
+                    Kind: source.ResultKind,
+                    ResultId: result.ResultId)),
                 cancellationToken);
             changed++;
         }
 
         return new PlanSummary(
             Requests: requests,
-            Indexes: indexesRead,
+            Units: unitsRead,
             Changed: changed,
             Enqueued: enqueued,
             Blocked: false);

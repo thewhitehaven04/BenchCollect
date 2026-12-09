@@ -5,6 +5,7 @@ using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Application.LoadFixtures;
 using BenchCollect.Application.LoadFixtures.Ports;
 using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Infrastructure.Curation;
 using BenchCollect.Infrastructure.Fetching;
 using BenchCollect.Infrastructure.Http;
@@ -68,8 +69,16 @@ static int Load(string[] args)
         ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026");
     var artefacts = new FixtureArtefacts().Read(fixtures);
 
+    var connectionString = ConnectionString(args);
     var services = new ServiceCollection()
-        .AddSingleton<ISubmissionLoader>(new SpecSubmissionLoader(ConnectionString(args)))
+        .AddSingleton<IFrontierSource, Spec2026Source>()
+        .AddSingleton<IResultLedger>(provider => new Spec2026ResultLedger(
+            connectionString,
+            provider.GetRequiredService<IFrontierSource>()))
+        .AddSingleton<ISubmissionLoader>(provider => new SpecSubmissionLoader(
+            connectionString,
+            provider.GetRequiredService<IResultLedger>(),
+            provider.GetRequiredService<IFrontierSource>()))
         .AddSingleton<LoadFixturesHandler>();
     using var provider = services.BuildServiceProvider();
     var summary = provider.GetRequiredService<LoadFixturesHandler>()
@@ -94,13 +103,17 @@ static int Plan(string[] args)
         .AddSingleton<IRobotsProvider>(provider => new CachedRobotsProvider(
             provider.GetRequiredService<IFrontierQueue>(),
             provider.GetRequiredService<IArtefactStore>()))
-        .AddSingleton<IIndexReader, AngleSharpIndexReader>()
+        .AddSingleton<IFrontierSource, Spec2026Source>()
+        .AddSingleton<IResultLedger>(provider => new Spec2026ResultLedger(
+            connectionString,
+            provider.GetRequiredService<IFrontierSource>()))
         .AddSingleton(provider => new PlanFrontierHandler(
             provider.GetRequiredService<IFrontierQueue>(),
             provider.GetRequiredService<IArtefactStore>(),
             provider.GetRequiredService<IArtefactFetcher>(),
             provider.GetRequiredService<IRobotsProvider>(),
-            provider.GetRequiredService<IIndexReader>()));
+            provider.GetRequiredService<IFrontierSource>(),
+            provider.GetRequiredService<IResultLedger>()));
     using var provider = services.BuildServiceProvider();
     var planner = provider.GetRequiredService<PlanFrontierHandler>();
 
@@ -119,7 +132,7 @@ static int Plan(string[] args)
     }
 
     Console.WriteLine(
-        $"plan: {summary.Requests} request(s), {summary.Indexes} index(es), " +
+        $"plan: {summary.Requests} request(s), {summary.Units} unit(s), " +
         $"{summary.Changed} changed, {summary.Enqueued} new result(s)");
     if (summary.Blocked)
     {

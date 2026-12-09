@@ -313,3 +313,8 @@ A viewer can follow any charted value back to its source record.
   `PostgresVocabularyStore` as adapters. The D28 configuration hash is now
   `Domain/ConfigurationHash`, and the round-trip test proves export → apply → export is
   byte-identical, closing the last Phase 0 checklist item. 44 tests, 0 skipped.
+- 2026-12-09 — Hexagonal refactor slice 5: the source seam. `IFrontierSource` and
+  `IResultLedger` carry SPEC's frontier identity out of the core, `EnqueueAsync` writes
+  `fetch_target` rows only, and `SpecSubmissionLoader` takes its result id and sort key from
+  the adapters, so the `result`/`spec_result` SQL exists once (D42). The plan loop keeps two
+  transactions by design and stays re-runnable. 48 tests, 0 skipped.

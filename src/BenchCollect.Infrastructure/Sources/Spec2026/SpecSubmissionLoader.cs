@@ -2,8 +2,9 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using BenchCollect.Application.LoadFixtures.Ports;
+using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Domain;
-using BenchCollect.Domain.Fetching;
 using BenchCollect.Infrastructure.Storage;
 using Dapper;
 using Npgsql;
@@ -15,10 +16,11 @@ namespace BenchCollect.Infrastructure.Sources.Spec2026;
 /// exact normalised model match; anything else lands in unmatched_name and the submission is
 /// skipped, never invented.
 /// </summary>
-public sealed partial class SpecSubmissionLoader(string connectionString) : ISubmissionLoader
+public sealed partial class SpecSubmissionLoader(
+    string connectionString,
+    IResultLedger ledger,
+    IFrontierSource source) : ISubmissionLoader
 {
-    private const string SourceCode = "spec_cpu_2026";
-
     public async Task<LoadOutcome> LoadAsync(
         SubmissionArtefact artefact,
         CancellationToken cancellationToken = default)
@@ -35,8 +37,8 @@ public sealed partial class SpecSubmissionLoader(string connectionString) : ISub
         CancellationToken cancellationToken)
     {
         var submission = SpecCsvParser.Parse(Encoding.UTF8.GetString(artefact.Content), artefact.ResultKey);
-        var quarter = Quarter().Match(artefact.SourceUrl);
-        if (!quarter.Success)
+        var unit = Quarter().Match(artefact.SourceUrl);
+        if (!unit.Success)
         {
             return LoadOutcome.Skipped;
         }
@@ -52,13 +54,13 @@ public sealed partial class SpecSubmissionLoader(string connectionString) : ISub
             return LoadOutcome.Unmatched;
         }
 
-        var resultId = await UpsertResultAsync(connection, artefact.ResultKey, quarter.Groups[1].Value);
+        var recorded = await ledger.RecordAsync(
+            [artefact.ResultKey], unit.Groups[1].Value, cancellationToken);
         var fetchId = await UpsertFetchAsync(
             connection,
             artefact.SourceUrl,
-            quarter.Groups[1].Value,
-            artefact.ResultKey,
-            resultId,
+            source.ResultSortKey(unit.Groups[1].Value, artefact.ResultKey),
+            recorded.Single().ResultId,
             artefact.Content);
 
         var configurationId = await UpsertConfigurationAsync(
@@ -109,40 +111,15 @@ public sealed partial class SpecSubmissionLoader(string connectionString) : ISub
             new { kind, raw, normalized = Normalize(raw) });
     }
 
-    private static async Task<Guid> UpsertResultAsync(
-        NpgsqlConnection connection,
-        string resultKey,
-        string quarter)
-    {
-        var resultId = await connection.ExecuteScalarAsync<Guid>(
-            """
-            insert into result (source, result_key) values (@SourceCode, @resultKey)
-            on conflict (source, result_key) do update set source = excluded.source
-            returning id
-            """,
-            new { SourceCode, resultKey });
-
-        await connection.ExecuteAsync(
-            """
-            insert into spec_result (result_id, quarter) values (@resultId, @quarter)
-            on conflict (result_id) do update set quarter = excluded.quarter
-            """,
-            new { resultId, quarter });
-
-        return resultId;
-    }
-
     private static async Task<Guid> UpsertFetchAsync(
         NpgsqlConnection connection,
         string url,
-        string quarter,
-        string resultKey,
+        string sortKey,
         Guid resultId,
         byte[] bytes)
     {
         var host = new Uri(url).Host;
         var rawPath = ArtefactKeys.For(url);
-        var sortKey = FetchOrder.SortKey(quarter, resultKey);
 
         return await connection.ExecuteScalarAsync<Guid>(
             """

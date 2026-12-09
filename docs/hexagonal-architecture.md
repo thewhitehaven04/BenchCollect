@@ -620,7 +620,7 @@ ports (Application)
                                          UnitIndexSortKey, ResultUri, ResultKind,
                                          ResultSortKey, ReadResultKeys
   Sources/Spec2026/Ports/IResultLedger.cs
-                                         RecordAsync(unit, keys) -> ResultKey + ResultId
+                                         RecordAsync(keys, unit) -> ResultKey + ResultId
   Frontier/Ports/QueuedTarget.cs         Url, SortKey, Kind, ResultId
   Frontier/Ports/IFrontierQueue.cs       EnqueueAsync(host, targets) replaces
                                          EnqueueResultsAsync(host, quarter, baseUrl, keys)
@@ -644,7 +644,7 @@ PlanAsync(resultsRoot, units):
     foreach unit in units:
         index = conditional GET source.UnitIndexUri(root, unit)
         keys  = source.ReadResultKeys(index.html)
-        ids   = ledger.RecordAsync(unit, keys)             transaction 1
+        ids   = ledger.RecordAsync(keys, unit)             transaction 1
         queue.EnqueueAsync(host, keys.Select(key =>
             QueuedTarget(Url:     source.ResultUri(index, key),
                          SortKey: source.ResultSortKey(unit, key),

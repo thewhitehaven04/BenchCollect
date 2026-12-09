@@ -3,7 +3,7 @@ using BenchCollect.Application.LoadFixtures.Ports;
 namespace BenchCollect.Application.LoadFixtures;
 
 /// <summary>
-/// Fixtures into Postgres. A submission either loads, is skipped (no quarter), or is
+/// Fixtures into Postgres. A submission either loads, is skipped (no unit), or is
 /// unmatched and recorded; nothing is invented.
 /// </summary>
 public sealed class LoadFixturesHandler(ISubmissionLoader loader)

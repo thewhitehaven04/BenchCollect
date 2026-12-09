@@ -1046,6 +1046,40 @@ convention (one place to read the graph beats one place to guess it).
 
 ---
 
+## D42 — The source seam: frontier identity is a port, publication identity is a ledger
+
+**Decided 2026-12-09.** The planner no longer knows what SPEC publishes. Two ports carry the
+source facts:
+
+- `IFrontierSource` turns a root and a unit name into the unit index URI, its kind and sort
+  key, and a result key into the result URI, kind and sort key; it also reads the keys out of
+  the index HTML. `Spec2026Source` implements it over `Spec2026Layout` and `IndexParser`.
+- `IResultLedger.RecordAsync(keys, unit)` records publication identity (`result`,
+  `spec_result`) and returns an id per key. `Spec2026ResultLedger` owns that SQL, which the
+  submission loader used to duplicate.
+
+`IFrontierQueue.EnqueueAsync(host, targets)` now writes `fetch_target` rows only, from
+`QueuedTarget(Url, SortKey, Kind, ResultId)` values the planner built with the source.
+
+**Why two transactions, deliberately.** The ledger and the queue are two ledgers with
+different owners: publication identity, and a work item. A crash between them leaves a
+`result` with no `fetch_target`; the next `plan` re-records idempotently through
+`on conflict (source, result_key)` and enqueues, because `fetch_target.url` is unique. The
+planner is re-runnable by design, so the split is recoverable without a shared transaction.
+
+**Consequences.** One transaction would have to put `spec_result` back inside the neutral
+queue, recreating the leak a layer lower. `fetch_target.result_id` keeps its foreign key and
+the ledger supplies the id. `SpecSubmissionLoader` takes the id from the ledger and the sort
+key from the source, so the `result`/`spec_result` SQL exists once. `EnqueueResultsAsync`,
+`IIndexReader`, `AngleSharpIndexReader` and `FetchOrder` are deleted; a second source adds a
+sibling `Infrastructure/Sources/<Source>/` folder implementing both ports.
+
+**Rejected.** Keeping the SPEC-shaped branch in the planner until a second source exists
+(would make the second source a rewrite of the core). One transaction over publication
+identity and the work item (couples the neutral queue to a source's tables).
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing
