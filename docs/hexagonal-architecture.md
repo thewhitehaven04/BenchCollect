@@ -6,8 +6,8 @@ Branch `onion-architecture`. Baseline before any change: `dotnet build` clean, 3
 pass, 0 skipped, with `BENCHCOLLECT_TEST_DB` pointed at `benchcollect_test`.
 
 Status: slices 0-4 are implemented and committed (`f749824`, `71b0b39`); the robots
-single-read fix and this document are uncommitted. Slice 5, the source seam, is planned
-and not started.
+single-read fix and this document are uncommitted. Slices 5 (the source seam) and 6
+(product kind) are planned and not started.
 
 ## Shape
 
@@ -685,6 +685,70 @@ Recorded as **D42** when the slice lands: D40 is the fetch policy, D41 the layer
 is the next chronological entry. No rename of `PlanFrontierHandler` is needed once this slice
 is done, because the name stops being a half-truth.
 
+## Slice 6: name the product kind
+
+`Observation` exposes `CpuModel` and `VendorTerm` and nothing in the contract says the
+measured product is a CPU. Every source in scope is a CPU benchmark, and generalising the
+model to `product` plus `product_kind` is a schema change with a configuration-hash
+backfill. The cheap, honest step is to name the assumption at the boundary instead of
+implying it.
+
+```
+db/migrations/0003_product_kind.sql   drop and recreate v_observation with
+                                      'cpu'::text as product_kind
+Application/Observations/Observation.cs   + string ProductKind
+tests/ObservationEndpointTests.cs      assert every served row reports "cpu"
+openapi.json                           regenerated; one additive property
+```
+
+- Additive only: a constant column in the view, one field in the read model, no table
+  change, no `ConfigurationHash` impact, `v_measurement_latest` untouched.
+- The contract carries `productKind: string`, with `cpu` the only value. It becomes an enum
+  when `product_kind` becomes a Postgres type, not before.
+- `CpuModel` keeps its name: the value is `cpu.model`, and renaming it now would rename a
+  fact that has not changed.
+
+What is deliberately not done here: a `product` table with `kind`, `cpu` as a 1:1 child,
+`configuration.cpu_id` becoming `product_id`, `cpu_alias` and `cpu_power` generalising, and
+`ConfigurationHash` taking `productId`. Scope, counted from the tree:
+
+| Item | Count |
+|---|---|
+| migration: product, product_kind, configuration.product_id and backfill, alias and power re-pointing, view rewrite | 1 to 2 files |
+| `Domain/ConfigurationHash.cs` | 1 |
+| `Application/Observations/Observation.cs` | 1 |
+| `Application/Curation/{Vocabulary, ApplyCuration, ExportCuration, IVocabularyStore}` | 4 |
+| `Infrastructure/Curation/PostgresVocabularyStore.cs` | 1 |
+| `Infrastructure/Sources/Spec2026/SpecSubmissionLoader.cs` | 1 |
+| `Infrastructure/Observations/NpgsqlObservationReader.cs` | 1 |
+| `db/curation/cpu.csv` split into product and child | 1 |
+| tests: pipeline, reload after backfill | 2 |
+
+One migration, about ten files, one CSV split and two test cycles. Fourteen source files
+mention `cpu`, but five of them are source-format facts rather than product-model facts
+(`SpecCsvParser`, `IndexParser`, `Spec2026Layout`, `FixtureArtefacts`, and the
+`spec_cpu_2026` literal in the queue, which slice 5 moves).
+
+The one edge that adds an item is data: after the hash input changes, a reload inserts a
+second configuration for the same machine, so a loaded corpus needs a backfill command that
+recomputes `config_hash` with the same C# function, plus the reload test above. Below that
+line, deferring costs nothing.
+
+Trigger to do it: the first non-CPU source taken seriously, or before loading a corpus worth
+preserving, whichever comes first. The client is not a factor; the frontend is ours and can
+be regenerated at will.
+
+Proof:
+
+```
+dotnet build --no-incremental        0 errors
+dotnet test (BENCHCOLLECT_TEST_DB)   all green, 0 skipped
+git diff openapi.json                one added property, productKind
+```
+
+Recorded as **D43** when it lands. Independent of slice 5; either order works, numbering
+follows the order actually taken.
+
 ## CSV reader and writer: measured, kept
 
 Candidates probed against the corpus on 2026-12-01, with the repository's own reader
@@ -742,6 +806,7 @@ section with its trigger and arrives with its first consumer.
 | Container drifts toward service location | No `IServiceProvider` below a composition root; a test cannot catch this, so it is a review rule |
 | Ingest gains a package | `Microsoft.Extensions.DependencyInjection` only, for a host-less process; reason recorded in D41 |
 | First non-HTTP artefact breaks `IArtefactStore` | URL-keyed by design; replacement with a source-neutral identity is scheduled by the future section, not pre-built |
+| `product_kind` is a literal | The view reports `cpu` regardless of row; the product table replaces the literal with a join when a non-CPU source lands, and the backfill cost is recorded in slice 6 |
 | `plan` writes two transactions | Publication identity first, fetch target second; a crash between them leaves a result with no target, recovered by re-running `plan`. One transaction would put `spec_result` back in the neutral queue |
 | Live SPEC run not performed | `plan` and `work` are proven against fixtures and stubs only. A live run was deliberately skipped on 2026-12-06 and stays an operational step with the operator present |
 | Submission loader is per source | `ISubmissionLoader` is source-scoped until a second source exists; the shared translation port is a trigger in the future section, not built ahead |
@@ -769,6 +834,7 @@ git diff --exit-code openapi.json
 6. Slice 5: the source seam. `IFrontierSource` and `IResultLedger` in Application,
    `Spec2026Source` and `Spec2026ResultLedger` in Infrastructure, the queue loses the
    SPEC writes, `FetchOrder` retires into the source module.
+7. Slice 6: `product_kind` in the observation view and read model. Independent of slice 5.
 
 Each slice ends green before the next begins. One commit at the end of the refactor, on
 request only.
