@@ -24,6 +24,7 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
                   join result r on r.id = f.result_id
                  where m.status = 'ok'
                    and r.source = 'spec_cpu_2026'
+                   and (@benchmarkCode is null or m.benchmark_id = (select id from benchmark where code = @benchmarkCode))
                  order by m.benchmark_id, m.configuration_id, m.workers, f.result_id, f.fetched_at desc, m.id desc
             ), stat as (
                 select benchmark_id, configuration_id, workers,
@@ -57,7 +58,6 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
               join vendor v         on v.id = cpu.vendor_id
               join isa i            on i.id = cpu.isa_id
               join platform p       on p.id = c.platform_id
-             where (@benchmarkCode is null or b.code = @benchmarkCode)
              order by b.code, c.config_hash, s.workers nulls last
              limit @limit
             """,
