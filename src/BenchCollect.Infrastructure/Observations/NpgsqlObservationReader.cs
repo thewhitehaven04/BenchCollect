@@ -8,6 +8,7 @@ namespace BenchCollect.Infrastructure.Observations;
 public sealed class NpgsqlObservationReader(string connectionString) : IObservationReader
 {
     public async Task<IReadOnlyList<Observation>> ListAsync(
+        string source,
         string? benchmarkCode,
         int take,
         CancellationToken cancellationToken = default)
@@ -27,14 +28,16 @@ public sealed class NpgsqlObservationReader(string connectionString) : IObservat
                    workers as Workers,
                    quarter as Quarter,
                    result_key as ResultKey,
+                   source as Source,
                    source_url as SourceUrl,
                    content_hash as ContentHash
               from v_observation
-             where (@benchmarkCode is null or benchmark_code = @benchmarkCode)
+             where source = @source
+               and (@benchmarkCode is null or benchmark_code = @benchmarkCode)
              order by benchmark_code, value desc nulls last
              limit @limit
             """,
-            new { benchmarkCode, limit = take });
+            new { source, benchmarkCode, limit = take });
 
         return rows.ToArray();
     }

@@ -2,7 +2,7 @@ using BenchCollect.Application.Observations.Ports;
 
 namespace BenchCollect.Application.Observations;
 
-public sealed record ListObservationsQuery(string? BenchmarkCode, int? Limit);
+public sealed record ListObservationsQuery(string Source, string? BenchmarkCode, int? Limit);
 
 /// <summary>One read of the observation projection, bounded by the caller's limit.</summary>
 public sealed class ListObservationsHandler(IObservationReader reader)
@@ -15,6 +15,6 @@ public sealed class ListObservationsHandler(IObservationReader reader)
         CancellationToken cancellationToken = default)
     {
         var take = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaxLimit);
-        return reader.ListAsync(query.BenchmarkCode, take, cancellationToken);
+        return reader.ListAsync(query.Source, query.BenchmarkCode, take, cancellationToken);
     }
 }

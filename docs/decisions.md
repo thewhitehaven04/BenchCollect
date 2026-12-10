@@ -1063,6 +1063,28 @@ table with no second product. Renaming `cpu_model` to `product_model`.
 
 ---
 
+## D44 — The observations endpoint is per source, named by its route
+
+**Decided.** Each source has one literal route under its own prefix, declared at the
+composition root: `GET /api/spec-cpu-2026/observations` serves `spec_cpu_2026`. No
+`{source}` route parameter, no dispatch by string. An unknown source is an unmatched URL
+and the framework answers 404, so there is no registry, catch-all or custom handler. The
+flat `GET /api/observations` is deleted.
+
+**Every served row names its source.** `Observation` carries `string Source`,
+`ListObservationsQuery` carries the source, `IObservationReader.ListAsync` takes it as a
+required first parameter, and `NpgsqlObservationReader` selects `source` and filters
+`where source = @source`. The equality filter excludes rows whose `result` link is absent,
+which is what makes the non-nullable type honest; those rows are unreachable through the
+API by design.
+
+**Consequences.** A second source adds one route at the composition root and one operation
+name; `.WithName` makes that name the generated client method (D20). The source string is
+written twice — in the route's query and in `Spec2026Source.SourceCode` — because the
+composition root declares the route rather than resolving a source registry.
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing

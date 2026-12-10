@@ -4,6 +4,7 @@ namespace BenchCollect.Application.Observations.Ports;
 public interface IObservationReader
 {
     Task<IReadOnlyList<Observation>> ListAsync(
+        string source,
         string? benchmarkCode,
         int take,
         CancellationToken cancellationToken = default);

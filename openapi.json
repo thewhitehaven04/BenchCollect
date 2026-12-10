@@ -25,12 +25,12 @@
         }
       }
     },
-    "/api/observations": {
+    "/api/spec-cpu-2026/observations": {
       "get": {
         "tags": [
           "BenchCollect.Api"
         ],
-        "operationId": "listObservations",
+        "operationId": "listSpecCpu2026Observations",
         "parameters": [
           {
             "name": "benchmarkCode",
@@ -96,6 +96,7 @@
           "workers",
           "quarter",
           "resultKey",
+          "source",
           "sourceUrl",
           "contentHash"
         ],
@@ -157,6 +158,9 @@
               "null",
               "string"
             ]
+          },
+          "source": {
+            "type": "string"
           },
           "sourceUrl": {
             "type": "string"

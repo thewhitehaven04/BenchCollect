@@ -485,7 +485,7 @@ gate           ArchitectureTests: add Application row
 ```
 HandleAsync(query, ct):
     take = Math.Clamp(query.Limit ?? 500, 1, 5000)
-    return reader.ListAsync(query.BenchmarkCode, take, ct)
+    return reader.ListAsync(query.Source, query.BenchmarkCode, take, ct)
 ```
 
 `Tests.csproj` gains `Microsoft.AspNetCore.Mvc.Testing`, named in `stack.md` Tests row and
@@ -495,7 +495,7 @@ decided in D21. New pipeline test:
 tests/BenchCollect.Tests/ObservationEndpointTests.cs
   skip when BENCHCOLLECT_TEST_DB is unset
   arrange: apply db/curation/*.csv, load tests/fixtures/spec2026/*.csv
-  act:     WebApplicationFactory<Program> -> GET /api/observations?benchmarkCode=...
+  act:     WebApplicationFactory<Program> -> GET /api/spec-cpu-2026/observations?benchmarkCode=...
   assert:  200; expected rows; SourceUrl, ContentHash, Quarter, ResultKey present
   factory: UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString)
 ```

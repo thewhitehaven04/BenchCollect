@@ -19,14 +19,14 @@ app.MapOpenApi();
 app.MapGet("/api/health", () => TypedResults.Ok(new HealthResponse("ok")))
    .WithName("getHealth");
 
-app.MapGet("/api/observations", async (
+app.MapGet("/api/spec-cpu-2026/observations", async (
         ListObservationsHandler handler,
         string? benchmarkCode,
         int? limit,
         CancellationToken cancellationToken) =>
     TypedResults.Ok(await handler.HandleAsync(
-        new ListObservationsQuery(BenchmarkCode: benchmarkCode, Limit: limit), cancellationToken)))
-   .WithName("listObservations");
+        new ListObservationsQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken)))
+   .WithName("listSpecCpu2026Observations");
 
 app.Run();
 

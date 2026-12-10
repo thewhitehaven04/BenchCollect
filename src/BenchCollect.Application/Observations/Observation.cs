@@ -12,5 +12,6 @@ public sealed record Observation(
     int? Workers,
     string? Quarter,
     string? ResultKey,
+    string Source,
     string SourceUrl,
     string? ContentHash);

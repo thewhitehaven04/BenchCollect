@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using BenchCollect.Application.Observations;
 using BenchCollect.Application.Curation;
@@ -36,12 +37,13 @@ public sealed class ObservationEndpointTests
         using var client = factory.CreateClient();
 
         var rows = await client.GetFromJsonAsync<List<Observation>>(
-            "/api/observations?benchmarkCode=2026_int_base", cancellationToken);
+            "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base", cancellationToken);
 
         Assert.NotNull(rows);
         Assert.NotEmpty(rows);
         Assert.All(rows, row =>
         {
+            Assert.Equal("spec_cpu_2026", row.Source);
             Assert.Equal("2026_int_base", row.BenchmarkCode);
             Assert.Equal("cpu", row.ProductKind);
             Assert.False(string.IsNullOrEmpty(row.Quarter));
@@ -51,8 +53,27 @@ public sealed class ObservationEndpointTests
         });
 
         var clamped = await client.GetFromJsonAsync<List<Observation>>(
-            "/api/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
+            "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
 
         Assert.Single(clamped!);
+    }
+
+    [Fact]
+    public async Task Unknown_source_url_is_not_matched()
+    {
+        await using var factory = new WebApplicationFactory<Program>();
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync(
+            "/api/spec-cpu-9999/observations",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+
+        var flat = await client.GetAsync(
+            "/api/observations",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpStatusCode.NotFound, flat.StatusCode);
     }
 }
