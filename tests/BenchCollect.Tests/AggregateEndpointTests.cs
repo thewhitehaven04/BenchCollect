@@ -61,116 +61,129 @@ public sealed class AggregateEndpointTests
         };
 
         var fetchIds = new Guid[fixtures.Length];
-        for (var index = 0; index < fixtures.Length; index++)
-        {
-            fetchIds[index] = await InsertPublishedRunAsync(host, fixtures[index].Source);
-        }
+        var resultIds = new Guid[fixtures.Length];
+        Guid? configurationId = null;
 
-        var configurationId = await IngestTestDb.ScalarAsync<Guid>(
-            """
-            insert into configuration (platform_id, cpu_id, fetch_id, config_hash)
-            values (@platformId, @cpuId, @fetchId, @configHash)
-            returning id
-            """,
-            new { platformId = platform.Id, cpuId = cpu.Id, fetchId = fetchIds[0], configHash });
-
-        for (var index = 0; index < fixtures.Length; index++)
+        try
         {
-            var fixture = fixtures[index];
-            await IngestTestDb.ExecuteAsync(
+            for (var index = 0; index < fixtures.Length; index++)
+            {
+                var run = await InsertPublishedRunAsync(host, fixtures[index].Source);
+                fetchIds[index] = run.FetchId;
+                resultIds[index] = run.ResultId;
+            }
+
+            configurationId = await IngestTestDb.ScalarAsync<Guid>(
                 """
-                insert into measurement (benchmark_id, configuration_id, fetch_id, value, status, workers)
-                values (@benchmarkId, @configurationId, @fetchId, @value, cast(@status as measurement_status), @workers)
+                insert into configuration (platform_id, cpu_id, fetch_id, config_hash)
+                values (@platformId, @cpuId, @fetchId, @configHash)
+                returning id
                 """,
-                new
-                {
-                    benchmarkId = benchmark.Id,
-                    configurationId,
-                    fetchId = fetchIds[index],
-                    value = fixture.Value,
-                    status = fixture.Status,
-                    workers = fixture.Workers,
-                });
+                new { platformId = platform.Id, cpuId = cpu.Id, fetchId = fetchIds[0], configHash });
+
+            for (var index = 0; index < fixtures.Length; index++)
+            {
+                var fixture = fixtures[index];
+                await IngestTestDb.ExecuteAsync(
+                    """
+                    insert into measurement (benchmark_id, configuration_id, fetch_id, value, status, workers)
+                    values (@benchmarkId, @configurationId, @fetchId, @value, cast(@status as measurement_status), @workers)
+                    """,
+                    new
+                    {
+                        benchmarkId = benchmark.Id,
+                        configurationId,
+                        fetchId = fetchIds[index],
+                        value = fixture.Value,
+                        status = fixture.Status,
+                        workers = fixture.Workers,
+                    });
+            }
+
+            await using var factory = new WebApplicationFactory<Program>()
+                .WithWebHostBuilder(builder => builder
+                    .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
+            using var client = factory.CreateClient();
+
+            var rows = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
+                "/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base", cancellationToken);
+
+            Assert.NotNull(rows);
+            var filtered = rows.Where(row => row.ConfigHash == configHash).ToList();
+
+            // Serves one group per workers value: workers is in the key, and a null worker is its own group.
+            Assert.Equal(3, filtered.Count);
+            Assert.Equal(
+                new int?[] { 1, 4, null },
+                filtered.Select(row => row.Workers).ToArray());
+
+            // Serves each statistic over a replicate group; estimate, another source and non-ok values excluded.
+            var fourWorkers = filtered.Single(row => row.Workers == 4);
+            Assert.Equal(4, fourWorkers.RunCount);
+            Assert.Equal(5.5m, fourWorkers.Min);
+            Assert.Equal(10.25m, fourWorkers.Max);
+            Assert.Equal(8m, fourWorkers.Mean);
+            Assert.Equal(8.125m, fourWorkers.Median);
+
+            // Serves a single run group with equal statistics.
+            var oneWorker = filtered.Single(row => row.Workers == 1);
+            Assert.Equal(1, oneWorker.RunCount);
+            Assert.Equal(34.048724m, oneWorker.Min);
+            Assert.Equal(34.048724m, oneWorker.Max);
+            Assert.Equal(34.048724m, oneWorker.Mean);
+            Assert.Equal(34.048724m, oneWorker.Median);
+
+            // Serves the interpolated median of two runs.
+            var nullWorkers = filtered.Single(row => row.Workers is null);
+            Assert.Equal(2, nullWorkers.RunCount);
+            Assert.Equal(13.684216m, nullWorkers.Min);
+            Assert.Equal(13.684217m, nullWorkers.Max);
+            Assert.Equal(13.6842165m, nullWorkers.Mean);
+            Assert.Equal(13.6842165m, nullWorkers.Median);
+
+            // Serves no row for a group without an ok run.
+            Assert.DoesNotContain(rows, row => row.ConfigHash == configHash && row.Workers == 2);
+
+            // Carries the benchmark and machine identity read from the database.
+            Assert.All(filtered, row =>
+            {
+                Assert.Equal("2026_int_base", row.BenchmarkCode);
+                Assert.Equal("cpu", row.ProductKind);
+                Assert.Equal(cpu.Model, row.CpuModel);
+                Assert.Equal(cpu.VendorTerm, row.VendorTerm);
+                Assert.Equal(platform.Model, row.PlatformModel);
+                Assert.Equal(cpu.IsaCode, row.IsaCode);
+                Assert.Equal(benchmark.Unit, row.Unit);
+                Assert.Equal(benchmark.Direction, row.Direction);
+            });
+
+            // Orders rows deterministically: benchmark code, config hash, workers nulls last.
+            for (var index = 1; index < rows.Count; index++)
+            {
+                Assert.True(CompareOrder(rows[index - 1], rows[index]) <= 0,
+                    $"row {index - 1} sorts after row {index}");
+            }
+
+            // Returns empty when no benchmark matches.
+            var empty = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
+                "/api/spec-cpu-2026/aggregates?benchmarkCode=no-such-benchmark", cancellationToken);
+            Assert.NotNull(empty);
+            Assert.Empty(empty);
         }
-
-        await using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder
-                .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
-        using var client = factory.CreateClient();
-
-        var rows = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
-            "/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base", cancellationToken);
-
-        Assert.NotNull(rows);
-        var filtered = rows.Where(row => row.ConfigHash == configHash).ToList();
-
-        // Serves one group per workers value: workers is in the key, and a null worker is its own group.
-        Assert.Equal(3, filtered.Count);
-        Assert.Equal(
-            new int?[] { 1, 4, null },
-            filtered.Select(row => row.Workers).ToArray());
-
-        // Serves each statistic over a replicate group; estimate, another source and non-ok values excluded.
-        var fourWorkers = filtered.Single(row => row.Workers == 4);
-        Assert.Equal(4, fourWorkers.RunCount);
-        Assert.Equal(5.5m, fourWorkers.Min);
-        Assert.Equal(10.25m, fourWorkers.Max);
-        Assert.Equal(8m, fourWorkers.Mean);
-        Assert.Equal(8.125m, fourWorkers.Median);
-
-        // Serves a single run group with equal statistics.
-        var oneWorker = filtered.Single(row => row.Workers == 1);
-        Assert.Equal(1, oneWorker.RunCount);
-        Assert.Equal(34.048724m, oneWorker.Min);
-        Assert.Equal(34.048724m, oneWorker.Max);
-        Assert.Equal(34.048724m, oneWorker.Mean);
-        Assert.Equal(34.048724m, oneWorker.Median);
-
-        // Serves the interpolated median of two runs.
-        var nullWorkers = filtered.Single(row => row.Workers is null);
-        Assert.Equal(2, nullWorkers.RunCount);
-        Assert.Equal(13.684216m, nullWorkers.Min);
-        Assert.Equal(13.684217m, nullWorkers.Max);
-        Assert.Equal(13.6842165m, nullWorkers.Mean);
-        Assert.Equal(13.6842165m, nullWorkers.Median);
-
-        // Serves no row for a group without an ok run.
-        Assert.DoesNotContain(rows, row => row.ConfigHash == configHash && row.Workers == 2);
-
-        // Carries the benchmark and machine identity read from the database.
-        Assert.All(filtered, row =>
+        finally
         {
-            Assert.Equal("2026_int_base", row.BenchmarkCode);
-            Assert.Equal("cpu", row.ProductKind);
-            Assert.Equal(cpu.Model, row.CpuModel);
-            Assert.Equal(cpu.VendorTerm, row.VendorTerm);
-            Assert.Equal(platform.Model, row.PlatformModel);
-            Assert.Equal(cpu.IsaCode, row.IsaCode);
-            Assert.Equal(benchmark.Unit, row.Unit);
-            Assert.Equal(benchmark.Direction, row.Direction);
-        });
-
-        // Orders rows deterministically: benchmark code, config hash, workers nulls last.
-        for (var index = 1; index < rows.Count; index++)
-        {
-            Assert.True(CompareOrder(rows[index - 1], rows[index]) <= 0,
-                $"row {index - 1} sorts after row {index}");
+            // The observations route reads the same benchmark, so these rows must not outlive the test.
+            await RemoveFixtureRowsAsync(configurationId, fetchIds, resultIds);
         }
-
-        // Returns empty when no benchmark matches.
-        var empty = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
-            "/api/spec-cpu-2026/aggregates?benchmarkCode=no-such-benchmark", cancellationToken);
-        Assert.NotNull(empty);
-        Assert.Empty(empty);
     }
 
-    private static async Task<Guid> InsertPublishedRunAsync(string host, string source)
+    private static async Task<PublishedRun> InsertPublishedRunAsync(string host, string source)
     {
         var resultId = await IngestTestDb.ScalarAsync<Guid>(
             "insert into result (source, result_key) values (@source, @key) returning id",
             new { source, key = Guid.NewGuid().ToString("N") });
 
-        return await IngestTestDb.ScalarAsync<Guid>(
+        var fetchId = await IngestTestDb.ScalarAsync<Guid>(
             """
             insert into fetch_target (host, url, sort_key, kind, status, content_hash, result_id)
             values (@host, @url, @sortKey, 'result_csv', 'parsed', @contentHash, @resultId)
@@ -184,6 +197,26 @@ public sealed class AggregateEndpointTests
                 contentHash = Guid.NewGuid().ToString("N"),
                 resultId,
             });
+
+        return new PublishedRun(ResultId: resultId, FetchId: fetchId);
+    }
+
+    private static async Task RemoveFixtureRowsAsync(Guid? configurationId, Guid[] fetchIds, Guid[] resultIds)
+    {
+        if (configurationId is not null)
+        {
+            await IngestTestDb.ExecuteAsync(
+                "delete from measurement where configuration_id = @configurationId",
+                new { configurationId });
+            await IngestTestDb.ExecuteAsync(
+                "delete from configuration where id = @configurationId",
+                new { configurationId });
+        }
+
+        await IngestTestDb.ExecuteAsync(
+            "delete from fetch_target where id = any(@fetchIds)", new { fetchIds });
+        await IngestTestDb.ExecuteAsync(
+            "delete from result where id = any(@resultIds)", new { resultIds });
     }
 
     private static int CompareOrder(ReplicateAggregate left, ReplicateAggregate right)
@@ -206,3 +239,5 @@ internal sealed record BenchmarkReference(Guid Id, string Unit, string Direction
 internal sealed record CpuReference(Guid Id, string Model, string VendorTerm, string IsaCode);
 
 internal sealed record PlatformReference(Guid Id, string Model);
+
+internal sealed record PublishedRun(Guid ResultId, Guid FetchId);
