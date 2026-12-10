@@ -1,0 +1,68 @@
+using BenchCollect.Application.Aggregates;
+using BenchCollect.Application.Aggregates.Ports;
+using Dapper;
+using Npgsql;
+
+namespace BenchCollect.Infrastructure.Aggregates;
+
+public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateReader
+{
+    public async Task<IReadOnlyList<ReplicateAggregate>> ListAsync(
+        string? benchmarkCode,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection = new NpgsqlConnection(connectionString);
+
+        var rows = await connection.QueryAsync<ReplicateAggregate>(
+            """
+            with run as (
+                select distinct on (m.benchmark_id, m.configuration_id, m.workers, f.result_id)
+                       m.benchmark_id, m.configuration_id, m.workers, m.value
+                  from measurement m
+                  join fetch_target f on f.id = m.fetch_id
+                  join result r on r.id = f.result_id
+                 where m.status = 'ok'
+                   and r.source = 'spec_cpu_2026'
+                 order by m.benchmark_id, m.configuration_id, m.workers, f.result_id, f.fetched_at desc, m.id desc
+            ), stat as (
+                select benchmark_id, configuration_id, workers,
+                       count(*)::int as run_count,
+                       min(value) as min_value,
+                       max(value) as max_value,
+                       trim_scale(avg(value)) as mean_value,
+                       trim_scale((percentile_cont(0.5) within group (order by value))::numeric) as median_value
+                  from run
+                 group by benchmark_id, configuration_id, workers
+            )
+            select b.code                as BenchmarkCode,
+                   c.config_hash         as ConfigHash,
+                   cpu.model             as CpuModel,
+                   'cpu'::text           as ProductKind,
+                   v.term                as VendorTerm,
+                   p.model               as PlatformModel,
+                   i.code                as IsaCode,
+                   s.workers             as Workers,
+                   s.run_count           as RunCount,
+                   s.min_value           as Min,
+                   s.max_value           as Max,
+                   s.mean_value          as Mean,
+                   s.median_value        as Median,
+                   b.unit                as Unit,
+                   b.direction::text     as Direction
+              from stat s
+              join benchmark b      on b.id = s.benchmark_id
+              join configuration c  on c.id = s.configuration_id
+              join cpu              on cpu.id = c.cpu_id
+              join vendor v         on v.id = cpu.vendor_id
+              join isa i            on i.id = cpu.isa_id
+              join platform p       on p.id = c.platform_id
+             where (@benchmarkCode is null or b.code = @benchmarkCode)
+             order by b.code, c.config_hash, s.workers nulls last
+             limit @limit
+            """,
+            new { benchmarkCode, limit = take });
+
+        return rows.ToArray();
+    }
+}

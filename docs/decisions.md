@@ -1063,6 +1063,50 @@ table with no second product. Renaming `cpu_model` to `product_model`.
 
 ---
 
+## D44 — Replicate aggregates are a read projection
+
+**Decided.** `GET /api/spec-cpu-2026/aggregates` serves one row per
+`(benchmark, configuration, workers)` group: `min`, `max`, `mean`, `median`, the
+ok-run count, the machine identity and the benchmark's `unit` and `direction`.
+`workers` is in the key because it sits outside `config_hash` (D25), so pooling
+copy counts would average different measurement conditions.
+
+A **run** is one published result. A replicate is a second submission of the same
+configuration, and the loader collapses those into one `configuration` row
+(`config_hash`) while each submission keeps its own `measurement` row, so the
+replicate population is `measurement` itself. `v_measurement_latest` — and
+`v_observation` on top of it — keeps one row per group by design and can only
+ever answer count 1, so the query reads `measurement` directly, deduped per
+`result_id` so two fetches cannot count one publication twice. Only
+`status = 'ok'` contributes: `estimate` and `invalid` are published non-compliant
+values, and `not_run` carries none. A group with one ok run serves all four
+statistics equal to that value and `RunCount 1`; a group with no ok run has no
+row, because the route serves aggregates of values that exist rather than
+advertising an absence.
+
+**Latest wins is an observation rule, not a corpus rule.** D22's "latest wins
+over `(benchmark, config, workers)`" governs the observation projection, which
+shows the current state of a measurement; an aggregate over replicates has no
+current state to show. The two rules read the same table on purpose.
+
+**Rejected.** A `derived_value` table, a materialised aggregate or a backfill —
+the statistics are computed per request. Aggregating `v_observation` — always
+count 1. Computing the statistics in C# — this route requires read-time SQL.
+
+**Consequence.** D16's "`derived_value` formulas stay in C#" governs the
+versioned, stored catalog that D34 defers to phase 3; a summary computed and
+discarded inside one request is not a derived value, and this entry records that
+boundary so the two rules cannot be read as contradicting. Numeric scale is
+controlled in SQL (`trim_scale(avg(...))`, `trim_scale(percentile_cont(...)::numeric)`)
+so the JSON carries no float padding. A fetch with no `result` row is outside
+every per-source route by construction, because the source is read through
+`result.source`. Re-publication of one physical run under a new result key is
+indistinguishable from a retest and counts as a replicate; the write-once
+`content_hash` (D33) already blocks a silent re-publication at the same URL.
+D15 stands: the query is exercised by a pipeline test against the real database.
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing
