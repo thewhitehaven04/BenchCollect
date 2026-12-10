@@ -327,7 +327,7 @@ model match what .NET work actually uses, `numeric` keeps published precision, a
 into SQL.
 
 **Consequences.** A daemon is now in the loop, so a stopped service must produce a loud
-startup error. `percentile_cont` is available but `derived_run` formulas stay in C# so they
+startup error. `percentile_cont` is available but `derived_value` formulas stay in C# so they
 stay unit-testable and versioned. No Docker dependency: Homebrew service, with a
 `compose.yml` kept optional.
 
@@ -516,7 +516,7 @@ by that column would look plausible and be meaningless.
 kind from data rather than hardcoding copy. `nature` separates vendor limits from
 measurements; `comparable_across_vendors` is false for every vendor-declared kind.
 
-**Rule for derived values.** `derived_run.input_power_kind_id` names the denominator, and
+**Rule for derived values.** `derived_value.input_power_kind_id` names the denominator, and
 `formula_version` reads `perf_per_watt@ppt/v1`. A chart refuses to plot two series with
 different kinds on one axis. Cross-vendor efficiency is meaningful only for measured power,
 and the UI says so instead of pretending.
