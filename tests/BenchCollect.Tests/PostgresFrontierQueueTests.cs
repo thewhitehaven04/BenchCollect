@@ -68,6 +68,7 @@ public sealed class PostgresFrontierQueueTests
     [Fact]
     public async Task Content_hash_cannot_change_once_written()
     {
+        _ = Store();
         var host = await NewHost(intervalMs: 1);
         var url = $"https://{host}/{Guid.NewGuid():N}.csv";
         await Execute(
