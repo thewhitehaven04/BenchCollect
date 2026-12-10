@@ -68,6 +68,50 @@
           }
         }
       }
+    },
+    "/api/spec-cpu-2026/aggregates": {
+      "get": {
+        "tags": [
+          "BenchCollect.Api"
+        ],
+        "operationId": "listSpecCpu2026Aggregates",
+        "parameters": [
+          {
+            "name": "benchmarkCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplicateAggregate"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -170,6 +214,104 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ReplicateAggregate": {
+        "required": [
+          "benchmarkCode",
+          "configHash",
+          "cpuModel",
+          "productKind",
+          "vendorTerm",
+          "platformModel",
+          "isaCode",
+          "workers",
+          "runCount",
+          "min",
+          "max",
+          "mean",
+          "median",
+          "unit",
+          "direction"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkCode": {
+            "type": "string"
+          },
+          "configHash": {
+            "type": "string"
+          },
+          "cpuModel": {
+            "type": "string"
+          },
+          "productKind": {
+            "type": "string"
+          },
+          "vendorTerm": {
+            "type": "string"
+          },
+          "platformModel": {
+            "type": "string"
+          },
+          "isaCode": {
+            "type": "string"
+          },
+          "workers": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "runCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "min": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "max": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "mean": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "median": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
           }
         }
       }

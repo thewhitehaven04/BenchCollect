@@ -322,3 +322,7 @@ A viewer can follow any charted value back to its source record.
   product_kind`, `Observation` carries `ProductKind`, and the pipeline test asserts every
   served row reports `cpu`; the OpenAPI document gains one property. The value stays a literal
   and the product model stays deferred with its trigger (D43). 48 tests, 0 skipped.
+- 2026-12-10 — Added `GET /api/spec-cpu-2026/aggregates`: min, max, mean, median
+  and the ok-run count per `(benchmark, configuration, workers)` over
+  `measurement`, read-time SQL scoped by `result.source`, no migration (D45).
+  Unit clamp tests plus a pipeline test over hand-built replicate fixtures.
