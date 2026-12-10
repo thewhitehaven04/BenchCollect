@@ -14,7 +14,7 @@ not here; this document records the choice and the reason so a later change is d
 | Migrations | **DbUp** (`db/migrations/*.sql`, forward-only) | Plain SQL, journal table, no model to keep in sync. Forward-only justified by the raw cache: a rebuild costs no requests |
 | HTML parsing | AngleSharp | One job only: the three quarter index pages. Results are CSV. `net10.0` target has no dependencies |
 | HTTP client | `HttpClient` with `SocketsHttpHandler` | One handler per host, connection limit of one |
-| Rate limiting | **Postgres host gate**: `host_state.next_allowed_at` advanced by `update … returning` | One floor shared by every worker on every machine. `System.Threading.RateLimiting` was dropped: a per-process limiter duplicates the database gate (D39) |
+| Rate limiting | **Postgres host gate**: `host_state.next_allowed_at` advanced by `update … returning` | One floor shared by every worker on every machine. `System.Threading.RateLimiting` was dropped: a per-process limiter duplicates the database gate (D2) |
 | Retry and backoff | **Hand-written loop**, 5xx only, two attempts, 10 s backoff | One rule in one loop. Polly was rejected: a `429` is a database row, not a circuit to break |
 | API contract | **Built-in OpenAPI generator** + build-time document | `openapi.json` committed, `openapi-typescript` writes `web/src/api`, CI fails on diff |
 | Tests | **xUnit v3** + `FakeTimeProvider` + `WebApplicationFactory` | Three categories, not four: unit, pipeline, ingest state (D21) |
@@ -98,7 +98,7 @@ reference them, so the fetch delay, the parse and the normalisation exist once.
 - **FluentMigrator, Evolve, grate, Roundhouse.** All workable. DbUp won on being plain SQL
   with a journal and nothing else to learn (D17).
 - **Polly.** One retry rule in one sequential loop; a `429` is recorded in `host_state`, not
-  handled by a circuit breaker (D19).
+  handled by a circuit breaker (D2).
 - **Swashbuckle, NSwag.** The built-in generator emits OpenAPI 3.1 on .NET 10 and needs no
   second schema pipeline (D20).
 - **SQLite.** Genuinely close: one file, zero operations, WAL fits one writer and many

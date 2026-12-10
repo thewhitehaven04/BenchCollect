@@ -1,8 +1,13 @@
 # Decisions
 
-Chronological record of what was decided, what was rejected, and the evidence behind each.
-Measurements are gzip -9 unless stated; library measurements were built with the framework
-externalised (see "Method" at the end). Dates are the date of the decision, not of writing.
+Decisions here state the current rules and the reasoning behind them, not a history: the
+timeline lives in git and in `docs/progress.md`. Each entry explains how its rule came to be
+where that matters. Measurements are gzip -9 unless stated; library measurements were built
+with the framework externalised (see "Method" at the end).
+
+**Retired numbers.** D19, D39 and D40 are folded into D2 and D38. Dated records
+(`docs/progress.md`, the per-slice plans in `docs/hexagonal-architecture.md`) may still cite
+retired numbers; this map resolves them.
 
 ---
 
@@ -20,22 +25,30 @@ total, because q4 is still publishing.
 
 ---
 
-## D2 — Fetch policy: 15-second floor, no circumvention
-
-*Doubling superseded by D40: the effective floor now adds half again,
-`max(15 s, ceil(1.5 × published Crawl-delay))`. The 15-second floor and the rest stand.*
+## D2 — Fetch policy: 15-second floor, 50% headroom, no circumvention
 
 **Decided.** One request at a time per host, **15 seconds between requests**, jitter,
-identifiable user agent with contact details, `robots.txt` honoured, published `Crawl-delay`
-doubled, and the effective floor is the larger of the two. Retries on 5xx only. Any `429`
-ends that host for the night. Every run records its request count.
+identifiable user agent with contact details, `robots.txt` honoured, and an effective floor
+of the larger of the two: 15 seconds, or the published `Crawl-delay` plus half again,
+`max(15 s, ceil(1.5 × published Crawl-delay))`. Retries on 5xx only: two attempts with 10 s
+backoff. Any `429` ends that host for the night — the worker writes
+`host_state.blocked_until` and stops on that host. Every run records its request count.
+
+The floor began with the published delay doubled and was enforced by an in-process rate
+limiter. Enforcement moved to the Postgres host gate as the single politeness point, and the
+doubling was relaxed to 50% headroom by an operator policy call: deliberately slower than the
+host asks, and nothing measured forced it.
+
+**Polly is rejected for the retry.** One rule in one sequential loop does not need a pipeline
+abstraction, and a `429` is a database row, not a circuit to break.
 
 **Prohibited.** User-agent spoofing, proxy rotation, TLS or HTTP2 fingerprint forgery,
 automation flags that hide a driver (`--disable-blink-features=AutomationControlled`),
 stealth plugins, challenge-solving services, and entering credentials through automation.
 
-**Evidence.** SPEC publishes `Crawl-delay: 5` and `Disallow: /cgi-bin/`, so the static tree
-is the only permitted path. Budget: 1 532 requests ≈ 6 h 23 min at the floor.
+**Evidence.** SPEC publishes `Crawl-delay: 5`, so `1.5 × 5 = 7.5 s` stays under the 15-second
+floor, and `Disallow: /cgi-bin/` leaves the static tree as the only permitted path. Budget:
+805 requests ≈ 3 h 21 min at the floor.
 
 **Consequence.** First ingest spans an overnight run. Scope shrinks before the rate rises.
 
@@ -67,25 +80,34 @@ pursued. Nothing about Geekbench is on the critical path.
 
 ---
 
-## D4 — Canonical model: five tables, no unified score
+## D4 — Canonical model: one model across sources, no unified score
 
-**Decided.** `cpu`, `system_config`, `benchmark`, `run`, `derived_run`. `run` is
-append-only and carries `source`, `source_url`, `fetched_at`, `content_hash`.
+**Decided.** One canonical model serves every source: seeded vocabularies, observed rows for
+CPU, platform, configuration and measurement, and operational tables for the frontier. The
+current table list is in `docs/plan.md`. `measurement` is append-only, and provenance hangs
+off the fetch artefact through `fetch_id`, not off each row (D30).
 
 **Rejected.** A single cross-suite CPU score. Scores are normalised per benchmark and per
 cohort. Comparison happens on shared axes: single-thread, multi-thread, efficiency.
 
-**Decided.** Every displayed measurement links to its origin page. Derived values shown,
-raw corpus local, no bulk dataset export.
+**Decided.** Every displayed measurement links to its origin page. Derived values are
+computed from `measurement` rows; the `derived_value` table is deferred to phase 3 (D34).
+Raw corpus local, no bulk dataset export.
+
+The model started as five tables with provenance on the row. D26 split the machine into
+platform and configuration, D30 renamed `run` to `measurement` and moved provenance behind
+`fetch_id`, and the SPEC-shaped parts moved into child tables — the shape grew, the rules did
+not.
 
 ---
 
 ## D5 — Backend: ASP.NET Core + Dapper + Npgsql
 
 **Decided.** ASP.NET Core minimal API, Dapper + Npgsql over PostgreSQL, AngleSharp for HTML
-(quarter index pages only), `System.Threading.RateLimiting` + Polly for the fetch policy,
-ingest as a console app in the same solution. `Core` is shared by `Api` and `Ingest` so
-each rule exists once.
+(quarter index pages only), ingest as a console app in the same solution. Rules and value
+objects live in `Domain`, use cases and their ports in `Application`, adapters in
+`Infrastructure`, with `Api` and `Ingest` as the only composition roots, so each rule exists
+once. The fetch policy is the Postgres host gate and a hand-written retry (D2).
 
 **Rejected.** Vercel-style serverless (rules out .NET). FastAPI after comparison: it had no
 runtime advantage, since normalisation is batch and every read is a SQL join. TypeScript
@@ -243,7 +265,7 @@ chart chunk.
 
 ## D14 — Runtime: .NET 10 LTS
 
-**Decided 2026-11-22.** `net10.0`, SDK 10.0.404, pinned in `global.json` with
+**Decided.** `net10.0`, SDK 10.0.404, pinned in `global.json` with
 `rollForward: latestFeature`.
 
 **Evidence.** The machine carried only .NET 8 (`8.0.128`), which left support on
@@ -332,7 +354,7 @@ Roundhouse (fine, less common), a hand-rolled 40-line runner (the honest runner-
 
 ## D18 — HTML parsing: AngleSharp, one job
 
-**Decided.** AngleSharp 1.10.4, confined to `Core/Sources/Spec2026/IndexParser.cs`.
+**Decided.** AngleSharp 1.10.4, confined to `Infrastructure/Sources/Spec2026/IndexParser.cs`.
 
 **Why the scope is small.** Every SPEC result ships as `.csv`, `.txt`, `.cfg`, `.html`,
 `.pdf`, `.ps`. The numbers come from CSV and the flags from `.cfg`, which is exactly why the
@@ -350,36 +372,6 @@ while still producing a plausible dataset.
 
 **Rejected.** Regex over `href` (zero dependencies, but under-matches silently), and
 HtmlAgilityPack (fine, older API, no advantage).
-
----
-
-## D19 — Fetch pacing: `System.Threading.RateLimiting`, retry hand-written
-
-*Superseded by D39: the frontier's politeness lives in the Postgres gate and the rate
-limiter is retired. The floor, the double-delay rule and the 429 rule still stand.*
-
-**Decided.** `TokenBucketRateLimiter` with `TokenLimit=1`, `TokensPerPeriod=1`,
-`ReplenishmentPeriod=15 s`, `QueueLimit=1`, `AutoReplenishment=true`. Jitter applied after
-acquiring the lease, through an injected `TimeProvider`.
-
-**API fact recorded, checked rather than assumed.** `TokenBucketRateLimiter` has a single
-constructor taking only `TokenBucketRateLimiterOptions`, and those options expose no
-`TimeProvider`. Pacing therefore cannot be fake-clocked. Tests are split accordingly: an
-options assertion proves the policy, a 50 ms-floor wiring test proves the behaviour, and
-every decision around the limiter (jitter, retry, `429`, budget) is tested through
-`TimeProvider` in milliseconds.
-
-**Two lease details worth remembering.** The lease must be disposed or the permit is never
-returned; and `IsAcquired=false` must throw rather than let a request proceed without a
-permit.
-
-**Retry.** Hand-written: two attempts, 5xx only, 10 s backoff, `429` writes
-`host_state.blocked_until` and stops the host for the night. Polly was rejected: one rule in
-one sequential loop does not need a pipeline abstraction, and a `429` is a database row, not
-a circuit to break.
-
-**Rejected.** A hand-written gate (the operator chose the library), and `Polly` for either
-pacing or retry.
 
 ---
 
@@ -441,39 +433,45 @@ this project.
 
 ---
 
-## D22 — Schema: twelve tables, four of them vocabularies
+## D22 — Schema: vocabulary, observed and operational tables
 
-*Count superseded twice on 2026-11-23: the processor product and the platform were
-separated, then the SPEC-shaped parts moved into child tables. The table count here is
-historical; the current list is in `plan.md`. The rules below still hold.*
-
-**Decided.** `isa`, `isa_alias`, `power_kind`, `benchmark` (vocabulary); `cpu`, `cpu_power`,
-`system_config`, `run`, `derived_run` (observed); `fetch_target`, `host_state`, `ingest_run`
-(operational).
+**Decided.** Three kinds of table: vocabularies are seeded and unsourced, observations are
+sourced, and operational tables carry the frontier and its bookkeeping. The current table
+list is in `docs/plan.md`.
 
 **Rules.**
 
 1. **Vocabulary is seeded; observations are sourced.** `isa` and `benchmark` carry no
-   `source_url`; `cpu`, `cpu_power` and `run` require one.
-2. **`run` is append-only.** A revised source produces a new row with a new `content_hash`,
-   never an update. "Current" is a view.
-3. **Negatives are stored.** `status in ('ok','not_run','estimate')` with
-   `check (status <> 'ok' or value is not null)`. A missing row cannot be distinguished from
+   `source_url`; `cpu` and `cpu_power` still carry one. Where a row describes something
+   fetched, the source is a foreign key instead: `measurement.fetch_id` and
+   `configuration.fetch_id` (D34) point at the artefact, which holds `source_url`,
+   `fetched_at`, `content_hash`, `raw_path` and `source` once (D30).
+2. **`measurement` is append-only.** A revised source produces a new row with a new
+   `content_hash`, never an update. "Current" is a view.
+3. **Negatives are stored.** `status in ('ok','not_run','estimate','invalid')` with
+   `check (status <> 'ok' or value is not null)`. `invalid` exists because SPEC publishes
+   non-compliant results. A missing row cannot be distinguished from
    "the source published nothing", and the yield alarm needs that distinction.
-4. **Latest wins over `(benchmark, config, copies)`.** `v_run_latest` deliberately does
-   **not** filter on status, so a withdrawn value can supersede a published one;
+4. **Latest wins over `(benchmark, config, workers)`.** `v_measurement_latest` deliberately
+   does **not** filter on status, so a withdrawn value can supersede a published one;
    `v_observation` filters `status = 'ok'` on top.
 5. **Comparison rules live in queries and charts, never in prose.** Same unit, same ISA
    cohort, same power kind.
 
-**Type choices.** `numeric(14,4)` for values so published precision survives; `timestamptz`
-for fetch times; `text` + `check` rather than Postgres enums, because `ALTER TYPE` is
-awkward in transactions and a check is one line to change.
+The table count and the placement of provenance were both revised after this entry: D26 split
+the machine from the product, D30 renamed `run` to `measurement` and moved provenance behind
+`fetch_id`, and D34 gave `configuration` its own. The rules above are current.
 
-**Indexes, deliberately few.** `run (benchmark_id, system_config_id, copies, fetched_at
-desc)` for the latest-view; a partial index on `fetch_target (status) where status in
-('pending','fetched')` because the frontier is small and hot while the table is mostly
-finished work. Nothing on `cpu.model`: 200 rows, a sequential scan wins.
+**Type choices.** `numeric(14,4)` for values so published precision survives; `timestamptz`
+for fetch times. A set that is genuinely open stays `text` + `check`, which is one line to
+change: `benchmark.suite` is the only case, because each value arrives with an adapter.
+Closed vocabularies are Postgres enum types (D27).
+
+**Indexes, deliberately few.** `measurement_latest` on `measurement (benchmark_id,
+configuration_id, workers, id desc)` for the latest-view; a partial index on
+`fetch_target (status) where status in ('pending','fetched')` because the frontier is small
+and hot while the table is mostly finished work. Nothing on `cpu.model`: 200 rows, a
+sequential scan wins.
 
 **Only invariant SQL cannot enforce:** that `raw_path` resolves and hashes to `content_hash`.
 That becomes a store test.
@@ -528,15 +526,15 @@ and the UI says so instead of pretending.
 
 ---
 
-## D25 — Observation keys: `copies` on `run`, `base_peak` dropped
+## D25 — Observation keys: `workers` on the measurement, `base_peak` dropped
 
-**Decided.** `run.copies` is a nullable condition of the observation; `system_config`.
-`base_peak` is removed.
+**Decided.** `measurement.workers` is the nullable worker count on the observation; SPEC's
+own terms `copies` and `threads` stay in `spec_measurement` (D30). `base_peak` is removed.
 
-**Why `copies` moved.** It is a property of the run, not of the machine: the same system can
-publish 16-copy and 64-copy results. Excluding it from `config_hash` keeps those as one
-config; including it in the latest-view key and the observation identity keeps them
-distinguishable.
+**Why `workers` moved.** It is a property of the measurement, not of the machine: the same
+system can publish 16-copy and 64-copy results. Excluding it from `config_hash` keeps those
+as one configuration; including it in the latest-view key and the observation identity keeps
+them distinguishable.
 
 **Why `base_peak` disappeared.** Benchmark names already read `2026_int_base` and
 `2026_fp_peak`, and base and peak differ in `flags`, so `config_hash` separates them without
@@ -547,11 +545,14 @@ normalisation rules. The schema is unaffected (an unmatched config fails loudly 
 `not null` foreign key), but a few hundred distinct systems are expected, so this is real
 work, not a formality.
 
+The column was `run.copies` when this entry was written; D30 renamed the table to
+`measurement` and the column to `workers`, which is generic enough to hold threads as well.
+
 ---
 
 ## D26 — Three levels: CPU, platform, configuration
 
-**Decided 2026-11-23.** `platform` is the benchmark-neutral machine; `spec_platform` is its
+**Decided.** `platform` is the benchmark-neutral machine; `spec_platform` is its
 1:1 SPEC child; `configuration` joins a platform with a CPU, socket count, memory and OS.
 `system_product` and `system_alias` are replaced by `platform` and `platform_alias`, and
 `system_config` becomes `configuration`.
@@ -584,19 +585,16 @@ appear, the table is added with real columns.
 
 ## D27 — Closed vocabularies as Postgres enum types
 
-**Decided 2026-11-23.** Thirteen enum types instead of `check` constraints (the original
-eleven, plus `cpu_segment` and `socket_type` added when the CPU table was reviewed in D29):
-
-`platform_kind`, `cpu_segment`, `socket_type`, `isa_family`, `run_status`, `fetch_kind`,
-`fetch_status`, `benchmark_aggregation`, `power_scope`, `power_nature`, `name_kind`,
-`curation_status`, `compiler_language`.
+**Decided.** Closed vocabularies are Postgres enum types rather than `check` constraints. The
+count and the list are defined by the first migration and enumerated in `docs/plan.md` and
+`docs/stack.md` (eighteen at present).
 
 **The rule, so the choice is not arbitrary.**
 
 | Mechanism | When | Examples |
 |---|---|---|
 | Table | Values carry metadata, or the set changes often | `power_kind` (term + definition), `isa`, `vendor`, `benchmark`, `compiler_family` |
-| Enum type | Small, closed, stable, no metadata per value | the eleven above |
+| Enum type | Small, closed, stable, no metadata per value | every closed vocabulary above |
 | `check` | Would be an enum except that values change routinely | none currently; `benchmark.suite` stays `text` because each value arrives with an adapter |
 
 **Costs, accepted.**
@@ -623,7 +621,7 @@ strings. `MapEnum<T>` is added per type only when a `switch` on the value appear
 
 ## D28 — Compilers: family, release, and the build on the usage row
 
-**Decided 2026-11-23.** `compiler_family` plus `compiler_family_alias`, `compiler_release`
+**Decided.** `compiler_family` plus `compiler_family_alias`, `compiler_release`
 identified by `(family, major, minor)`, and `spec_configuration_language` holding, per
 configuration and language, the release, the flags, the published string, and an optional
 build number.
@@ -649,7 +647,7 @@ discards half of what the `.cfg` states.
 `12.2.0-14ubuntu1`, and often nothing at all.
 
 **Costs.** `configuration.config_hash` now spans the configuration columns and its
-`spec_configuration_language` rows, so the hash is computed in one place in `Core` and a
+`spec_configuration_language` rows, so the hash is computed in one place in `Domain` and a
 store test recomputes it from stored rows. Per-benchmark flag overrides inside one language
 section are not modelled; the parser records a warning rather than picking one silently.
 
@@ -660,7 +658,7 @@ the difference between comparing silicon and comparing compilers.
 
 ## D29 — CPU table: segment, socket, and two accepted limitations
 
-**Decided 2026-11-23.** The CPU is a product row: vendor, model, family, codename,
+**Decided.** The CPU is a product row: vendor, model, family, codename,
 segment, ISA, part number, cores, threads, base and boost clocks, socket, launch date,
 source URL.
 
@@ -698,7 +696,7 @@ hatch is a seeded `socket` table, not a `check` constraint.
 
 ## D30 — Measurement: one published value
 
-**Decided 2026-11-23.** `run` is renamed `measurement` — SPEC uses "run" for an iteration,
+**Decided.** `run` is renamed `measurement` — SPEC uses "run" for an iteration,
 "result" for a submission, and our row is neither. Seven columns:
 
 ```sql
@@ -728,7 +726,7 @@ measurement(id, benchmark_id, configuration_id, fetch_id, value, value_raw, stat
 
 ## D31 — Subtests, and disagreement tolerated
 
-**Decided 2026-11-23.** Per-suite subtest vocabulary (`spec_cpu_2026_subtest`) with the
+**Decided.** Per-suite subtest vocabulary (`spec_cpu_2026_subtest`) with the
 score table hanging off the aggregate measurement:
 
 ```sql
@@ -753,7 +751,7 @@ spec_cpu_2026_subtest_measurement(measurement_id, subtest_id, value, value_raw, 
 
 ## D32 — Submission is an entity
 
-**Decided 2026-11-23.** `result(id, source, result_key)` with `unique (source, result_key)`
+**Decided.** `result(id, source, result_key)` with `unique (source, result_key)`
 and a 1:1 `spec_result(result_id, quarter, result_date)`; `fetch_target.result_id` references
 it. `quarter` and `result_date` leave `spec_measurement`.
 
@@ -779,7 +777,7 @@ value: `measurement → fetch_id → result_id → spec_result`.
 
 ## D33 — One artifact per result, and what the hash is for
 
-**Decided 2026-11-23.** The `.csv` carries everything the model needs — metrics, hardware and
+**Decided.** The `.csv` carries everything the model needs — metrics, hardware and
 software disclosure, compiler flags — so `.txt` and `.cfg` are not fetched.
 
 | | Requests | Time at 15 s |
@@ -810,7 +808,7 @@ explorable; the hash is metadata, not the file name.
 
 ## D34 — Adversarial normalisation review: what survived
 
-**Decided 2026-11-23.** The schema was reviewed by a separate worker given the requirements
+**Decided.** The schema was reviewed by a separate worker given the requirements
 and the DDL only — no reasoning, no rejected options — against normalisation criteria. Sixteen
 findings, one blocking.
 
@@ -843,7 +841,7 @@ carrying its required power kind. Another reason not to write that table into `0
 
 ## D35 — Fetch order: quarter ascending, then result date ascending
 
-**Decided 2026-11-26.** Targets are fetched in `(quarter, result_key)` order. The result
+**Decided.** Targets are fetched in `(quarter, result_key)` order. The result
 key starts with the test date, so within a quarter this is date ascending; quarters run
 oldest first, so closed quarters finish before the open one starts.
 
@@ -862,7 +860,7 @@ budget is a count, not a rate.
 
 ## D36 — One fetcher per SPEC suite, shared base class
 
-**Decided 2026-11-26.** Each suite gets its own fetcher and its own cursor:
+**Decided.** Each suite gets its own fetcher and its own cursor:
 `SpecCpu2026Fetcher` and a future `SpecCpu2017Fetcher`, both deriving `SpecFetcher`. The
 base owns behaviour that is identical between them: conditional GET on quarter indexes,
 key extraction, set difference against stored results, the ascending fetch order, the
@@ -888,7 +886,7 @@ index and resume logic.
 
 ## D37 — Frontier claims: a two-minute database lease
 
-**Decided 2026-11-26.** A claimed frontier row carries `claimed_by` and `lease_until`,
+**Decided.** A claimed frontier row carries `claimed_by` and `lease_until`,
 written as `now() + 2 minutes` by the database clock. The lease is a visibility deadline,
 not a lock: other workers ignore the row until it expires, then the claim query treats it as
 claimable again.
@@ -898,11 +896,10 @@ stays inside the lease. There is no heartbeat; a request that cannot finish in t
 fails instead of being extended. A worker that stops deliberately releases the row to
 `pending` immediately rather than waiting for expiry.
 
-**Corrected 2026-11-29.** The budget covers the whole item, not one request. The worker caps
-each attempt at **40 seconds**, so a 5xx retry with its 10 s backoff and a second gate wait
-(≤15 s) stays inside the two-minute lease. `HttpClient.Timeout` alone does not bound the
-body under `ResponseHeadersRead`, so the worker cancels the attempt itself. One request plus
-a gate wait would have fit 60 s; the retry path did not.
+The budget covers the whole item, not one request. The worker caps each attempt at
+**40 seconds**, so a 5xx retry with its 10 s backoff and a second gate wait (≤15 s) stays
+inside the two-minute lease. `HttpClient.Timeout` alone does not bound the body under
+`ResponseHeadersRead`, so the worker cancels the attempt itself.
 
 Lease comparisons use the database clock only. Worker clocks on different machines are not
 trusted.
@@ -914,7 +911,7 @@ mechanism (they end at commit and cannot express crash recovery).
 
 ## D38 — Frontier: `fetch_target` is the queue
 
-**Decided 2026-11-26.** The frontier is the existing `fetch_target` table, drained with
+**Decided.** The frontier is the existing `fetch_target` table, drained with
 `for update skip locked`. A separate queue table and a message broker were both rejected:
 the queue element and the artefact ledger are the same row, and a broker would move dedupe
 out of the database and add a second source of truth for 805 rows.
@@ -923,19 +920,33 @@ out of the database and add a second source of truth for 805 rows.
 |---|---|
 | Producer | one-shot `ingest plan` on cron; conditional GET of robots and indexes, insert pending rows, exit |
 | Order | `sort_key` assigned by the fetcher, `unique (host, sort_key)`; order exists inside a host only |
-| Claim | `for update skip locked`, ordered by `sort_key` |
-| Crash recovery | the claim query also matches `fetching` rows whose `lease_until` has passed |
+| Claim | one statement: pick the due host, take its permit and claim the row with `for update skip locked`, ordered by `sort_key`. No permit wait happens inside a lease |
+| Crash recovery | the claim query also matches `fetching` rows whose `lease_until` has passed; a claim that returned null backs off before retrying instead of looping |
 | `attempts` | incremented in the claim statement; an expired-lease reclaim counts, and past the cap marks the row `failed` instead of fetching |
+| Terminal writes | owner-guarded: `where id = @id and claimed_by = @worker and status = 'fetching'`. Zero rows means the worker lost its lease; it logs and stops |
 | Lease | two minutes, database clock (D37) |
 | Retry | transport retries inside the worker; after them the row is terminal `failed`, requeued only by `ingest requeue --failed` |
 | Host choice | the due host with pending work, ordered by `next_allowed_at`, blocked hosts excluded, host name as tie-break |
-| Host gate | atomic `update … returning` on `host_state.next_allowed_at`; zero rows means wait |
-| Effective floor | `max(15 s, 2 × crawl_delay)`, computed once and stored as `min_interval_ms` |
+| Host gate | atomic `update … returning` on `host_state.next_allowed_at`; zero rows means wait. It is the single point of politeness: `FetchPolicy` is retired, and only a short post-permit jitter remains |
+| Effective floor | `max(15 s, ceil(1.5 × crawl_delay_ms))` |
 | Blocked host | checked after claiming and before the gate; the row returns to `pending` and the worker stops on that host |
+| `429` | releasing the row refunds the attempt, so a blocked host cannot exhaust the cap without a request |
+| Robots | robots.txt is parsed (`RobotsPolicy`), conditionally refreshed by the planner, and checked by every worker before each request. A disallowed path fails the row without a request |
 | Index and robots fetches | performed by the planner directly; `fetch_target` rows are written for provenance, not queued |
-| Write-once hash | `before update` trigger rejects a change to a non-null `content_hash`; `fetched` and `parsed` require it |
-| Raw storage | object-store key behind a storage interface; a local implementation is the first backend |
+| Write-once hash | `before update` trigger rejects a change to a non-null `content_hash`; `fetched` and `parsed` require it. Scoped to `kind = 'result_csv'`: robots and quarter indexes legitimately change, and their hash tracks the last fetch |
+| Raw storage | object-store key behind a storage interface; a local implementation is the first backend, and one key function is shared by loader and worker |
+| Error handling | request timeout and raw-cache conflict fail the row instead of killing the run |
+| User agent | every request carries `BenchCollect/0.1` |
 | Worker ↔ host | a worker picks a host first, then claims within it; `--host` restricts the choice |
+| Exit code | `ingest work` exits 1 when any row failed |
+
+The robots parse writes `crawl_delay_ms` and
+`min_interval_ms = max(15 000, ceil(1.5 × crawl_delay_ms))`; the gate reads `min_interval_ms`
+only. The unreachable in-worker hash check is dropped, because the trigger and the raw store
+protect the bytes.
+
+Tests that cover the frontier: `429` sets `blocked_until` and leaves the row pending; a
+disallowed path is never fetched; `304` leaves the frontier and ledger unchanged.
 
 Schema changes, edited into `0001_init.sql` because no database has been seeded:
 
@@ -950,64 +961,9 @@ Schema changes, edited into `0001_init.sql` because no database has been seeded:
 
 ---
 
-## D39 — Frontier corrections accepted after review
-
-*Doubling superseded by D40: the effective floor is
-`max(15 000, ceil(1.5 × crawl_delay_ms))`. The rest stands.*
-
-**Decided 2026-11-29.** The D38 plan was reviewed adversarially. The following corrections are
-accepted and supersede the earlier text where they conflict. No further code is written until
-the revised plan is approved as a whole.
-
-| Concern | Correction |
-|---|---|
-| Lease and retry windows | The claim is one statement: pick the due host, take its permit and claim the row. No permit wait happens inside a lease. |
-| Stale workers | Every terminal update is owner-guarded: `where id = @id and claimed_by = @worker and status = 'fetching'`. Zero rows means the worker lost its lease; it logs and stops. |
-| Crashed requests | A claim that returned null backs off before retrying instead of looping. |
-| Robots | robots.txt is parsed (`RobotsPolicy`), conditionally refreshed by the planner, and checked by every worker before each request. Disallowed paths fail the row without a request. |
-| Effective floor | The robots parse writes `crawl_delay_ms`, and `min_interval_ms = max(15 000, 2 × crawl_delay_ms)`. The gate reads `min_interval_ms` only. |
-| Mutable pages | The write-once trigger applies to `kind = 'result_csv'` only; robots and quarter indexes legitimately change, and their hash tracks the last fetch. |
-| 429 | Releasing a 429 row refunds the attempt, so a blocked host cannot exhaust the cap without a request. |
-| Duplicate politeness | `FetchPolicy` is retired; the Postgres gate is the single enforcement point. A short post-permit jitter is kept. |
-| Error handling | Request timeout and raw-cache conflict fail the row instead of killing the run. |
-| User agent | Every request carries `BenchCollect/0.1`. |
-| Exit code | `ingest work` exits 1 when any row failed. |
-| Raw keys | One key function shared by loader and worker. |
-| Hash mismatch | The unreachable in-worker check is dropped; the trigger and the raw store protect the bytes. |
-
-Tests added to the plan: 429 sets `blocked_until` and leaves the row pending; a disallowed
-path is never fetched; `304` leaves the frontier and ledger unchanged.
-
-**Supersedes D19.** `System.Threading.RateLimiting`, the in-process floor and the hand-written
-retry loop no longer govern the frontier. The 15-second floor, the 15→30 s doubling, retries on
-5xx only and the 429 rule stand; their implementation moves into the database gate and the
-worker.
-
----
-
-## D40 — Fetch policy: 50% headroom over a published Crawl-delay
-
-**Decided 2026-12-06 by the operator.** The effective interval for one host is
-`max(15 s, ceil(1.5 × published Crawl-delay))`, replacing the doubling in D2, D38 and D39.
-A published delay gets half again, and the pace is rounded upward so it is never faster
-than 1.5×.
-
-**Why this is a decision and not a measurement.** The crawl stays deliberately slower than
-the host asks; the operator chose less headroom than doubling. Nothing was measured to force
-the change — it is a policy call.
-
-**Consequences.** SPEC publishes `Crawl-delay: 5`, so `1.5 × 5 = 7.5 s` stays under the 15 s
-floor and the 805-request / ~3 h 21 min budget is unchanged. A host publishing 20 s moves
-from 40 s to 30 s.
-
-**Rejected.** Doubling (the earlier rule, rejected now). Honouring the published delay as-is
-(already rejected in D2).
-
----
-
 ## D41 — Layering: ports in the core, adapters outside, two composition roots
 
-**Decided 2026-12-06.** The backend is three assemblies inside one process. `Domain` is value
+**Decided.** The backend is three assemblies inside one process. `Domain` is value
 objects and pure rules and references nothing. `Application` holds one handler per use case
 plus the interfaces it needs from outside: `IObservationReader`, `IFrontierQueue`,
 `IArtefactStore`, `IArtefactFetcher`, `IRobotsProvider`, `IIndexReader`, `ISubmissionLoader`,
@@ -1048,7 +1004,7 @@ convention (one place to read the graph beats one place to guess it).
 
 ## D42 — The source seam: frontier identity is a port, publication identity is a ledger
 
-**Decided 2026-12-09.** The planner no longer knows what SPEC publishes. Two ports carry the
+**Decided.** The planner no longer knows what SPEC publishes. Two ports carry the
 source facts:
 
 - `IFrontierSource` turns a root and a unit name into the unit index URI, its kind and sort
@@ -1082,7 +1038,7 @@ identity and the work item (couples the neutral queue to a source's tables).
 
 ## D43 — The product kind: named at the boundary, not modelled
 
-**Decided 2026-12-09.** The read contract now says what is measured. `v_observation` exposes
+**Decided.** The read contract now says what is measured. `v_observation` exposes
 `'cpu'::text as product_kind` beside `cpu_model`, `Observation` carries `string ProductKind`,
 and the endpoint test asserts every served row reports `cpu`.
 

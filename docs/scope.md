@@ -52,7 +52,7 @@ comparison and analysis.
   the fetch floor, and a hand-written retry loop rather than Polly. The API contract is the
   built-in OpenAPI document, generated at build time. Ingest is a console application in
   the same solution, sharing the fetch policy and the source adapters. Rationale and
-  measurements: `decisions.md` D14–D21.
+  measurements: `decisions.md` D2, D14–D18, D20–D21.
 - **Type boundary:** C# shares no types with TypeScript, so the OpenAPI document is the
   contract. `openapi-typescript` generates `web/src/api` from it, and CI fails when the
   committed client drifts from the API. This codegen step is mandatory, not optional.

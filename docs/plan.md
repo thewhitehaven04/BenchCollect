@@ -236,7 +236,7 @@ part and is not solved by any of this.
 
 ## Fetch policy
 
-Single implementation: the Postgres host gate in `BenchCollect.Infrastructure` (D39). The floor is
+Single implementation: the Postgres host gate in `BenchCollect.Infrastructure` (D2). The floor is
 **15 seconds per host**, operator-set on 2026-11-16.
 
 - One request at a time per host across the cluster, 15-second floor, short post-permit
@@ -264,7 +264,7 @@ Single implementation: the Postgres host gate in `BenchCollect.Infrastructure` (
   order per host, and the host gate serialises requests cluster-wide.
 - The claim is one statement: due host, permit, row. Terminal writes carry the worker id;
   a stale worker cannot overwrite a reclaimed row. robots.txt is parsed and checked before
-  every request, and the gate uses the stored `min_interval_ms` (D39).
+  every request, and the gate uses the stored `min_interval_ms` (D2).
 
 Consequence: a full first ingest is **805 requests, about three hours twenty-one
 minutes** at the floor — one evening, not several nights. The rate is unchanged; the request count fell

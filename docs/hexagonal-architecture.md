@@ -181,7 +181,8 @@ recorded in D41 with its reason.
 
 ## Why this and not the alternatives
 
-Measured on the current tree: 2 362 lines in `Core`, 354 in the two hosts.
+Measured on the current tree: 129 lines in `Domain`, 982 in `Application`, 1 861 in
+`Infrastructure`, 375 in the two hosts.
 
 | Kind of code | Lines | Where it ends up |
 |---|---|---|
@@ -304,7 +305,7 @@ Rules:
 ### The work-item ledger is shared
 
 `fetch_target` is already a work-item ledger: `kind`, `status`, `attempts`, a two-minute
-lease, owner-guarded terminal writes, and `ingest requeue` (D37–D39). OCR jobs and review
+lease, owner-guarded terminal writes, and `ingest requeue` (D37–D38). OCR jobs and review
 jobs are the same problem.
 
 - Extend `fetch_kind` and add a `ClaimDueAsync(kind)` filter. Do not add a pipeline or a
@@ -454,9 +455,6 @@ the Application row to the same test.
 | `docs/stack.md:37` | the solution-layout block, and the paragraph below it that says `Core` holds every rule |
 | `docs/plan.md:239` | the fetch-policy sentence naming `BenchCollect.Core` |
 | `docs/progress.md` | one dated log line |
-
-Left stale on purpose: `decisions.md` D5, D18 and D28 name `BenchCollect.Core` — decision
-entries are history, and D41 records the change; `progress.md:201` is a dated log entry.
 
 ### Proof
 
@@ -681,9 +679,9 @@ grep -rn "res{\|index:\|result:\|spec_result\|spec_cpu_2026\|quarter" src/BenchC
 Test count moves by the source and ledger tests; report the real number rather than a
 prediction.
 
-Recorded as **D42** when the slice lands: D40 is the fetch policy, D41 the layering, and this
-is the next chronological entry. No rename of `PlanFrontierHandler` is needed once this slice
-is done, because the name stops being a half-truth.
+Recorded as **D42** when the slice lands; the fetch policy is D2 and the layering D41. No
+rename of `PlanFrontierHandler` is needed once this slice is done, because the name stops
+being a half-truth.
 
 ## Slice 6: name the product kind
 
