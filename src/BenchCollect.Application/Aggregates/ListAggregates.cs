@@ -2,7 +2,7 @@ using BenchCollect.Application.Aggregates.Ports;
 
 namespace BenchCollect.Application.Aggregates;
 
-public sealed record ListAggregatesQuery(string? BenchmarkCode, int? Limit);
+public sealed record ListAggregatesQuery(string Source, string? BenchmarkCode, int? Limit);
 
 /// <summary>One read of the replicate-aggregate projection, bounded by the caller's limit.</summary>
 public sealed class ListAggregatesHandler(IAggregateReader reader)
@@ -15,6 +15,6 @@ public sealed class ListAggregatesHandler(IAggregateReader reader)
         CancellationToken cancellationToken = default)
     {
         var take = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaxLimit);
-        return reader.ListAsync(query.BenchmarkCode, take, cancellationToken);
+        return reader.ListAsync(query.Source, query.BenchmarkCode, take, cancellationToken);
     }
 }

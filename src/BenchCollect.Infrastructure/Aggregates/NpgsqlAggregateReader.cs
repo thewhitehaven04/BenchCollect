@@ -8,6 +8,7 @@ namespace BenchCollect.Infrastructure.Aggregates;
 public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateReader
 {
     public async Task<IReadOnlyList<ReplicateAggregate>> ListAsync(
+        string source,
         string? benchmarkCode,
         int take,
         CancellationToken cancellationToken = default)
@@ -23,7 +24,7 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
                   join fetch_target f on f.id = m.fetch_id
                   join result r on r.id = f.result_id
                  where m.status = 'ok'
-                   and r.source = 'spec_cpu_2026'
+                   and r.source = @source
                    and (@benchmarkCode is null or m.benchmark_id = (select id from benchmark where code = @benchmarkCode))
                  order by m.benchmark_id, m.configuration_id, m.workers, f.result_id, f.fetched_at desc, m.id desc
             ), stat as (
@@ -61,7 +62,7 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
              order by b.code, c.config_hash, s.workers nulls last
              limit @limit
             """,
-            new { benchmarkCode, limit = take });
+            new { source, benchmarkCode, limit = take });
 
         return rows.ToArray();
     }

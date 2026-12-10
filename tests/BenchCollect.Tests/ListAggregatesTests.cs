@@ -14,7 +14,7 @@ public sealed class ListAggregatesTests
         var reader = new RecordingReader();
 
         await new ListAggregatesHandler(reader).HandleAsync(
-            new ListAggregatesQuery(BenchmarkCode: "2026_int_base", Limit: requested),
+            new ListAggregatesQuery("spec_cpu_2026", "2026_int_base", requested),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, reader.Take);
@@ -25,6 +25,7 @@ public sealed class ListAggregatesTests
         public int Take { get; private set; }
 
         public Task<IReadOnlyList<ReplicateAggregate>> ListAsync(
+            string source,
             string? benchmarkCode,
             int take,
             CancellationToken cancellationToken = default)

@@ -4,6 +4,7 @@ namespace BenchCollect.Application.Aggregates.Ports;
 public interface IAggregateReader
 {
     Task<IReadOnlyList<ReplicateAggregate>> ListAsync(
+        string source,
         string? benchmarkCode,
         int take,
         CancellationToken cancellationToken = default);

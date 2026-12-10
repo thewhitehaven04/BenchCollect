@@ -39,7 +39,7 @@ app.MapGet("/api/spec-cpu-2026/aggregates", async (
         int? limit,
         CancellationToken cancellationToken) =>
     TypedResults.Ok(await handler.HandleAsync(
-        new ListAggregatesQuery(BenchmarkCode: benchmarkCode, Limit: limit), cancellationToken)))
+        new ListAggregatesQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken)))
    .WithName("listSpecCpu2026Aggregates");
 
 app.Run();
