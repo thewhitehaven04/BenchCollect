@@ -4,9 +4,9 @@ Collects publicly available CPU benchmark results (SPEC CPU, Geekbench) into one
 queryable model with preserved provenance, and serves them to a local dashboard for
 comparison and analysis.
 
-Current state: solution skeleton, schema migrations, curated vocabulary, SPEC CSV loader,
-and the frontier queue with its planner and worker in place. No API data endpoint or UI
-yet.
+Current state: schema migrations, curated vocabulary, the SPEC CPU 2026 fixture corpus,
+the frontier queue with its planner and worker, and two read-only API endpoints with the
+generated TypeScript client. No dashboard yet.
 
 ## Documents
 
