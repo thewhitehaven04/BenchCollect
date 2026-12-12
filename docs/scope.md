@@ -46,13 +46,13 @@ comparison and analysis.
 - **API contract:** plain HTTP JSON over a typed client in `web/src/api`, generated
   from or checked against an OpenAPI document. No framework RPC, so the backend
   stays replaceable.
-- **Backend:** .NET 10 LTS (`net10.0`, pinned in `global.json`), ASP.NET Core minimal API,
+- **Backend:** .NET 10 LTS (`net10.0`, pinned in `global.json`), ASP.NET Core MVC controllers,
   Dapper + Npgsql over PostgreSQL 17, DbUp for plain-SQL forward-only migrations,
   AngleSharp confined to the three SPEC index pages, a Postgres host gate for
   the fetch floor, and a hand-written retry loop rather than Polly. The API contract is the
   built-in OpenAPI document, generated at build time. Ingest is a console application in
   the same solution, sharing the fetch policy and the source adapters. Rationale and
-  measurements: `decisions.md` D2, D14–D18, D20–D21.
+  measurements: `decisions.md` D2, D14–D18, D21, D46.
 - **Type boundary:** C# shares no types with TypeScript, so the OpenAPI document is the
   contract. `openapi-typescript` generates `web/src/api` from it, and CI fails when the
   committed client drifts from the API. This codegen step is mandatory, not optional.

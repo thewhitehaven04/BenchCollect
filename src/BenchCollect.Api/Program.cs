@@ -16,34 +16,13 @@ builder.Services.AddSingleton<ListObservationsHandler>();
 builder.Services.AddSingleton<IAggregateReader>(new NpgsqlAggregateReader(connectionString));
 builder.Services.AddSingleton<ListAggregatesHandler>();
 builder.Services.AddOpenApi();
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
 app.MapOpenApi();
-
-app.MapGet("/api/health", () => TypedResults.Ok(new HealthResponse("ok")))
-   .WithName("getHealth");
-
-app.MapGet("/api/spec-cpu-2026/observations", async (
-        ListObservationsHandler handler,
-        string? benchmarkCode,
-        int? limit,
-        CancellationToken cancellationToken) =>
-    TypedResults.Ok(await handler.HandleAsync(
-        new ListObservationsQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken)))
-   .WithName("listSpecCpu2026Observations");
-
-app.MapGet("/api/spec-cpu-2026/aggregates", async (
-        ListAggregatesHandler handler,
-        string? benchmarkCode,
-        int? limit,
-        CancellationToken cancellationToken) =>
-    TypedResults.Ok(await handler.HandleAsync(
-        new ListAggregatesQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken)))
-   .WithName("listSpecCpu2026Aggregates");
+app.MapControllers();
 
 app.Run();
-
-public sealed record HealthResponse(string Status);
 
 public partial class Program;

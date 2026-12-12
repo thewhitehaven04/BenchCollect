@@ -8,7 +8,7 @@ not here; this document records the choice and the reason so a later change is d
 | Layer | Choice | Reason |
 |---|---|---|
 | Runtime | **.NET 10 LTS**, `net10.0`, SDK 10.0.404 | Decided 2026-11-22. .NET 8 left support on 2026-11-10. Single binary, predictable memory. Pinned in `global.json` |
-| API | ASP.NET Core minimal API | Typed handlers, built-in OpenAPI, no controllers or extra document library |
+| API | ASP.NET Core MVC controllers | Attribute routing, built-in OpenAPI, no extra document library |
 | Data access | **Dapper**, over Npgsql | Reads are aggregate SQL over views; the three dominant paths (percentile grouping, bulk upsert, append-only writes) are all outside what LINQ translates well |
 | Database | **PostgreSQL 17** (17.10 locally) | `percentile_cont` and `stddev_samp` available, real types, mature indexing. SQLite was a close second and rejected in D16 |
 | Migrations | **DbUp** (`db/migrations/*.sql`, forward-only) | Plain SQL, journal table, no model to keep in sync. Forward-only justified by the raw cache: a rebuild costs no requests |
@@ -100,7 +100,7 @@ reference them, so the fetch delay, the parse and the normalisation exist once.
 - **Polly.** One retry rule in one sequential loop; a `429` is recorded in `host_state`, not
   handled by a circuit breaker (D2).
 - **Swashbuckle, NSwag.** The built-in generator emits OpenAPI 3.1 on .NET 10 and needs no
-  second schema pipeline (D20).
+  second schema pipeline (D46).
 - **SQLite.** Genuinely close: one file, zero operations, WAL fits one writer and many
   readers. Rejected on D16, mainly so the SQL and the engine match what .NET work uses.
 - **Regex instead of an HTML parser.** Three index pages, but a regex that silently matches

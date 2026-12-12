@@ -1,4 +1,5 @@
 using System.Reflection;
+using BenchCollect.Api.Controllers;
 using BenchCollect.Application.Observations;
 using BenchCollect.Domain.Fetching;
 using BenchCollect.Infrastructure.Postgres;

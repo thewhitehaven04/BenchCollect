@@ -169,7 +169,7 @@ Lifetimes:
 What the container does not own:
 
 - **DbUp.** `migrate` calls `DeployChanges` directly; it is a deploy step, not a service, and
-  `Program.cs` runs during `dotnet build` for OpenAPI generation (D20).
+  `Program.cs` runs during `dotnet build` for OpenAPI generation (D46).
 - **The core.** No handler takes `IServiceProvider`. Every dependency arrives through a
   constructor parameter.
 - **Tests.** A fixture composes by hand and passes fakes, which is exactly why driven ports
@@ -215,7 +215,7 @@ Three conclusions, recorded:
 
 1. **Hexagonal is the accurate name.** `IFrontierQueue`, `IArtefactFetcher`, `IArtefactStore`,
    `IIndexReader` are driven ports; the CLI verbs and the read endpoint are driving ports
-   whose adapters are `Ingest/Program.cs` and the minimal API. Onion's extra rings add
+   whose adapters are `Ingest/Program.cs` and the API's controllers. Onion's extra rings add
    nothing on top of that.
 2. **The file layout is vertical slices inside the hexagon.** Eight use cases own their
    handler and ports; nothing is grouped by technical type.
