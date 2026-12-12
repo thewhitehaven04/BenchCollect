@@ -16,18 +16,16 @@ yet.
   reasons and what is explicitly not used.
 - [`docs/sources.md`](docs/sources.md) — per-source access notes, robots.txt findings,
   request budget.
-- [`docs/plan.md`](docs/plan.md) — phases, canonical model, fetch policy, proof strategy,
-  risks.
+- [`docs/plan.md`](docs/plan.md) — remaining phases, canonical model, risks.
 - [`docs/decisions.md`](docs/decisions.md) — every decision with its rejected alternatives
   and the measurements behind it, plus the measurement method and its failure modes.
-- [`docs/progress.md`](docs/progress.md) — phase status, checklists, dated log.
 
 ## Layout, as it is built
 
 ```
 BenchCollect.sln
 .githooks/                       pre-commit gate: Biome on staged frontend files
-docs/                            scope, stack, decisions, plan, sources, progress
+docs/                            scope, stack, decisions, plan, sources
 db/migrations/                   plain SQL, applied by DbUp, zero-padded names
 src/BenchCollect.Domain/         value objects and pure rules, no dependencies
 src/BenchCollect.Application/    use cases: read path, frontier drain, planner, loader, curation

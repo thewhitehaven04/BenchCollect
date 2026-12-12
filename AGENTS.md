@@ -73,7 +73,7 @@ A learnings entry is a **generic, reusable pattern**, not a project fact:
   database driver behaviour, test-runner configuration.
 
 Not learnings: what BenchCollect decided, what changed this week, schema notes, or anything
-already true in `docs/`. Project facts live in `docs/progress.md` and `docs/decisions.md`.
+already true in `docs/`. Project facts live in `docs/decisions.md`.
 The one exception is a project fact that contradicted a reusable assumption; then the
 learning is the assumption, and the project is the evidence.
 

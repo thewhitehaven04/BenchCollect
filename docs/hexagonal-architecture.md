@@ -454,7 +454,6 @@ the Application row to the same test.
 | `README.md` | layout block gains `Domain` and `Infrastructure` lines. `Application` joins in slice 1, when it exists |
 | `docs/stack.md:37` | the solution-layout block, and the paragraph below it that says `Core` holds every rule |
 | `docs/plan.md:239` | the fetch-policy sentence naming `BenchCollect.Core` |
-| `docs/progress.md` | one dated log line |
 
 ### Proof
 
@@ -591,7 +590,7 @@ adapters       Infrastructure/Sources/Spec2026/SpecSubmissionLoader.cs   (was Sp
                Infrastructure/Sources/Spec2026/FixtureArtefacts.cs       corpus reader, no port
                Infrastructure/Curation/CurationFile.cs
                Infrastructure/Curation/PostgresVocabularyStore.cs
-docs           progress.md log line; extend D41 if the loader changes the composition
+docs           extend D41 if the loader changes the composition
 ```
 
 `SpecSubmissionLoader` stays a driven adapter on purpose: its job is translating one

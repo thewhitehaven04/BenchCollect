@@ -1,8 +1,7 @@
 # Plan
 
-Delivery plan for BenchCollect. Scope lives in `scope.md`, technology in `stack.md`,
-source access in `sources.md`. This file covers the order of work and how each phase is
-proven.
+Work not yet started, in order. Scope lives in `scope.md`, technology in `stack.md`,
+source access in `sources.md`, current rules in `decisions.md`.
 
 ## Shape of the system
 
@@ -91,36 +90,13 @@ Rules:
 
 ## Phases
 
-### Phase 0 — Discovery and skeleton
-
-Deliverables: `docs/sources.md` complete for both sources; hand-captured fixtures in
-`tests/fixtures/` including one malformed SPEC table; solution skeleton on `net10.0` with
-`global.json`; DbUp runner plus `0001_init.sql` for the twenty-eight tables and
-`0002_seed_reference.sql` for the seeded vocabularies; fetch policy module with mocked
-transport tests; audit mode that prints the would-be request plan and row count without
-network access; an OpenAPI stub and one generated client file.
-
-Exit criteria: `migrate` applied twice is a no-op; policy tests pass offline; an audit run
-reports a request budget inside the agreed table; `openapi.json` and the generated
-TypeScript client are committed and match.
-
-### Phase 1 — SPEC CPU 2026 end to end on fixtures
-
-Adapter, parser, loader, one API endpoint, one chart. Runs entirely from fixtures, so it
-costs no requests.
-
-Exit criteria: ingest → normalise → load → serve → chart works offline; a viewer can
-follow a charted value back to its source record.
-
 ### Phase 2 — Geekbench adapter
 
-Blocked on an allowed enumeration path: `robots.txt` forbids the search endpoints, so
-enumeration comes from listing or device pages, or from a curated chip list resolved
-against individual result pages. Decide in phase 0, implement here.
+Parked per D3. The search endpoints are disallowed, the host sits behind a managed
+challenge, and nothing is circumvented; the phase waits for a human-cleared session or an
+allowed listing path.
 
-Exit criteria: sampled frame documented and reproducible; dedupe by fetch identity
-(`url` unique, `fetch_id` inside `measurement_identity`); raw cache prevents any second
-fetch of the same URL.
+Exit criterion: a documented, reproducible sampling frame.
 
 ### Phase 3 — Derived layer
 
@@ -234,71 +210,6 @@ Cost if adopted, for one screenshot source: about two days (crop, label-anchored
 extraction, validation, ~20 hand-labelled images). Sourcing the images remains the expensive
 part and is not solved by any of this.
 
-## Fetch policy
-
-Single implementation: the Postgres host gate in `BenchCollect.Infrastructure` (D2). The floor is
-**15 seconds per host**, operator-set on 2026-11-16.
-
-- One request at a time per host across the cluster, 15-second floor, short post-permit
-  jitter.
-- `robots.txt` honoured. The planner parses it and adds 50% headroom to a published
-  `Crawl-delay`; the effective floor is whichever is larger, stored as
-  `host_state.min_interval_ms`, so SPEC's published 5 s becomes 7.5 s and its 15 s floor
-  wins.
-- Conditional requests on mutable listing pages; immutable result pages fetched once.
-- Retries on 5xx only, 10 s backoff, two attempts; each attempt is capped at 40 s, body
-  included. Any `429` ends that host for the night,
-  recorded in `host_state.blocked_until` so a restart cannot resume early. A `429` refunds
-  the claim's attempt, so a blocked host cannot exhaust the cap without a request.
-- Identifiable user agent with a contact address. No spoofing, no proxies, no circumventing
-  bot protection.
-- Every run records its request count.
-- Targets are ordered by quarter, then by result date ascending (the date in the result
-  key), so an interrupted run resumes on a contiguous prefix (D35). Each suite has its own
-  fetcher and cursor; the suite is never part of the cursor key (D36).
-- A frontier row is claimed with a two-minute lease written by the database clock. Each
-  request attempt is capped at 40 s, body included, and the whole retry path stays inside
-  the lease (D37).
-- The frontier is `fetch_target` itself, drained with `for update skip locked` (D38). A
-  one-shot `ingest plan` fills it from the quarter indexes; workers claim in `sort_key`
-  order per host, and the host gate serialises requests cluster-wide.
-- The claim is one statement: due host, permit, row. Terminal writes carry the worker id;
-  a stale worker cannot overwrite a reclaimed row. robots.txt is parsed and checked before
-  every request, and the gate uses the stored `min_interval_ms` (D2).
-
-Consequence: a full first ingest is **805 requests, about three hours twenty-one
-minutes** at the floor — one evening, not several nights. The rate is unchanged; the request count fell
-because the source carries everything in one CSV per result. The count moves with the open
-quarter, so audit compares against the captured indexes rather than a constant.
-
-## Proof
-
-Three test categories, split by behaviour rather than by layer (`decisions.md` D21):
-
-- **Unit** — parser and policy, no database, no HTTP. Parser tests run against the fixture
-  corpus, so a parser fix costs zero requests. Policy tests assert jitter bounds, retry
-  rules, `429` blocking and the budget stop through an injected `TimeProvider`, in
-  milliseconds.
-- **Pipeline** — fixtures into a `benchcollect_test` Postgres, out through HTTP, asserted as
-  JSON. This is the only category that proves the chain end to end, including that
-  provenance survives serialisation and that the payload matches `openapi.json`.
-- **Ingest state** — `fetch_target` transitions, resumability across a restart, dedupe by
-  `fetch_id` and `content_hash`. Unreachable through the API, which is why it exists
-  separately.
-
-Plus one migration test: `migrate` twice is a no-op.
-
-Schema assertions live where they can actually fail: non-null provenance and positive
-values as `not null` and `check` constraints, not tests. Two invariants SQL cannot express
-are tests: every `status = 'fetched'` target has a file at its mirrored path whose bytes
-hash to its write-once `content_hash`, and every `configuration.config_hash` equals a
-recomputation from its own columns plus its `spec_configuration_language` rows.
-
-`v_quality_issue` is computed, not stored: it reports subtest components that contradict
-their aggregate, and aggregates that deviate from the geomean of their subtests. The
-pipeline test asserts it is empty on the fixture corpus; the source is allowed to disagree,
-so it is a report rather than a constraint.
-
 ## Risks
 
 | Risk | Mitigation |
@@ -309,6 +220,3 @@ so it is a report rather than a constraint.
 | Sampling bias in Geekbench | Sampling frame documented; claims limited to trends, not population |
 | Source markup changes | Fixtures plus loud failures; cache permits offline repair |
 | Legal: redistribution of a compiled dataset | Derived views with links to origin, no bulk export |
-| Source publishes an aggregate that disagrees with its subtests | Stored as published by design; `v_quality_issue` reports it. A wrong-but-plausible dataset is possible, and visible |
-| Cached artifact corrupted after fetch | Write-once `content_hash`; a verify pass re-hashes and names the artifact |
-| Flags in the CSV change shape between quarters | Flags are stored verbatim per language; a shape change fails the parser rather than silently emptying the column |

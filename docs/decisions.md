@@ -1,12 +1,12 @@
 # Decisions
 
 Decisions here state the current rules and the reasoning behind them, not a history: the
-timeline lives in git and in `docs/progress.md`. Each entry explains how its rule came to be
+timeline lives in git. Each entry explains how its rule came to be
 where that matters. Measurements are gzip -9 unless stated; library measurements were built
 with the framework externalised (see "Method" at the end).
 
 **Retired numbers.** D19, D39 and D40 are folded into D2 and D38; D20 and D44 into D46. Dated records
-(`docs/progress.md`, the per-slice plans in `docs/hexagonal-architecture.md`) may still cite
+(the per-slice plans in `docs/hexagonal-architecture.md`) may still cite
 retired numbers; this map resolves them.
 
 ---
