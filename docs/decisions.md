@@ -1168,7 +1168,7 @@ max, mean, median), leaving `platformModel`, `configHash` and `workers` flat. Th
 is `ISpecCpu2026ObservationReader` and the handler `ListSpecCpu2026ObservationsHandler`.
 
 **Why blocks.** A client hands a block to one component as one prop: a product badge, a
-provenance link with a hash tooltip, a benchmark header, a statistics card, a spec panel. A
+provenance link, a benchmark header, a statistics card, a spec panel. A
 flat row makes every page re-group the same fields, and the grouping is the part of the
 contract a client would otherwise duplicate.
 
