@@ -169,7 +169,7 @@ Lifetimes:
 What the container does not own:
 
 - **DbUp.** `migrate` calls `DeployChanges` directly; it is a deploy step, not a service, and
-  `Program.cs` runs during `dotnet build` for OpenAPI generation (D20).
+  `Program.cs` runs during `dotnet build` for OpenAPI generation (D46).
 - **The core.** No handler takes `IServiceProvider`. Every dependency arrives through a
   constructor parameter.
 - **Tests.** A fixture composes by hand and passes fakes, which is exactly why driven ports
