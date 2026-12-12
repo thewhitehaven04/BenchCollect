@@ -1116,11 +1116,12 @@ declared `ActionResult<T>` return type rather than `IActionResult`, because the 
 reads the response schema from `T` instead of from per-action annotations;
 `[Produces("application/json")]` so each response stays single-content-typed.
 
-**Accepted deviations.** `[Produces("application/json")]` is what keeps the document
-single-content-typed, and it turns MVC content negotiation on: a request whose `Accept`
-excludes JSON gets 406 where the minimal API ignored the header, and a malformed
-`?limit=abc` gets 400 with an `application/problem+json` body instead of an empty one. Both
-sit outside the documented contract, which stays one 200 per path.
+**One accepted deviation.** A malformed `?limit=abc` gets 400 with a `ProblemDetails` JSON
+body where the minimal API returned 400 with an empty one; the status is unchanged.
+`MvcOptions.ReturnHttpNotAcceptable` keeps its default `false`, so an `Accept` header that
+excludes JSON falls back to the JSON formatter rather than answering 406, and the
+single-content-typed document holds at runtime as well as in `openapi.json`. Both paths are
+outside the documented contract, which stays one 200 per path.
 
 **Constraint recorded.** Build-time generation launches the app entry point against a mock
 server, so `Program.cs` runs during `dotnet build`. Nothing may connect to the database at
@@ -1132,7 +1133,9 @@ default in .NET 11), supports trimming, and needs no second schema pipeline;
 `openapi-typescript` 7.13.0 handles 3.1. `dotnet build` followed by
 `git diff --exit-code -- openapi.json` is the gate. `ObservationEndpointTests` and
 `AggregateEndpointTests` cover the two list routes, the `limit=0` clamp, the aggregate
-statistics and the two 404s.
+statistics and the two 404s. Exercised under `dotnet run`, `/api/health` answers 200
+`application/json` for `Accept: text/plain`, and `/api/observations` and
+`/api/spec-cpu-9999/observations` answer 404.
 
 **Rejected.** Endpoint declarations in the composition root. A `{source}` route parameter: it
 would turn the documented 404 for an unknown source into a handler decision instead of a
