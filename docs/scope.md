@@ -54,8 +54,9 @@ comparison and analysis.
   the same solution, sharing the fetch policy and the source adapters. Rationale and
   measurements: `decisions.md` D2, D14–D18, D21, D46.
 - **Type boundary:** C# shares no types with TypeScript, so the OpenAPI document is the
-  contract. `openapi-typescript` generates `web/src/api` from it, and CI fails when the
-  committed client drifts from the API. This codegen step is mandatory, not optional.
+  contract. `@hey-api/openapi-ts` generates `web/src/api` from it, and a check regenerates
+  into a temporary directory and fails when the committed client drifts from the API. This
+  codegen step is mandatory, not optional.
 - **Fetching:** conservative by policy, operator-set floor of **15 seconds between
   requests per host** (raised from five seconds on 2026-11-16). A published `Crawl-delay`
   is honoured with 50% headroom, so the effective floor is the larger of 15 s and 1.5× the
