@@ -114,33 +114,30 @@ runtime advantage, since normalisation is batch and every read is a SQL join. Ty
 backend: viable, but the fetch policy maps onto .NET primitives better and the crawl is a
 long-running batch job. PostgREST: least code, most SQL.
 
-**Consequence.** No schema-to-TypeScript type sharing; the OpenAPI document is the contract
-and `openapi-typescript` generates the client, with CI failing on drift.
+**Consequence.** No schema-to-TypeScript type sharing; the OpenAPI document is the contract and `@hey-api/openapi-ts` generates the client into `web/src/api`, with a check that regenerates into a temporary directory and fails on any difference.
 
 ---
 
 ## D6 — Frontend framework: Vue
 
-**Decided.** Vue 3, Composition API, `<script setup>`, TypeScript strict, Vite, client-side
-SPA.
+**Decided.** Vue 3, Composition API, `<script setup>`, TypeScript strict, Vite, client-side SPA.
 
 **Rejected, with evidence.**
 
 | Candidate | Reason |
 |---|---|
-| SvelteKit | Size parity with Vue + Vue Router (33.8 vs 34.0 KB gz, three-route builds). Router ecosystem is the deciding factor: `svelte-routing` last pushed 2024-07, `svelte5-router` 24 stars, most-used Svelte router is hash-only |
+| SvelteKit | Size parity with Vue + Vue Router (33.6 vs 33.0 KB gz, three-route SPA builds, Vite 8.4.2, `gzip -9`). Router ecosystem is the deciding factor: `svelte-routing` last published 2024-05, `svelte5-router` 2.8 k weekly downloads, `svelte-spa-router` hash-only |
 | Nuxt 4 | 61.2 KB gz blank static build — 27 KB above both. Value is modules and SSR, neither needed |
 | Solid | Fastest signal framework, smallest ecosystem, no benefit at this workload |
 | Preact | React-compatible at 6 KB, but 1.5× the CPU factor of Svelte/Vue; pick it for React idioms, not speed |
 | Angular | Wrong weight class |
 | Qwik, Astro | Wrong shape: resumability and islands solve problems this app does not have |
 
-**Popularity, weekly npm downloads.** `vue-router` 12.5 M vs `svelte-spa-router` 44 k,
-`svelte-routing` 17 k, `svelte5-router` 2 k. `page.js` shows why stars mislead: 7.7 k stars,
-dead since 2023.
+**Popularity, weekly npm downloads (2026-12-12).** `vue-router` 14.4 M vs `svelte-spa-router` 51 k, `svelte-routing` 20 k, `svelte5-router` 2.8 k. `page.js` shows why stars mislead: 7.7 k stars, last published 2023-11.
 
-**Correction recorded.** An earlier claim that `@tanstack/svelte-router` exists was wrong;
-npm returns 404. TanStack Router ships React and Solid adapters only.
+**TypeScript is pinned below `latest`.** TypeScript 7.0.2 ships the native compiler without the `./lib/tsc` subpath, and `vue-tsc` 3.4.1 — the only checker for SFCs — fails on it. The project pins TypeScript 6.0.3, which `vue-tsc` and the OpenAPI client generator both accept. `strict` is on; `exactOptionalPropertyTypes` is off because `reka-ui`'s optional props (`modelValue?: AcceptableValue`) reject an explicit `undefined`.
+
+**Correction recorded.** An earlier claim that `@tanstack/svelte-router` exists was wrong; npm returns 404. TanStack Router ships React and Solid adapters only.
 
 ---
 
@@ -158,11 +155,13 @@ users, prerendering 801 chip pages would do far more work than a handful of API 
 .NET API with an inlined `__DATA__` JSON block for the route, seed TanStack Query from it.
 No hydration, no Node host, ~1 KB of client code. Measure first.
 
+**Consequence.** The API serves neither static files nor CORS today. Development proxies `/api` from the Vite server to the API (`http://localhost:5286`), so one origin and no API change; the scaffold carries no proxy yet because nothing calls the API. Serving the built SPA from the API is `UseStaticFiles` over `wwwroot` plus a fallback to `index.html`; a split origin instead needs an explicit CORS policy.
+
 ---
 
 ## D8 — Routing: Vue Router 5
 
-**Decided.** Vue Router 5, 10.2 KB from the official production build.
+**Decided.** Vue Router 5, 9.2 KB gz (entry importing `createRouter`, `createWebHistory`, `RouterView`, `RouterLink` and the route composables, Vue externalised; measured 2026-12-12).
 
 **Rejected.** Hand-rolled router (~1 KB, 50 lines) — saves ~9 KB but is code to own.
 `svelte-routing` (3.2 KB), `svelte-spa-router` (2.5 KB, hash-only), `navaid` 0.94 KB,
@@ -175,7 +174,9 @@ restoration and typed route records are exactly the features this dashboard uses
 
 ## D9 — Data layer: TanStack Query
 
-**Decided.** `@tanstack/vue-query`, 10.8 KB.
+**Decided.** `@tanstack/vue-query`, 11.1 KB gz (plugin, `useQuery`, `useMutation` and `QueryClient` imported, Vue externalised; measured 2026-12-12).
+
+**Cache retention is part of the decision.** `gcTime` is set above `staleTime`; with the library default of five minutes, back/forward after an idle period refetches and the stated benefit is gone.
 
 **Rejected.** SvelteKit `load` alone (would require SvelteKit; no staleness model, re-fetches
 per navigation). Hand-rolled cache (would reinvent the library).
@@ -187,8 +188,8 @@ background revalidation, invalidation by key. Daily-changing data suits `staleTi
 
 ## D10 — Charts: D3 submodules, hand-written chart layer
 
-**Decided.** `d3-scale`, `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format` (~25–35 KB);
-charts are project code. D3 supplies maths and layout, Vue supplies DOM; no `selectAll`
+**Decided.** `d3-scale`, `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format`, 16.8 KB gz together for the scales, shapes, array helpers, quadtree and formatters these charts use (single bundle, realistic named imports, no externals; measured 2026-12-12). The earlier 25–35 KB estimate was high. Types come from `@types/d3-*`, dev dependencies that do not enter the bundle, because none of the five packages ships declarations.
+Charts are project code. D3 supplies maths and layout, Vue supplies DOM; no `selectAll`
 inside a `v-for`; interaction state in a composable; charts live in their own view chunk.
 
 **Required chart types.** Box plot, parallel coordinates, zoomable scatter, brush-to-filter,
@@ -210,29 +211,21 @@ shared axes and ticks. Estimated ~a week including tests.
 
 ---
 
-## D11 — Styling: shadcn-vue, Tailwind 4, `cva`, `clsx` + `tailwind-merge`
+## D11 — Styling: shadcn-vue, Tailwind 4, `cva`, `cn`
 
-**Decided.** shadcn-vue components copied into the repo, over `reka-ui`, with Tailwind 4
-utilities and CSS custom properties for tokens.
+**Decided.** shadcn-vue components copied into the repo, over `reka-ui`, with Tailwind 4 utilities and CSS custom properties for tokens. `cva` for variants; the `cn` package (10.2 KB gz) merges classes; `@lucide/vue` icons are imported per icon (7 icons, 1.5 KB gz). Tokens and animations arrive as CSS from `shadcn-vue/tailwind.css` and `tw-animate-css`. The generated Google Fonts `@import` is removed and the font family is a system stack, so the app makes no third-party request.
 
-**Measured.**
+**Measured.** The dependency set of the components the phase-4 screens use — the parts of dialog, dropdown-menu, select, popover, tooltip, tabs, slider, label and separator those components import, plus `cva`, `cn` and the icons — is **66.0 KB gz** with Vue externalised. The 70.3 KB recorded earlier included the copied component sources and used `clsx` + `tailwind-merge`. Dropping the merge layer today saves 8.6 KB (57.4 KB gz with `clsx` only) and still loses conflict resolution, so it stays. `cn` is what the tool emits and replaces the pair at +1.2 KB gz; forking the generated components to keep `clsx` + `tailwind-merge` is maintenance for no gain. `reka-ui` is the only package above the 20 KB line; this entry is its reason. Under the same styling choice a SvelteKit screen of this shape measures 110.7 KB gz initial against 93.7 for Vue; the same seven components cost 59.2 vs 45.4 KB gz, so the premium is the component library, not the framework.
 
 | Configuration | gz |
 |---|---|
-| shadcn-vue, 15 components, with `tailwind-merge` | **70.3 KB** (chosen) |
-| shadcn-vue, same, `clsx` only | 60.3 KB |
-| shadcn-svelte, same 15 components | 111.3 KB |
-| reka-ui, 7 primitives tree-shaken | 48.6 KB |
-| bits-ui, same 7 namespaces | 73.8 KB |
+| shadcn-vue dependency set, 15 components, `cn` | **66.0 KB** (chosen) |
+| same, `clsx` only | 57.4 KB |
+| reka-ui, 7 primitives tree-shaken | 53.3 KB |
 
-**Reversal recorded.** `tailwind-merge` was removed for ~10 KB and then restored: `cva`
-composes variants but cannot resolve conflicting utilities, so an overriding class would
-lose to stylesheet order. Correctness over bytes.
+**Reversal recorded.** `tailwind-merge` was removed for ~10 KB and then restored: `cva` composes variants but cannot resolve conflicting utilities, so an overriding class would lose to stylesheet order. Correctness over bytes. `cn` carries the same resolution and is now what the components import.
 
-**Rejected.** Rolling our own components on `reka-ui` (~53 KB, 2–3 days of work): cheaper
-and still accessible, but the project preferred shipped components. Full suites
-(Naive UI, Vuetify, PrimeVue): 20–30 KB for the first component and a global theme layer.
-Bits UI / shadcn-svelte: inapplicable under Vue, and measurably heavier anyway.
+**Rejected.** Rolling our own components on `reka-ui` (53.3 KB for the seven primitives plus 2–3 days of work): cheaper, still accessible, but the project prefers shipped components. Full suites (Naive UI, Vuetify, PrimeVue): 20–30 KB for the first component and a global theme layer. shadcn-svelte and bits-ui are inapplicable under Vue; their costs are the comparison above.
 
 ---
 
@@ -247,19 +240,21 @@ the same tokens, no `reka-ui` machinery.
 
 **Prune:** unused subcomponents of every copied component.
 
+**When to copy.** A component is copied the first time a screen needs it, not in one batch; the four hand-written ones are written the same way.
+
 ---
 
 ## D13 — Budgets
 
 | Budget | Value |
 |---|---|
-| Initial JS | ≤ 120 KB gz (~78 KB Brotli) |
+| Initial JS — entry chunk plus the chunks the first route needs | ≤ 120 KB gz |
+| Initial CSS | ≤ 15 KB gz |
 | Chart chunk | ≤ 60 KB gz, lazy-loaded per view, never in the entry chunk |
 | Dependency over 20 KB gz | Requires a recorded reason in this document |
 | Requests per host | 1 per 15 s, recorded per run |
 
-Expected landing: 34.0 KB framework + 70.3 KB components ≈ 104 KB, plus a lazy 25–35 KB
-chart chunk.
+**Measured.** The bootstrap that exists today — Vue, Vite, Tailwind — is 24.05 KB gz of JS and 1.70 KB gz of CSS (production build, oxc minify, `gzip -9`). A prototype of the first slice's screen, same stack plus Router, Query, a shell and seven components, measures 56.7 KB gz entry, 37.0 KB gz lazy route chunk and 8.9 KB gz CSS: 93.7 KB gz initial. The earlier forecast wrote 34.0 + 70.3 ≈ 104 KB; it omitted `@tanstack/vue-query` (11.1 KB) and read the all-components bundle as an entry chunk. The two are different objects, which is why views are lazy by rule and the shell imports no primitive it does not render. `d3` measures 16.8 KB gz, so the chart chunk has room under 60.
 
 ---
 
@@ -1092,10 +1087,7 @@ templates. Each action pins its operationId with `[EndpointName]`, its tag with
 `Program.cs` is composition only: service registrations, `AddControllers`,
 `MapControllers`, `MapOpenApi`, and the `Program` partial the tests anchor on.
 
-The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x runs in the
-app, `Microsoft.Extensions.ApiDescription.Server` generates the document at build time, the
-document is `openapi.json` in the repository root, `openapi-typescript` writes `web/src/api`,
-and CI regenerates the document and fails on `git diff`.
+The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x runs in the app, `Microsoft.Extensions.ApiDescription.Server` generates the document at build time, the document is `openapi.json` in the repository root, `@hey-api/openapi-ts` writes `web/src/api`, and CI regenerates the client into a temporary directory and fails when it differs from the committed one.
 
 **Routing is per source, and literal.** Each source owns one literal route prefix inside its
 controller: `GET /api/spec-cpu-2026/observations` and `GET /api/spec-cpu-2026/aggregates`
@@ -1130,7 +1122,7 @@ Migrations stay an explicit command.
 
 **Evidence.** On .NET 10 the built-in generator emits OpenAPI 3.1 by default (3.2 becomes the
 default in .NET 11), supports trimming, and needs no second schema pipeline;
-`openapi-typescript` 7.13.0 handles 3.1. `dotnet build` followed by
+`@hey-api/openapi-ts` 0.99.0 reads 3.1. `dotnet build` followed by
 `git diff --exit-code -- openapi.json` is the gate. `ObservationEndpointTests` and
 `AggregateEndpointTests` cover the two list routes, the `limit=0` clamp, the aggregate
 statistics and the two 404s. Exercised under `dotnet run`, `/api/health` answers 200
@@ -1148,7 +1140,7 @@ hand-written TypeScript types (drift).
 not an edit to `Program.cs`. The source string is written twice — in the controller's route
 template and in `Spec2026Source.SourceCode` — because the controller declares the route
 rather than resolving a source registry. No schema-to-TypeScript type sharing exists: the
-document is the contract, and CI fails when the committed client drifts from it.
+document is the contract, and the check fails when the committed client drifts from it.
 
 ---
 
