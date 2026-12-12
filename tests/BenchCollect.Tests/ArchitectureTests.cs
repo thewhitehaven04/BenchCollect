@@ -15,7 +15,7 @@ public sealed class ArchitectureTests
     public void Assemblies_reference_only_the_layers_they_may()
     {
         AssertAllowed(typeof(FetchPoliteness).Assembly);
-        AssertAllowed(typeof(ListObservationsHandler).Assembly, "BenchCollect.Domain");
+        AssertAllowed(typeof(ListSpecCpu2026ObservationsHandler).Assembly, "BenchCollect.Domain");
         AssertAllowed(typeof(PostgresFrontierQueue).Assembly, "BenchCollect.Application", "BenchCollect.Domain");
         AssertAllowed(
             typeof(HealthResponse).Assembly,

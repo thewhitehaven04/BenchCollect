@@ -1,13 +1,14 @@
 using BenchCollect.Application.Observations;
 using BenchCollect.Application.Observations.Ports;
+using BenchCollect.Application.Products;
 using Dapper;
 using Npgsql;
 
 namespace BenchCollect.Infrastructure.Observations;
 
-public sealed class NpgsqlObservationReader(string connectionString) : IObservationReader
+public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2026ObservationReader
 {
-    public async Task<IReadOnlyList<Observation>> ListAsync(
+    public async Task<IReadOnlyList<SpecCpu2026Observation>> ListAsync(
         string source,
         string? benchmarkCode,
         int take,
@@ -15,22 +16,22 @@ public sealed class NpgsqlObservationReader(string connectionString) : IObservat
     {
         await using var connection = new NpgsqlConnection(connectionString);
 
-        var rows = await connection.QueryAsync<Observation>(
+        var rows = await connection.QueryAsync<Row>(
             """
             select benchmark_code as BenchmarkCode,
-                   level as Level,
-                   mode as Mode,
-                   cpu_model as CpuModel,
                    product_kind as ProductKind,
+                   cpu_model as ProductModel,
                    vendor_term as VendorTerm,
+                   isa_code as IsaCode,
                    platform_model as PlatformModel,
                    value as Value,
                    workers as Workers,
-                   quarter as Quarter,
                    result_key as ResultKey,
                    source as Source,
                    source_url as SourceUrl,
-                   content_hash as ContentHash
+                   level as Level,
+                   mode as Mode,
+                   quarter as Quarter
               from v_observation
              where source = @source
                and (@benchmarkCode is null or benchmark_code = @benchmarkCode)
@@ -39,6 +40,32 @@ public sealed class NpgsqlObservationReader(string connectionString) : IObservat
             """,
             new { source, benchmarkCode, limit = take });
 
-        return rows.ToArray();
+        return rows
+            .Select(row => new SpecCpu2026Observation(
+                new Observation(
+                    row.BenchmarkCode,
+                    new Product(row.ProductKind, row.ProductModel, row.VendorTerm, row.IsaCode),
+                    row.PlatformModel,
+                    row.Value,
+                    row.Workers,
+                    new Provenance(row.ResultKey, row.Source, row.SourceUrl)),
+                new SpecObservation(row.Level, row.Mode, row.Quarter)))
+            .ToArray();
     }
+
+    private sealed record Row(
+        string BenchmarkCode,
+        string ProductKind,
+        string ProductModel,
+        string VendorTerm,
+        string IsaCode,
+        string PlatformModel,
+        decimal? Value,
+        int? Workers,
+        string? ResultKey,
+        string Source,
+        string SourceUrl,
+        string? Level,
+        string? Mode,
+        string? Quarter);
 }

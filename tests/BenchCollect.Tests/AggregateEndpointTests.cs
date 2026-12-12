@@ -119,27 +119,27 @@ public sealed class AggregateEndpointTests
 
             // Serves each statistic over a replicate group; estimate, another source and non-ok values excluded.
             var fourWorkers = filtered.Single(row => row.Workers == 4);
-            Assert.Equal(4, fourWorkers.RunCount);
-            Assert.Equal(5.5m, fourWorkers.Min);
-            Assert.Equal(10.25m, fourWorkers.Max);
-            Assert.Equal(8m, fourWorkers.Mean);
-            Assert.Equal(8.125m, fourWorkers.Median);
+            Assert.Equal(4, fourWorkers.Statistics.RunCount);
+            Assert.Equal(5.5m, fourWorkers.Statistics.Min);
+            Assert.Equal(10.25m, fourWorkers.Statistics.Max);
+            Assert.Equal(8m, fourWorkers.Statistics.Mean);
+            Assert.Equal(8.125m, fourWorkers.Statistics.Median);
 
             // Serves a single run group with equal statistics.
             var oneWorker = filtered.Single(row => row.Workers == 1);
-            Assert.Equal(1, oneWorker.RunCount);
-            Assert.Equal(34.048724m, oneWorker.Min);
-            Assert.Equal(34.048724m, oneWorker.Max);
-            Assert.Equal(34.048724m, oneWorker.Mean);
-            Assert.Equal(34.048724m, oneWorker.Median);
+            Assert.Equal(1, oneWorker.Statistics.RunCount);
+            Assert.Equal(34.048724m, oneWorker.Statistics.Min);
+            Assert.Equal(34.048724m, oneWorker.Statistics.Max);
+            Assert.Equal(34.048724m, oneWorker.Statistics.Mean);
+            Assert.Equal(34.048724m, oneWorker.Statistics.Median);
 
             // Serves the interpolated median of two runs.
             var nullWorkers = filtered.Single(row => row.Workers is null);
-            Assert.Equal(2, nullWorkers.RunCount);
-            Assert.Equal(13.684216m, nullWorkers.Min);
-            Assert.Equal(13.684217m, nullWorkers.Max);
-            Assert.Equal(13.6842165m, nullWorkers.Mean);
-            Assert.Equal(13.6842165m, nullWorkers.Median);
+            Assert.Equal(2, nullWorkers.Statistics.RunCount);
+            Assert.Equal(13.684216m, nullWorkers.Statistics.Min);
+            Assert.Equal(13.684217m, nullWorkers.Statistics.Max);
+            Assert.Equal(13.6842165m, nullWorkers.Statistics.Mean);
+            Assert.Equal(13.6842165m, nullWorkers.Statistics.Median);
 
             // Serves no row for a group without an ok run.
             Assert.DoesNotContain(rows, row => row.ConfigHash == configHash && row.Workers == 2);
@@ -147,14 +147,14 @@ public sealed class AggregateEndpointTests
             // Carries the benchmark and machine identity read from the database.
             Assert.All(filtered, row =>
             {
-                Assert.Equal("2026_int_base", row.BenchmarkCode);
-                Assert.Equal("cpu", row.ProductKind);
-                Assert.Equal(cpu.Model, row.CpuModel);
-                Assert.Equal(cpu.VendorTerm, row.VendorTerm);
+                Assert.Equal("2026_int_base", row.Benchmark.Code);
+                Assert.Equal("cpu", row.Product.Kind);
+                Assert.Equal(cpu.Model, row.Product.Model);
+                Assert.Equal(cpu.VendorTerm, row.Product.VendorTerm);
                 Assert.Equal(platform.Model, row.PlatformModel);
-                Assert.Equal(cpu.IsaCode, row.IsaCode);
-                Assert.Equal(benchmark.Unit, row.Unit);
-                Assert.Equal(benchmark.Direction, row.Direction);
+                Assert.Equal(cpu.IsaCode, row.Product.IsaCode);
+                Assert.Equal(benchmark.Unit, row.Benchmark.Unit);
+                Assert.Equal(benchmark.Direction, row.Benchmark.Direction);
             });
 
             // Orders rows deterministically: benchmark code, config hash, workers nulls last.
@@ -221,7 +221,7 @@ public sealed class AggregateEndpointTests
 
     private static int CompareOrder(ReplicateAggregate left, ReplicateAggregate right)
     {
-        var benchmark = string.CompareOrdinal(left.BenchmarkCode, right.BenchmarkCode);
+        var benchmark = string.CompareOrdinal(left.Benchmark.Code, right.Benchmark.Code);
         if (benchmark != 0)
         {
             return benchmark;

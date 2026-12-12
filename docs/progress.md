@@ -326,3 +326,12 @@ A viewer can follow any charted value back to its source record.
   and the ok-run count per `(benchmark, configuration, workers)` over
   `measurement`, read-time SQL scoped by `result.source`, no migration (D45).
   Unit clamp tests plus a pipeline test over hand-built replicate fixtures.
+- 2026-12-12 — Composed the served read models by rendered block (D47):
+  `Observation` nests `Product` and `Provenance`, `SpecCpu2026Observation` carries a
+  nullable `SpecObservation`, and `ReplicateAggregate` nests `Benchmark`, `Product` and
+  `Statistics`; the observations port and handler are source-named, `isaCode` is now served
+  on observations, and `cpuModel` became `product.model`. 53 tests, 23 skipped
+  (`BENCHCOLLECT_TEST_DB` unset, none reached the database); no assertion weakened.
+- 2026-12-12 — Dropped the content hash from the served `Provenance` block: it is a fetch
+  fact (D33), and nothing on the client can act on it. No schema, view or ingest change.
+  53 tests, 0 skipped.

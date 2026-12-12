@@ -8,16 +8,16 @@ namespace BenchCollect.Api.Controllers;
 [Tags("BenchCollect.Api")]
 [Route("api/spec-cpu-2026")]
 public sealed class SpecCpu2026Controller(
-    ListObservationsHandler observations,
+    ListSpecCpu2026ObservationsHandler observations,
     ListAggregatesHandler aggregates) : ControllerBase
 {
     [HttpGet("observations")]
     [EndpointName("listSpecCpu2026Observations")]
     [Produces("application/json")]
-    public async Task<ActionResult<IReadOnlyList<Observation>>> ListObservations(
+    public async Task<ActionResult<IReadOnlyList<SpecCpu2026Observation>>> ListObservations(
         string? benchmarkCode, int? limit, CancellationToken cancellationToken) =>
         Ok(await observations.HandleAsync(
-            new ListObservationsQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken));
+            new ListSpecCpu2026ObservationsQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken));
 
     [HttpGet("aggregates")]
     [EndpointName("listSpecCpu2026Aggregates")]

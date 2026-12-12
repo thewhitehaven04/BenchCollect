@@ -60,7 +60,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Observation"
+                    "$ref": "#/components/schemas/SpecCpu2026Observation"
                   }
                 }
               }
@@ -116,6 +116,25 @@
   },
   "components": {
     "schemas": {
+      "Benchmark": {
+        "required": [
+          "code",
+          "unit",
+          "direction"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string"
+          }
+        }
+      },
       "HealthResponse": {
         "required": [
           "status"
@@ -130,45 +149,19 @@
       "Observation": {
         "required": [
           "benchmarkCode",
-          "level",
-          "mode",
-          "cpuModel",
-          "productKind",
-          "vendorTerm",
+          "product",
           "platformModel",
           "value",
           "workers",
-          "quarter",
-          "resultKey",
-          "source",
-          "sourceUrl",
-          "contentHash"
+          "provenance"
         ],
         "type": "object",
         "properties": {
           "benchmarkCode": {
             "type": "string"
           },
-          "level": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "mode": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "cpuModel": {
-            "type": "string"
-          },
-          "productKind": {
-            "type": "string"
-          },
-          "vendorTerm": {
-            "type": "string"
+          "product": {
+            "$ref": "#/components/schemas/Product"
           },
           "platformModel": {
             "type": "string"
@@ -191,12 +184,42 @@
             ],
             "format": "int32"
           },
-          "quarter": {
-            "type": [
-              "null",
-              "string"
-            ]
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          }
+        }
+      },
+      "Product": {
+        "required": [
+          "kind",
+          "model",
+          "vendorTerm",
+          "isaCode"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
           },
+          "model": {
+            "type": "string"
+          },
+          "vendorTerm": {
+            "type": "string"
+          },
+          "isaCode": {
+            "type": "string"
+          }
+        }
+      },
+      "Provenance": {
+        "required": [
+          "resultKey",
+          "source",
+          "sourceUrl"
+        ],
+        "type": "object",
+        "properties": {
           "resultKey": {
             "type": [
               "null",
@@ -208,54 +231,30 @@
           },
           "sourceUrl": {
             "type": "string"
-          },
-          "contentHash": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },
       "ReplicateAggregate": {
         "required": [
-          "benchmarkCode",
-          "configHash",
-          "cpuModel",
-          "productKind",
-          "vendorTerm",
+          "benchmark",
+          "product",
           "platformModel",
-          "isaCode",
+          "configHash",
           "workers",
-          "runCount",
-          "min",
-          "max",
-          "mean",
-          "median",
-          "unit",
-          "direction"
+          "statistics"
         ],
         "type": "object",
         "properties": {
-          "benchmarkCode": {
-            "type": "string"
+          "benchmark": {
+            "$ref": "#/components/schemas/Benchmark"
           },
-          "configHash": {
-            "type": "string"
-          },
-          "cpuModel": {
-            "type": "string"
-          },
-          "productKind": {
-            "type": "string"
-          },
-          "vendorTerm": {
-            "type": "string"
+          "product": {
+            "$ref": "#/components/schemas/Product"
           },
           "platformModel": {
             "type": "string"
           },
-          "isaCode": {
+          "configHash": {
             "type": "string"
           },
           "workers": {
@@ -267,6 +266,64 @@
             ],
             "format": "int32"
           },
+          "statistics": {
+            "$ref": "#/components/schemas/Statistics"
+          }
+        }
+      },
+      "SpecCpu2026Observation": {
+        "required": [
+          "observation",
+          "spec"
+        ],
+        "type": "object",
+        "properties": {
+          "observation": {
+            "$ref": "#/components/schemas/Observation"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/SpecObservation"
+          }
+        }
+      },
+      "SpecObservation": {
+        "required": [
+          "level",
+          "mode",
+          "quarter"
+        ],
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "mode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quarter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "Statistics": {
+        "required": [
+          "runCount",
+          "min",
+          "max",
+          "mean",
+          "median"
+        ],
+        "type": "object",
+        "properties": {
           "runCount": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -306,12 +363,6 @@
               "string"
             ],
             "format": "double"
-          },
-          "unit": {
-            "type": "string"
-          },
-          "direction": {
-            "type": "string"
           }
         }
       }
