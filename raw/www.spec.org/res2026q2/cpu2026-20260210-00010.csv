@@ -1,0 +1,825 @@
+valid,1
+
+"SPEC CPU2026 Integer Rate Result"
+
+"Full Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Base Energy","Ref Power","Base Energy Ratio","Base Max Power","Base Avg Power","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status","Peak Energy","Ref Power","Peak Energy Ratio","Peak Max Power","Peak Avg Power",Description
+706.stockfish_r,192,335.060774,722.018304,0,S,221396.557355,84.9,92.770176,709.8,660.765373134329,192,328.50848,736.419264,0,S,217308.55983,84.9,94.515456,714.4,661.500609756098,"refrate(ref) iteration #1"
+706.stockfish_r,192,334.179688,723.921984,0,S,224940.250091,84.9,91.308672,712.9,673.111676646706,192,327.131077,739.520064,1,S,220774.061182,84.9,93.031872,716.5,674.879510703364,"refrate(ref) iteration #2"
+706.stockfish_r,192,334.716046,722.76192,1,S,225727.590918,84.9,90.990336,712.9,674.385329341318,192,325.992689,742.102464,0,S,218653.296288,84.9,93.93408,714.5,670.730674846626,"refrate(ref) iteration #3"
+707.ntest_r,192,246.513594,461.08608,1,S,137709.879036,83.8,69.167424,581.7,558.62995951417,192,246.513594,461.08608,1,S,137709.879036,83.8,69.167424,581.7,558.62995951417,"refrate(ref) iteration #1"
+707.ntest_r,192,245.205517,463.545792,0,S,137792.235338,83.8,69.126144,581.2,561.945901639344,192,245.205517,463.545792,0,S,137792.235338,83.8,69.126144,581.2,561.945901639344,"refrate(ref) iteration #2"
+707.ntest_r,192,247.729105,458.823744,0,S,139317.934188,83.8,68.369088,583.7,562.38016194332,192,247.729105,458.823744,0,S,139317.934188,83.8,68.369088,583.7,562.38016194332,"refrate(ref) iteration #3"
+708.sqlite_r,192,341.366597,296.971008,1,S,227212.806103,83.9,37.433856,842.1,665.597653958945,192,316.761185,320.039232,0,S,204590.937107,83.9,41.572992,820.7,645.883860759494,"refrate(ref) iteration #1"
+708.sqlite_r,192,347.640995,291.611136,0,S,227832.61978,83.9,37.331904,834.2,655.367528735632,192,317.596453,319.197504,1,S,204011.876762,83.9,41.69088,825.6,642.361949685535,"refrate(ref) iteration #2"
+708.sqlite_r,192,340.160159,298.02432,0,S,225605.422725,83.9,37.700544,854.3,663.232941176471,192,318.739492,318.0528,0,S,204874.41918,83.9,41.515392,825.7,642.764465408805,"refrate(ref) iteration #3"
+710.omnetpp_r,192,219.629829,424.860288,1,S,138987.271609,84.2,56.529408,769.2,632.825114155251,192,191.996396,486.009216,0,S,118575.274202,84.2,66.260544,766.2,617.591145833334,"refrate(ref) iteration #1"
+710.omnetpp_r,192,220.448836,423.281856,0,S,139157.225481,84.2,56.46048,766.7,631.245,192,186.261032,500.974272,0,S,118279.077814,84.2,66.426624,766.6,635.017837837838,"refrate(ref) iteration #2"
+710.omnetpp_r,192,217.495736,429.029184,0,S,138497.275547,84.2,56.729472,768.6,636.781566820276,192,187.747336,497.00832,1,S,117404.433179,84.2,66.921408,768.8,625.332085561497,"refrate(ref) iteration #3"
+714.cpython_r,192,183.842063,500.255424,1,S,137795.021583,83.6,55.796736,827.6,749.529347826087,192,146.716695,626.84064,0,S,110392.236307,83.6,69.647424,824.6,752.41768707483,"refrate(ref) iteration #1"
+714.cpython_r,192,185.167648,496.67424,0,S,138024.865635,83.6,55.704,824.9,745.404864864865,192,146.336714,628.468416,0,S,110594.172067,83.6,69.520128,825.2,755.751369863014,"refrate(ref) iteration #2"
+714.cpython_r,192,183.080077,502.337472,0,S,139115.006004,83.6,55.267392,830.9,759.858791208791,192,146.706429,626.884608,1,S,110627.126497,83.6,69.499392,823.7,754.071428571428,"refrate(ref) iteration #3"
+721.gcc_r,192,443.911586,296.707776,0,S,269833.511357,84.3,41.148864,755.7,607.854176072235,192,420.52641,313.207488,0,S,250849.810834,84.3,44.262912,760.8,596.51380952381,"refrate(ref) iteration #1"
+721.gcc_r,192,444.316921,296.437056,1,S,270213.737219,84.3,41.09088,764.3,608.155405405405,192,421.386566,312.568128,0,S,249603.377825,84.3,44.483904,759.3,592.338242280285,"refrate(ref) iteration #2"
+721.gcc_r,192,444.659216,296.208768,0,S,270521.15291,84.3,41.044224,765.6,608.378603603604,192,420.698097,313.079616,1,S,250836.593671,84.3,44.265216,763.8,596.238954869359,"refrate(ref) iteration #3"
+723.llvm_r,192,234.470767,415.164672,1,S,155779.471761,83.9,52.427712,739.3,664.387606837607,192,189.197314,514.510464,0,S,124023.644338,83.9,65.851584,753.1,655.525396825397,"refrate(ref) iteration #1"
+723.llvm_r,192,234.138021,415.754688,0,S,155576.410059,83.9,52.496064,743.2,664.46452991453,192,188.833099,515.502912,1,S,123879.408617,83.9,65.928384,747.2,656.025925925926,"refrate(ref) iteration #2"
+723.llvm_r,192,235.157143,413.95296,0,S,157140.908904,83.9,51.97344,749,668.237872340425,192,188.604482,516.12768,0,S,124144.084843,83.9,65.78784,746.2,658.224468085107,"refrate(ref) iteration #3"
+727.cppcheck_r,192,185.410541,371.758848,0,S,127864.521057,84,45.281856,807.1,689.629189189189,192,180.051511,382.823808,1,S,117979.552812,84,49.075968,785.1,655.254444444444,"refrate(ref) iteration #1"
+727.cppcheck_r,192,186.437261,369.711552,1,S,127243.230162,84,45.50304,802.3,682.498924731183,192,180.763969,381.31488,0,S,119050.346588,84,48.63456,786.5,658.595555555556,"refrate(ref) iteration #2"
+727.cppcheck_r,192,186.547771,369.49248,0,S,127959.234093,84,45.248448,803.7,685.932795698925,192,179.706891,383.557824,0,S,117894.209912,84,49.111488,788.9,656.036111111111,"refrate(ref) iteration #3"
+729.abc_r,192,262.058559,336.291264,0,S,161969.793396,83.7,45.541248,791.8,618.067175572519,192,260.9906,337.667328,1,S,161206.86695,83.7,45.756864,782,617.673076923076,"refrate(ref) iteration #1"
+729.abc_r,192,262.126721,336.203712,1,S,161868.052539,83.7,45.569856,794.2,617.518320610687,192,260.752798,337.975296,0,S,160990.783276,83.7,45.818304,787,617.407692307693,"refrate(ref) iteration #2"
+729.abc_r,192,262.169062,336.149568,0,S,161992.455347,83.7,45.534912,784.7,617.893103448276,192,261.267413,337.309632,0,S,160964.45069,83.7,45.825792,785.1,616.090804597701,"refrate(ref) iteration #3"
+734.vpr_r,192,234.445119,377.53824,0,S,150873.649675,83.7,49.103616,772.9,643.535042735042,192,230.245398,384.424704,0,S,145003.546326,83.7,51.091584,750.5,629.778260869565,"refrate(ref) iteration #1"
+734.vpr_r,192,235.412668,375.986496,1,S,151855.696322,83.7,48.78624,771.8,645.061702127659,192,229.70403,385.33056,0,S,144795.991613,83.7,51.164736,768,630.358951965066,"refrate(ref) iteration #2"
+734.vpr_r,192,236.893169,373.6368,0,S,152030.739155,83.7,48.729984,767.3,641.769198312237,192,229.837767,385.106496,1,S,145441.239028,83.7,50.937792,773.3,632.799565217391,"refrate(ref) iteration #3"
+735.gem5_r,192,137.556028,679.752192,0,S,97145.78199,83.7,80.56224,798,706.22700729927,192,132.646966,704.908608,0,S,93764.22115,83.7,83.467776,799.2,706.870454545455,"refrate(ref) iteration #1"
+735.gem5_r,192,136.430537,685.359744,0,S,97174.65631,83.7,80.53824,793.8,712.264705882353,192,134.777411,693.76608,0,S,94585.479498,83.7,82.742976,800.2,701.790298507463,"refrate(ref) iteration #2"
+735.gem5_r,192,137.4139,680.455104,1,S,97793.761452,83.7,80.02848,821.2,711.67299270073,192,132.738432,704.42304,1,S,94355.103199,83.7,82.94496,796.4,710.834848484848,"refrate(ref) iteration #3"
+750.sealcrypto_r,192,249.511346,412.454208,0,S,181171.29059,84.4,47.9424,749.6,726.104417670683,192,249.511346,412.454208,0,S,181171.29059,84.4,47.9424,749.6,726.104417670683,"refrate(ref) iteration #1"
+750.sealcrypto_r,192,247.168707,416.363328,1,S,180057.399634,84.4,48.238848,750.5,728.47975708502,192,247.168707,416.363328,1,S,180057.399634,84.4,48.238848,750.5,728.47975708502,"refrate(ref) iteration #2"
+750.sealcrypto_r,192,246.407874,417.64896,0,S,180086.193055,84.4,48.231168,748,730.845934959349,192,246.407874,417.64896,0,S,180086.193055,84.4,48.231168,748,730.845934959349,"refrate(ref) iteration #3"
+753.ns3_r,192,134.651047,874.081536,0,S,91783.639419,84,107.71488,764.5,681.640740740741,192,115.269704,1021.048896,0,S,80497.344857,84,122.817216,777.6,698.339130434783,"refrate(ref) iteration #1"
+753.ns3_r,192,134.961356,872.071872,0,S,92348.315017,84,107.05632,767.2,684.257462686567,192,114.866042,1024.636992,0,S,80301.65136,84,123.116544,782.1,699.089565217392,"refrate(ref) iteration #2"
+753.ns3_r,192,134.844921,872.824896,1,S,91611.54174,84,107.917248,757.2,679.384444444445,192,115.254759,1021.181184,1,S,80112.88143,84,123.406656,769.9,695.093913043478,"refrate(ref) iteration #3"
+777.zstd_r,192,512.757245,241.14336,0,S,295952.487019,83.9,35.053056,700,577.178557504873,192,500.591446,247.003776,0,S,291821.931692,83.9,35.549376,702.2,582.954291417166,"refrate(ref) iteration #1"
+777.zstd_r,192,512.723586,241.159104,1,S,296307.56685,83.9,35.0112,695.6,577.908984375,192,497.454519,248.561472,1,S,291239.402401,83.9,35.620416,705,585.459356136821,"refrate(ref) iteration #2"
+777.zstd_r,192,511.809119,241.590144,0,S,296811.128692,83.9,34.95168,700,579.925440313111,192,496.598854,248.989632,0,S,291643.395967,83.9,35.571072,703.1,587.281653225806,"refrate(ref) iteration #3"
+
+"Selected Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Base Energy","Ref Power","Base Energy Ratio","Base Max Power","Base Avg Power","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status","Peak Energy","Ref Power","Peak Energy Ratio","Peak Max Power","Peak Avg Power",Description
+706.stockfish_r,192,334.716046,722.76192,1,S,225727.590918,84.9,90.990336,712.9,674.385329341318,192,327.131077,739.520064,1,S,220774.061182,84.9,93.031872,716.5,674.879510703364,"SelectedIteration (base #3; peak #2)"
+707.ntest_r,192,246.513594,461.08608,1,S,137709.879036,83.8,69.167424,581.7,558.62995951417,192,246.513594,461.08608,1,S,137709.879036,83.8,69.167424,581.7,558.62995951417,"SelectedIteration (base #1; peak #1)"
+708.sqlite_r,192,341.366597,296.971008,1,S,227212.806103,83.9,37.433856,842.1,665.597653958945,192,317.596453,319.197504,1,S,204011.876762,83.9,41.69088,825.6,642.361949685535,"SelectedIteration (base #1; peak #2)"
+710.omnetpp_r,192,219.629829,424.860288,1,S,138987.271609,84.2,56.529408,769.2,632.825114155251,192,187.747336,497.00832,1,S,117404.433179,84.2,66.921408,768.8,625.332085561497,"SelectedIteration (base #1; peak #3)"
+714.cpython_r,192,183.842063,500.255424,1,S,137795.021583,83.6,55.796736,827.6,749.529347826087,192,146.706429,626.884608,1,S,110627.126497,83.6,69.499392,823.7,754.071428571428,"SelectedIteration (base #1; peak #3)"
+721.gcc_r,192,444.316921,296.437056,1,S,270213.737219,84.3,41.09088,764.3,608.155405405405,192,420.698097,313.079616,1,S,250836.593671,84.3,44.265216,763.8,596.238954869359,"SelectedIteration (base #2; peak #3)"
+723.llvm_r,192,234.470767,415.164672,1,S,155779.471761,83.9,52.427712,739.3,664.387606837607,192,188.833099,515.502912,1,S,123879.408617,83.9,65.928384,747.2,656.025925925926,"SelectedIteration (base #1; peak #2)"
+727.cppcheck_r,192,186.437261,369.711552,1,S,127243.230162,84,45.50304,802.3,682.498924731183,192,180.051511,382.823808,1,S,117979.552812,84,49.075968,785.1,655.254444444444,"SelectedIteration (base #2; peak #1)"
+729.abc_r,192,262.126721,336.203712,1,S,161868.052539,83.7,45.569856,794.2,617.518320610687,192,260.9906,337.667328,1,S,161206.86695,83.7,45.756864,782,617.673076923076,"SelectedIteration (base #2; peak #1)"
+734.vpr_r,192,235.412668,375.986496,1,S,151855.696322,83.7,48.78624,771.8,645.061702127659,192,229.837767,385.106496,1,S,145441.239028,83.7,50.937792,773.3,632.799565217391,"SelectedIteration (base #2; peak #3)"
+735.gem5_r,192,137.4139,680.455104,1,S,97793.761452,83.7,80.02848,821.2,711.67299270073,192,132.738432,704.42304,1,S,94355.103199,83.7,82.94496,796.4,710.834848484848,"SelectedIteration (base #3; peak #3)"
+750.sealcrypto_r,192,247.168707,416.363328,1,S,180057.399634,84.4,48.238848,750.5,728.47975708502,192,247.168707,416.363328,1,S,180057.399634,84.4,48.238848,750.5,728.47975708502,"SelectedIteration (base #2; peak #2)"
+753.ns3_r,192,134.844921,872.824896,1,S,91611.54174,84,107.917248,757.2,679.384444444445,192,115.254759,1021.181184,1,S,80112.88143,84,123.406656,769.9,695.093913043478,"SelectedIteration (base #3; peak #3)"
+777.zstd_r,192,512.723586,241.159104,1,S,296307.56685,83.9,35.0112,695.6,577.908984375,192,497.454519,248.561472,1,S,291239.402401,83.9,35.620416,705,585.459356136821,"SelectedIteration (base #2; peak #2)"
+
+SPECrate2026_int_base,429.269656,,429.269656
+SPECrate2026_int_energy_base,55.0744810021842,,,,,,,55.0744810021842
+SPECrate2026_int_peak,462.163583,,,,,,,,,,,,462.163583
+SPECrate2026_int_energy_peak,59.7118292396639,,,,,,,,,,,,,,,,,59.7118292396639
+
+"Run number:",003.0
+"runcpu command:","/home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/bin/harness/runcpu --configfile ampere_aarch64 --define numasize=48 --define gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3 --nobuild --action run --copies 192 --reportable --tune base,peak --runmode rate --tune base:peak --size refrate intrate"
+"output root:","not used"
+
+"Hardware Vendor:","GIGA-BYTE TECHNOLOGY CO., LTD."
+"Hardware Model:","R2A3-T40-AAV1 (3.20 GHz AmpereOneM A192-32M)"
+"Date tested:",Feb-2026
+"CPU2026 License:",6412
+"Test sponsor:","Ampere Computing, Inc."
+"Tested by:","Ampere Computing, Inc."
+"Hardware avail:",Nov-2025
+"Software avail:",Oct-2025
+
+
+HARDWARE
+
+"CPU Name","AmpereOneM A192-32M"
+"  Max MHz",3200
+"  Nominal",3200
+Enabled,"192 cores, 1 chip"
+Orderable,"1 chip"
+"Cache L1","16 KB I + 64 KB D on chip per core"
+"  L2","2 MB I+D on chip per core"
+"  L3","64 MB I+D on chip per chip"
+"  Other",None
+Memory,"768 GB (12 x 64 GB 2Rx4 PC5-5600B-R)"
+Storage,"1 x 960 GB Samsung M.2 (MZ1L2960HCJR-00A07)"
+Cooling,Air
+Other,None
+
+SOFTWARE
+
+OS,"Fedora Linux 43 (Server Edition)"
+,6.17.5-200.64K_PS.fc42.aarch64
+Compiler,"C/C++/Fortran: Version 15.2.0 of GCC"
+"Compiler Category",Community
+Firmware,"Version 5.4.5.1 released Oct-2025"
+"File System",xfs
+"System State","Run level 3 (multi-user)"
+"Base Pointers",64-bit
+"Peak Pointers",64-bit
+Other,"Jemalloc memory allocator library v5.3.0"
+"Power Management","OS CPU governor set to ""performance"""
+
+"Compiler Notes"
+
+" Binaries were compiled on a system with 1x AmpereOneM CPU"
+" chip + 768 GB Memory using Fedora Linux 42"
+
+"Submit Notes"
+
+" The config file option 'submit' was used."
+" 'numactl' was used to bind copies to the cores."
+
+"Operating System Notes"
+
+" 'ulimit -s unlimited' was used to set environment stack size"
+" Set dirty_ratio=8 to limit dirty cache to 8% of memory"
+"      echo 8 | sudo tee /proc/sys/vm/dirty_ratio"
+" Set swappiness=1 to swap only if necessary"
+"      echo 1 | sudo tee /proc/sys/vm/swappiness"
+" Set zone_reclaim_mode=1 to free local node memory and avoid remote memory"
+"      echo 1 | sudo tee /proc/sys/vm/zone_reclaim_mode"
+" Set drop_caches=3 to reset caches before invoking runcpu"
+"      echo 3 | sudo tee /proc/sys/vm/drop_caches"
+" Set numa_balancing=0 to disable automatic numa balancing"
+"      echo 0 | sudo tee /proc/sys/kernel/numa_balancing"
+" Switch off all ktune and tuned settings"
+"      sudo tuned-adm off"
+" Transparent huge pages set to 'never'"
+"      sudo bash -c ""echo never > /sys/kernel/mm/transparent_hugepage/enabled"""
+
+" runcpu command invoked through numactl i.e."
+" numactl --interleave=all runcpu <etc>"
+
+"Environment Variables Notes"
+
+"Environment variables set by runcpu before the start of the run:"
+"LD_LIBRARY_PATH ="
+"     ""/home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/jem"
+"     alloc/install/lib:/home/amptest/workspace/sir2026_pkg_verify/ampere_spec"
+"     2026/spec2026/gcc/install/lib64:/home/amptest/ampere_spec2026/spec2026/j"
+"     emalloc/install/lib:/home/amptest/ampere_spec2026/spec2026/gcc/install/l"
+"     ib64"""
+"MALLOC_CONF = ""thp:never,dirty_decay_ms:-1,muzzy_decay_ms:-1,retain:true"""
+
+
+"General Notes"
+
+" Jemalloc v5.3.0 is available via"
+" https://github.com/jemalloc/jemalloc/releases/download/5.3.0/jemalloc-5.3.0.tar.bz2"
+" It was built on Fedora Linux 42 using Version 15.2.0 of GCC"
+" The configure options are"
+" ""--with-lg-page=16"" for building libjemalloc.so, and"
+" ""--with-lg-quantum=3 --with-lg-page=16"" for building libjemalloc_ext.so"
+" Tuned MALLOC_CONF in terms of https://jemalloc.net/jemalloc.3.html"
+
+"  NA: The test sponsor attests, as of date of publication, that CVE-2017-5754 (Meltdown)"
+"  is mitigated in the system as tested and documented."
+"  Yes: The test sponsor attests, as of date of publication, that CVE-2017-5753 (Spectre variant 1)"
+"  is mitigated in the system as tested and documented."
+"  Yes: The test sponsor attests, as of date of publication, that CVE-2017-5715 (Spectre variant 2)"
+"  is mitigated in the system as tested and documented."
+
+"Platform Notes"
+
+" Note: lscpu is not able to detect the SLC."
+" SLC is defined at https://developer.arm.com/documentation/100180/0103/bry1436285730281"
+
+" Sysinfo program /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/bin/sysinfo"
+" Rev: 069f95da7e7f5d81b2ce48a82150e54f"
+" running on ampereone Wed Feb  4 11:21:17 2026"
+
+" SUT (System Under Test) info as seen by some common utilities."
+
+" ------------------------------------------------------------"
+" Table of contents"
+" ------------------------------------------------------------"
+"  1. uname -srvm"
+"  2. w"
+"  3. Username"
+"  4. ulimit -a"
+"  5. sysinfo process ancestry"
+"  6. /proc/cpuinfo"
+"  7. lscpu"
+"  8. numactl --hardware"
+"  9. /proc/meminfo"
+" 10. Systemd service manager version: systemd 258 (258-1.fc43)"
+" 11. Services, from systemctl list-unit-files"
+" 12. Linux kernel boot-time arguments, from /proc/cmdline"
+" 13. cpupower frequency-info"
+" 14. tuned-adm active"
+" 15. sysctl"
+" 16. /sys/kernel/mm/transparent_hugepage"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+" 18. OS release"
+" 19. Disk information"
+" 20. /sys/devices/virtual/dmi/id"
+" 21. dmidecode"
+" 22. BIOS"
+" ------------------------------------------------------------"
+
+" ------------------------------------------------------------"
+" 1. uname -srvm"
+"   Linux 6.17.5-200.64K_PS.fc42.aarch64 #1 SMP PREEMPT_DYNAMIC Wed Jan 21 08:54:52 EST 2026 aarch64"
+
+" ------------------------------------------------------------"
+" 2. w"
+"    11:21:17 up  3:34,  2 users,  load average: 95.96, 34.00, 12.19"
+"   USER     TTY        LOGIN@   IDLE   JCPU   PCPU WHAT"
+"   amptest            07:47    3:34m  0.00s  0.02s sshd-session: amptest [priv]"
+"   amptest            07:47    3:34m  0.00s  0.17s /usr/lib/systemd/systemd --user"
+
+" ------------------------------------------------------------"
+" 3. Username"
+"   From environment variable $USER:  root"
+"   From the command 'logname':       amptest"
+
+" ------------------------------------------------------------"
+" 4. ulimit -a"
+"   real-time non-blocking time  (microseconds, -R) unlimited"
+"   core file size              (blocks, -c) 0"
+"   data seg size               (kbytes, -d) unlimited"
+"   scheduling priority                 (-e) 0"
+"   file size                   (blocks, -f) unlimited"
+"   pending signals                     (-i) 784991"
+"   max locked memory           (kbytes, -l) 8192"
+"   max memory size             (kbytes, -m) unlimited"
+"   open files                          (-n) 524288"
+"   pipe size                (512 bytes, -p) 8"
+"   POSIX message queues         (bytes, -q) 819200"
+"   real-time priority                  (-r) 0"
+"   stack size                  (kbytes, -s) unlimited"
+"   cpu time                   (seconds, -t) unlimited"
+"   max user processes                  (-u) 784991"
+"   virtual memory              (kbytes, -v) unlimited"
+"   file locks                          (-x) unlimited"
+
+" ------------------------------------------------------------"
+" 5. sysinfo process ancestry"
+"  /usr/lib/systemd/systemd --switched-root --system --deserialize=57"
+"  sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+"  sshd-session: amptest [priv]"
+"  sshd-session: amptest@notty"
+"  java -jar remoting.jar -workDir /home/amptest -jar-cache /home/amptest/remoting/jarCache"
+"  /bin/bash /tmp/jenkins1326802532574597729.sh"
+"  sudo -S -E UPDATE_UTIL=false /home/amptest/util/jenkins/speccpu_pkg_verify.sh"
+"    GreenSIR2026/without_report/spec2026_intrate_gcc15_Ofast_static_ampereonem_power_109.tgz"
+"  /bin/bash /home/amptest/util/jenkins/speccpu_pkg_verify.sh"
+"    GreenSIR2026/without_report/spec2026_intrate_gcc15_Ofast_static_ampereonem_power_109.tgz"
+"  /bin/bash /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/run_spec2026.sh --iterations 3"
+"    --nobuild --action run --copies 192 --reportable --tune=base,peak intrate"
+"  runcpu --config=ampere_aarch64 --define numasize=48 --define"
+"    gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define"
+"    llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define"
+"    jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3"
+"    --nobuild --action run --copies 192 --reportable --tune=base,peak intrate"
+"  runcpu --configfile ampere_aarch64 --define numasize=48 --define"
+"    gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define"
+"    llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define"
+"    jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3"
+"    --nobuild --action run --copies 192 --reportable --tune base,peak --runmode rate --tune base:peak --size"
+"    refrate intrate --nopreenv --note-preenv --logfile $SPEC/tmp/CPU2026.003/templogs/preenv.intrate.003.0.log"
+"    --lognum 003.0 --from_runcpu 2"
+"  specperl $SPEC/bin/sysinfo -f"
+" $SPEC = /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026"
+
+" ------------------------------------------------------------"
+" 6. /proc/cpuinfo"
+"     CPU implementer : 0xc0"
+"     CPU architecture: 8"
+"     CPU variant     : 0x0"
+"     CPU part        : 0xac4"
+"     CPU revision    : 0"
+"     Features        : fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt"
+"                       fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm ssbs sb"
+"                       paca pacg dcpodp flagm2 frint i8mm bf16 rng bti ecv"
+
+" ------------------------------------------------------------"
+" 7. lscpu"
+
+" From lscpu from util-linux 2.41.3:"
+"   Architecture:                            aarch64"
+"   CPU op-mode(s):                          64-bit"
+"   Byte Order:                              Little Endian"
+"   CPU(s):                                  192"
+"   On-line CPU(s) list:                     0-191"
+"   Vendor ID:                               Ampere"
+"   BIOS Vendor ID:                          Ampere (R)"
+"   Model name:                              Ampere-1a"
+"   BIOS Model name:                         AmpereOne (R) A192-32M CPU @ 3.2GHz"
+"   BIOS CPU family:                         257"
+"   Model:                                   0"
+"   Thread(s) per core:                      1"
+"   Core(s) per socket:                      192"
+"   Socket(s):                               1"
+"   Stepping:                                0x0"
+"   Frequency boost:                         disabled"
+"   CPU(s) scaling MHz:                      100%"
+"   CPU max MHz:                             3200.0000"
+"   CPU min MHz:                             1000.0000"
+"   BogoMIPS:                                2000.00"
+"   Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp"
+"                                            cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512"
+"                                            asimdfhm dit uscat ilrcpc flagm ssbs sb paca pacg dcpodp flagm2"
+"                                            frint i8mm bf16 rng bti ecv"
+"   L1d cache:                               12 MiB (192 instances)"
+"   L1i cache:                               3 MiB (192 instances)"
+"   L2 cache:                                384 MiB (192 instances)"
+"   NUMA node(s):                            4"
+"   NUMA node0 CPU(s):                       0-47"
+"   NUMA node1 CPU(s):                       48-95"
+"   NUMA node2 CPU(s):                       96-143"
+"   NUMA node3 CPU(s):                       144-191"
+"   Vulnerability Gather data sampling:      Not affected"
+"   Vulnerability Ghostwrite:                Not affected"
+"   Vulnerability Indirect target selection: Not affected"
+"   Vulnerability Itlb multihit:             Not affected"
+"   Vulnerability L1tf:                      Not affected"
+"   Vulnerability Mds:                       Not affected"
+"   Vulnerability Meltdown:                  Not affected"
+"   Vulnerability Mmio stale data:           Not affected"
+"   Vulnerability Old microcode:             Not affected"
+"   Vulnerability Reg file data sampling:    Not affected"
+"   Vulnerability Retbleed:                  Not affected"
+"   Vulnerability Spec rstack overflow:      Not affected"
+"   Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl"
+"   Vulnerability Spectre v1:                Mitigation; __user pointer sanitization"
+"   Vulnerability Spectre v2:                Not affected"
+"   Vulnerability Srbds:                     Not affected"
+"   Vulnerability Tsa:                       Not affected"
+"   Vulnerability Tsx async abort:           Not affected"
+"   Vulnerability Vmscape:                   Not affected"
+
+" From lscpu --cache:"
+"      NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL SETS PHY-LINE COHERENCY-SIZE"
+"      L1d       64K      12M    4 Data            1  256                      64"
+"      L1i       16K       3M    4 Instruction     1   64                      64"
+"      L2         2M     384M    8 Unified         2 4096                      64"
+
+" ------------------------------------------------------------"
+" 8. numactl --hardware"
+" NOTE: a numactl 'node' might or might not correspond to a physical chip."
+"   available: 4 nodes (0-3)"
+"   node 0 cpus: 0-47"
+"   node 0 size: 195947 MB"
+"   node 0 free: 189432 MB"
+"   node 1 cpus: 48-95"
+"   node 1 size: 196403 MB"
+"   node 1 free: 189586 MB"
+"   node 2 cpus: 96-143"
+"   node 2 size: 196403 MB"
+"   node 2 free: 192659 MB"
+"   node 3 cpus: 144-191"
+"   node 3 size: 196211 MB"
+"   node 3 free: 191565 MB"
+"   node distances:"
+"   node     0    1    2    3"
+"      0:   10   11   11   12"
+"      1:   11   10   12   11"
+"      2:   11   12   10   11"
+"      3:   12   11   11   10"
+
+" ------------------------------------------------------------"
+" 9. /proc/meminfo"
+"    MemTotal:       803806272 kB"
+
+" 'who -r' did not return a run level"
+
+" ------------------------------------------------------------"
+" 10. Systemd service manager version: systemd 258 (258-1.fc43)"
+"   Default Target  Status"
+"   multi-user      running"
+
+" ------------------------------------------------------------"
+" 11. Services, from systemctl list-unit-files"
+"   STATE            UNIT FILES"
+"   enabled          ModemManager NetworkManager NetworkManager-dispatcher abrt-journal-core abrt-oops"
+"                    abrt-vmcore abrt-xorg abrtd atd audit-rules auditd authselect-apply-changes bluetooth"
+"                    crond dbus-broker fips-crypto-policy-overlay firewalld getty@ irqbalance iscsi-onboot"
+"                    iscsi-starter lm_sensors lvm2-monitor mdmonitor multipathd rpmdb-rebuild rsyslog"
+"                    rtkit-daemon selinux-autorelabel-mark smartd sshd sssd systemd-boot-clear-sysfail"
+"                    systemd-confext systemd-resolved systemd-sysext systemd-tpm2-clear tuned udisks2 upower"
+"   enabled-runtime  systemd-remount-fs"
+"   disabled         NetworkManager-wait-online abrt-pstoreoops arp-ethers blk-availability"
+"                    canberra-system-bootup canberra-system-shutdown canberra-system-shutdown-reboot"
+"                    chrony-wait chronyd chronyd-restricted console-getty containerd cpupower debug-shell"
+"                    dnf-system-upgrade dnf5-offline-transaction dnsmasq docker fancontrol fsidd gssproxy"
+"                    iscsi-init iscsid iscsiuio kvm_stat lastlog2-import low-memory-monitor lvm-devices-import"
+"                    man-db-restart-cache-update netavark-dhcp-proxy netavark-firewalld-reload"
+"                    netavark-nftables-reload nfs-blkmap nfs-server nftables nis-domainname"
+"                    nvmefc-boot-connections nvmf-autoconnect openhpid podman podman-auto-update"
+"                    podman-clean-transient podman-kube@ podman-restart psacct rmtfs rpcbind"
+"                    selinux-check-proper-disable ssh-host-keys-migration sshd-keygen@ svnserve"
+"                    systemd-boot-check-no-failures systemd-boot-update systemd-homed systemd-homed-activate"
+"                    systemd-homed-firstboot systemd-network-generator systemd-oomd systemd-pcrlock-file-system"
+"                    systemd-pcrlock-firmware-code systemd-pcrlock-firmware-config systemd-pcrlock-machine-id"
+"                    systemd-pcrlock-make-policy systemd-pcrlock-secureboot-authority"
+"                    systemd-pcrlock-secureboot-policy systemd-pstore systemd-time-wait-sync systemd-timesyncd"
+"                    systemd-udev-load-credentials systemd-userdb-load-credentials wpa_supplicant zvbid"
+"   indirect         iscsi pcscd serial-getty@ sshd@ sssd-autofs sssd-kcm sssd-nss sssd-pac sssd-pam sssd-ssh"
+"                    sssd-sudo systemd-sysupdate systemd-sysupdate-reboot systemd-userdbd"
+
+" ------------------------------------------------------------"
+" 12. Linux kernel boot-time arguments, from /proc/cmdline"
+"   BOOT_IMAGE=(hd5,gpt2)/vmlinuz-6.17.5-200.64K_PS.fc42.aarch64"
+"   root=/dev/mapper/fedora-root"
+"   ro"
+"   rd.lvm.lv=fedora/root"
+"   nokaslr"
+"   kaslr.disabled=1"
+"   nohz=on"
+"   nohz_full=0-191"
+
+" ------------------------------------------------------------"
+" 13. cpupower frequency-info"
+"   analyzing CPU 4:"
+"     current policy: frequency should be within 1000 MHz and 3.20 GHz."
+"                     The governor ""performance"" may decide which speed to use"
+"                     within this range."
+
+" ------------------------------------------------------------"
+" 14. tuned-adm active"
+"   No current active profile."
+
+" ------------------------------------------------------------"
+" 15. sysctl"
+"   kernel.numa_balancing               0"
+"   kernel.randomize_va_space           2"
+"   vm.compaction_proactiveness        20"
+"   vm.dirty_background_bytes           0"
+"   vm.dirty_background_ratio          10"
+"   vm.dirty_bytes                      0"
+"   vm.dirty_expire_centisecs        3000"
+"   vm.dirty_ratio                      8"
+"   vm.dirty_writeback_centisecs      500"
+"   vm.dirtytime_expire_seconds     43200"
+"   vm.extfrag_threshold              500"
+"   vm.min_unmapped_ratio               1"
+"   vm.nr_hugepages                     0"
+"   vm.nr_hugepages_mempolicy           0"
+"   vm.nr_overcommit_hugepages          0"
+"   vm.swappiness                       1"
+"   vm.watermark_boost_factor       15000"
+"   vm.watermark_scale_factor          10"
+"   vm.zone_reclaim_mode                1"
+
+" ------------------------------------------------------------"
+" 16. /sys/kernel/mm/transparent_hugepage"
+"   defrag          always defer defer+madvise madvise [never]"
+"   enabled         always madvise [never]"
+"   hpage_pmd_size  536870912"
+"   shmem_enabled   always within_size advise [never] deny force"
+
+" ------------------------------------------------------------"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+"   alloc_sleep_millisecs   60000"
+"   defrag                      1"
+"   max_ptes_none            8191"
+"   max_ptes_shared          4096"
+"   max_ptes_swap            1024"
+"   pages_to_scan           65536"
+"   scan_sleep_millisecs    10000"
+
+" ------------------------------------------------------------"
+" 18. OS release"
+"   From /etc/*-release /etc/*-version"
+"   os-release     Fedora Linux 43 (Server Edition)"
+"   fedora-release Fedora release 43 (Forty Three)"
+"   redhat-release Fedora release 43 (Forty Three)"
+"   system-release Fedora release 43 (Forty Three)"
+
+" ------------------------------------------------------------"
+" 19. Disk information"
+" SPEC is set to: /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026"
+"   Filesystem              Type  Size  Used Avail Use% Mounted on"
+"   /dev/mapper/fedora-root xfs   891G  245G  647G  28% /"
+
+" ------------------------------------------------------------"
+" 20. /sys/devices/virtual/dmi/id"
+"     Vendor:         GIGACOMPUTING"
+"     Product:        R2A3-T40-AAV1"
+"     Product Family: R2A3-T40-AAV1"
+"     Serial:         0000000000000000000000000001"
+
+" ------------------------------------------------------------"
+" 21. dmidecode"
+"   Additional information from dmidecode 3.6 follows.  WARNING: Use caution when you interpret this section."
+"   The 'dmidecode' program reads system data which is ""intended to allow hardware to be accurately"
+"   determined"", but the intent may not be met, as there are frequent changes to hardware, firmware, and the"
+"   ""DMTF SMBIOS"" standard."
+"   Memory:"
+"     12x Micron Technology MTC40F2046S1RC56BD2 MLCC 64 GB 2 rank 5600"
+
+
+" ------------------------------------------------------------"
+" 22. BIOS"
+" (This section combines info from /sys/devices and dmidecode.)"
+"    BIOS Vendor:       Ampere Computing LLC"
+"    BIOS Version:      5.4.5.1"
+"    BIOS Date:         10/22/2025"
+"    BIOS Revision:     5.37"
+
+"Compiler Version Notes"
+
+==============================================================================
+"C      | 708.sqlite_r(base, peak) 714.cpython_r(base, peak) 777.zstd_r(base,"
+"       | peak)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++    | 706.stockfish_r(base, peak) 707.ntest_r(base, peak)"
+"       | 727.cppcheck_r(base, peak) 753.ns3_r(base, peak)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C | 710.omnetpp_r(base pass 0, peak pass 1, peak pass 2) 721.gcc_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 723.llvm_r(base pass 0, peak pass"
+"       | 1, peak pass 2) 729.abc_r(base pass 0, peak pass 1, peak pass 2)"
+"       | 734.vpr_r(base pass 0, peak pass 1, peak pass 2) 735.gem5_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 750.sealcrypto_r(base pass 0, peak"
+"       | pass 0)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C | 710.omnetpp_r(base pass 0, peak pass 1, peak pass 2) 721.gcc_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 723.llvm_r(base pass 0, peak pass"
+"       | 1, peak pass 2) 729.abc_r(base pass 0, peak pass 1, peak pass 2)"
+"       | 734.vpr_r(base pass 0, peak pass 1, peak pass 2) 735.gem5_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 750.sealcrypto_r(base pass 0, peak"
+"       | pass 0)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C | 710.omnetpp_r(base pass 0, peak pass 1, peak pass 2) 721.gcc_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 723.llvm_r(base pass 0, peak pass"
+"       | 1, peak pass 2) 729.abc_r(base pass 0, peak pass 1, peak pass 2)"
+"       | 734.vpr_r(base pass 0, peak pass 1, peak pass 2) 735.gem5_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 750.sealcrypto_r(base pass 0, peak"
+"       | pass 0)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C | 710.omnetpp_r(base pass 0, peak pass 1, peak pass 2) 721.gcc_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 723.llvm_r(base pass 0, peak pass"
+"       | 1, peak pass 2) 729.abc_r(base pass 0, peak pass 1, peak pass 2)"
+"       | 734.vpr_r(base pass 0, peak pass 1, peak pass 2) 735.gem5_r(base"
+"       | pass 0, peak pass 1, peak pass 2) 750.sealcrypto_r(base pass 0, peak"
+"       | pass 0)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+"Base Runtime Environment"
+706.stockfish_r," No flags used"
+707.ntest_r," No flags used"
+708.sqlite_r," No flags used"
+710.omnetpp_r," No flags used"
+714.cpython_r," No flags used"
+721.gcc_r," No flags used"
+723.llvm_r," No flags used"
+727.cppcheck_r," No flags used"
+729.abc_r," No flags used"
+734.vpr_r," No flags used"
+735.gem5_r," No flags used"
+750.sealcrypto_r," No flags used"
+753.ns3_r," No flags used"
+777.zstd_r," No flags used"
+
+"Base Compiler Invocation"
+706.stockfish_r," g++"," g++"
+707.ntest_r," g++"," g++"
+708.sqlite_r," gcc"," gcc"
+710.omnetpp_r," g++"," gcc"," g++"
+714.cpython_r," gcc"," gcc"
+721.gcc_r," g++"," gcc"," g++"
+723.llvm_r," g++"," gcc"," g++"
+727.cppcheck_r," g++"," g++"
+729.abc_r," g++"," gcc"," g++"
+734.vpr_r," g++"," gcc"," g++"
+735.gem5_r," g++"," gcc"," g++"
+750.sealcrypto_r," g++"," gcc"," g++"
+753.ns3_r," g++"," g++"
+777.zstd_r," gcc"," gcc"
+
+"Base Portability Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r," -fno-finite-math-only"
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r," -fno-finite-math-only"
+735.gem5_r," -fno-finite-math-only"
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Base Optimization Flags"
+706.stockfish_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+707.ntest_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+708.sqlite_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+710.omnetpp_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+714.cpython_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+721.gcc_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+723.llvm_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+727.cppcheck_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+729.abc_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+734.vpr_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+735.gem5_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+750.sealcrypto_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+753.ns3_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+777.zstd_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+
+"Base Other Flags"
+706.stockfish_r," -Wl,-Map,mapfile"
+707.ntest_r," -Wl,-Map,mapfile"
+708.sqlite_r," -w"," -Wl,-Map,mapfile"
+710.omnetpp_r," -w"," -Wl,-Map,mapfile"
+714.cpython_r," -w"," -Wl,-Map,mapfile"
+721.gcc_r," -w"," -Wl,-Map,mapfile"
+723.llvm_r," -w"," -Wl,-Map,mapfile"
+727.cppcheck_r," -Wl,-Map,mapfile"
+729.abc_r," -w"," -Wl,-Map,mapfile"
+734.vpr_r," -w"," -Wl,-Map,mapfile"
+735.gem5_r," -w"," -Wl,-Map,mapfile"
+750.sealcrypto_r," -w"," -Wl,-Map,mapfile"
+753.ns3_r," -Wl,-Map,mapfile"
+777.zstd_r," -w"," -Wl,-Map,mapfile"
+
+"Base Forbidden Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Base Unknown Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Runtime Environment"
+706.stockfish_r," No flags used"
+707.ntest_r," No flags used"
+708.sqlite_r," No flags used"
+710.omnetpp_r," No flags used"
+714.cpython_r," No flags used"
+721.gcc_r," No flags used"
+723.llvm_r," No flags used"
+727.cppcheck_r," No flags used"
+729.abc_r," No flags used"
+734.vpr_r," No flags used"
+735.gem5_r," No flags used"
+750.sealcrypto_r," No flags used"
+753.ns3_r," No flags used"
+777.zstd_r," No flags used"
+
+"Peak Compiler Invocation"
+706.stockfish_r," g++"," g++"
+707.ntest_r," g++"," g++"
+708.sqlite_r," gcc"," gcc"
+710.omnetpp_r," g++"," gcc"," g++"
+714.cpython_r," gcc"," gcc"
+721.gcc_r," g++"," gcc"," g++"
+723.llvm_r," g++"," gcc"," g++"
+727.cppcheck_r," g++"," g++"
+729.abc_r," g++"," gcc"," g++"
+734.vpr_r," g++"," gcc"," g++"
+735.gem5_r," g++"," gcc"," g++"
+750.sealcrypto_r," g++"," gcc"," g++"
+753.ns3_r," g++"," g++"
+777.zstd_r," gcc"," gcc"
+
+"Peak Portability Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r," -fno-finite-math-only"
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r," -fno-finite-math-only"
+735.gem5_r," -fno-finite-math-only"
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Optimization Flags"
+706.stockfish_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+707.ntest_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+708.sqlite_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+710.omnetpp_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+714.cpython_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+721.gcc_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+723.llvm_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+727.cppcheck_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+729.abc_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+734.vpr_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+735.gem5_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+750.sealcrypto_r," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+753.ns3_r," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -u malloc"," -ljemalloc_ext"
+777.zstd_r," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -u malloc"," -ljemalloc"
+
+"Peak Other Flags"
+706.stockfish_r," -Wl,-Map,mapfile"
+707.ntest_r," -Wl,-Map,mapfile"
+708.sqlite_r," -w"," -Wl,-Map,mapfile"
+710.omnetpp_r," -w"," -Wl,-Map,mapfile"
+714.cpython_r," -w"," -Wl,-Map,mapfile"
+721.gcc_r," -w"," -Wl,-Map,mapfile"
+723.llvm_r," -w"," -Wl,-Map,mapfile"
+727.cppcheck_r," -Wl,-Map,mapfile"
+729.abc_r," -w"," -Wl,-Map,mapfile"
+734.vpr_r," -w"," -Wl,-Map,mapfile"
+735.gem5_r," -w"," -Wl,-Map,mapfile"
+750.sealcrypto_r," -w"," -Wl,-Map,mapfile"
+753.ns3_r," -Wl,-Map,mapfile"
+777.zstd_r," -w"," -Wl,-Map,mapfile"
+
+"Peak Forbidden Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Unknown Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+----------------
+"For questions about","this result, please","contact the tester.",
+"For other inquiries,","please contact",info@spec.org.,
+"Copyright 2026 Standard","Performance Evaluation",Corporation,
+"Tested with SPEC CPU2026",v0.902.0.
+"Result run on","2026-02-04 14:21:16-0500."
+"Report generated on","2026-08-11 15:10:19","by SPEC CPU2026 CSV","formatter (ea367760)."
+"Originally published on ",2026-05-05.

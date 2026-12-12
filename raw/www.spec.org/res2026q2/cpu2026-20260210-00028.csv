@@ -1,0 +1,793 @@
+valid,1
+
+"SPEC CPU2026 Integer Rate Result"
+
+"Full Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+706.stockfish_r,256,212.577474,1517.376256,1,S,256,212.577474,1517.376256,1,S,"refrate(ref) iteration #1"
+706.stockfish_r,256,213.153044,1513.278976,0,S,256,213.153044,1513.278976,0,S,"refrate(ref) iteration #2"
+706.stockfish_r,256,211.158472,1527.572992,0,S,256,211.158472,1527.572992,0,S,"refrate(ref) iteration #3"
+707.ntest_r,256,225.790815,671.205376,0,S,256,225.790815,671.205376,0,S,"refrate(ref) iteration #1"
+707.ntest_r,256,226.97417,667.705856,1,S,256,226.97417,667.705856,1,S,"refrate(ref) iteration #2"
+707.ntest_r,256,227.03806,667.517952,0,S,256,227.03806,667.517952,0,S,"refrate(ref) iteration #3"
+708.sqlite_r,256,296.10856,456.48128,0,S,256,296.10856,456.48128,0,S,"refrate(ref) iteration #1"
+708.sqlite_r,256,296.415068,456.009216,1,S,256,296.415068,456.009216,1,S,"refrate(ref) iteration #2"
+708.sqlite_r,256,296.594888,455.732736,0,S,256,296.594888,455.732736,0,S,"refrate(ref) iteration #3"
+710.omnetpp_r,256,209.156418,594.84672,0,S,256,209.156418,594.84672,0,S,"refrate(ref) iteration #1"
+710.omnetpp_r,256,208.377569,597.07008,0,S,256,208.377569,597.07008,0,S,"refrate(ref) iteration #2"
+710.omnetpp_r,256,209.06212,595.115008,1,S,256,209.06212,595.115008,1,S,"refrate(ref) iteration #3"
+714.cpython_r,256,164.35483,746.093056,0,S,256,164.35483,746.093056,0,S,"refrate(ref) iteration #1"
+714.cpython_r,256,165.767974,739.732736,0,S,256,165.767974,739.732736,0,S,"refrate(ref) iteration #2"
+714.cpython_r,256,164.506466,745.40544,1,S,256,164.506466,745.40544,1,S,"refrate(ref) iteration #3"
+721.gcc_r,256,374.478996,468.960768,1,S,256,374.478996,468.960768,1,S,"refrate(ref) iteration #1"
+721.gcc_r,256,374.386733,469.07648,0,S,256,374.386733,469.07648,0,S,"refrate(ref) iteration #2"
+721.gcc_r,256,374.623594,468.779776,0,S,256,374.623594,468.779776,0,S,"refrate(ref) iteration #3"
+723.llvm_r,256,218.58386,593.785856,1,S,256,218.58386,593.785856,1,S,"refrate(ref) iteration #1"
+723.llvm_r,256,217.905535,595.634176,0,S,256,217.905535,595.634176,0,S,"refrate(ref) iteration #2"
+723.llvm_r,256,219.081744,592.43648,0,S,256,219.081744,592.43648,0,S,"refrate(ref) iteration #3"
+727.cppcheck_r,256,162.957504,563.975168,0,S,256,162.957504,563.975168,0,S,"refrate(ref) iteration #1"
+727.cppcheck_r,256,162.970945,563.928832,0,S,256,162.970945,563.928832,0,S,"refrate(ref) iteration #2"
+727.cppcheck_r,256,162.959293,563.969024,1,S,256,162.959293,563.969024,1,S,"refrate(ref) iteration #3"
+729.abc_r,256,234.854574,500.326656,0,S,256,234.854574,500.326656,0,S,"refrate(ref) iteration #1"
+729.abc_r,256,235.054491,499.901184,1,S,256,235.054491,499.901184,1,S,"refrate(ref) iteration #2"
+729.abc_r,256,235.316982,499.34336,0,S,256,235.316982,499.34336,0,S,"refrate(ref) iteration #3"
+734.vpr_r,256,221.470868,532.873728,0,S,256,221.470868,532.873728,0,S,"refrate(ref) iteration #1"
+734.vpr_r,256,221.6498,532.443648,1,S,256,221.6498,532.443648,1,S,"refrate(ref) iteration #2"
+734.vpr_r,256,222.466433,530.489088,0,S,256,222.466433,530.489088,0,S,"refrate(ref) iteration #3"
+735.gem5_r,256,165.557541,753.0432,0,S,256,165.557541,753.0432,0,S,"refrate(ref) iteration #1"
+735.gem5_r,256,166.534496,748.625664,0,S,256,166.534496,748.625664,0,S,"refrate(ref) iteration #2"
+735.gem5_r,256,165.665066,752.554496,1,S,256,165.665066,752.554496,1,S,"refrate(ref) iteration #3"
+750.sealcrypto_r,256,230.077171,596.391168,0,S,256,230.077171,596.391168,0,S,"refrate(ref) iteration #1"
+750.sealcrypto_r,256,228.555567,600.361728,1,S,256,228.555567,600.361728,1,S,"refrate(ref) iteration #2"
+750.sealcrypto_r,256,228.53146,600.42496,0,S,256,228.53146,600.42496,0,S,"refrate(ref) iteration #3"
+753.ns3_r,256,154.842607,1013.467904,1,S,256,154.842607,1013.467904,1,S,"refrate(ref) iteration #1"
+753.ns3_r,256,155.270001,1010.678272,0,S,256,155.270001,1010.678272,0,S,"refrate(ref) iteration #2"
+753.ns3_r,256,154.780872,1013.872128,0,S,256,154.780872,1013.872128,0,S,"refrate(ref) iteration #3"
+777.zstd_r,256,413.863873,398.353152,0,S,256,413.863873,398.353152,0,S,"refrate(ref) iteration #1"
+777.zstd_r,256,414.084477,398.140928,1,S,256,414.084477,398.140928,1,S,"refrate(ref) iteration #2"
+777.zstd_r,256,415.272247,397.00224,0,S,256,415.272247,397.00224,0,S,"refrate(ref) iteration #3"
+
+"Selected Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+706.stockfish_r,256,212.577474,1517.376256,1,S,256,212.577474,1517.376256,1,S,"SelectedIteration (base #1; peak #1)"
+707.ntest_r,256,226.97417,667.705856,1,S,256,226.97417,667.705856,1,S,"SelectedIteration (base #2; peak #2)"
+708.sqlite_r,256,296.415068,456.009216,1,S,256,296.415068,456.009216,1,S,"SelectedIteration (base #2; peak #2)"
+710.omnetpp_r,256,209.06212,595.115008,1,S,256,209.06212,595.115008,1,S,"SelectedIteration (base #3; peak #3)"
+714.cpython_r,256,164.506466,745.40544,1,S,256,164.506466,745.40544,1,S,"SelectedIteration (base #3; peak #3)"
+721.gcc_r,256,374.478996,468.960768,1,S,256,374.478996,468.960768,1,S,"SelectedIteration (base #1; peak #1)"
+723.llvm_r,256,218.58386,593.785856,1,S,256,218.58386,593.785856,1,S,"SelectedIteration (base #1; peak #1)"
+727.cppcheck_r,256,162.959293,563.969024,1,S,256,162.959293,563.969024,1,S,"SelectedIteration (base #3; peak #3)"
+729.abc_r,256,235.054491,499.901184,1,S,256,235.054491,499.901184,1,S,"SelectedIteration (base #2; peak #2)"
+734.vpr_r,256,221.6498,532.443648,1,S,256,221.6498,532.443648,1,S,"SelectedIteration (base #2; peak #2)"
+735.gem5_r,256,165.665066,752.554496,1,S,256,165.665066,752.554496,1,S,"SelectedIteration (base #3; peak #3)"
+750.sealcrypto_r,256,228.555567,600.361728,1,S,256,228.555567,600.361728,1,S,"SelectedIteration (base #2; peak #2)"
+753.ns3_r,256,154.842607,1013.467904,1,S,256,154.842607,1013.467904,1,S,"SelectedIteration (base #1; peak #1)"
+777.zstd_r,256,414.084477,398.140928,1,S,256,414.084477,398.140928,1,S,"SelectedIteration (base #2; peak #2)"
+
+SPECrate2026_int_base,630.295901,,630.295901
+SPECrate2026_int_peak,630.295901,,,,,,,630.295901
+
+"Run number:",002.0
+"runcpu command:","/home/cpu2026.902/bin/harness/runcpu --configfile amd_rate_aocc510_znver5_A1.cfg --tune base --reportable --iterations 3 --nopower --runmode rate --tune base --size test:train:refrate intrate"
+"output root:","not used"
+
+"Hardware Vendor:","Cisco Systems"
+"Hardware Model:","Cisco UCS X215c M8 (AMD EPYC 9575F 3.30 GHz Processor)"
+"Date tested:",Feb-2026
+"CPU2026 License:",9019
+"Test sponsor:","Cisco Systems"
+"Tested by:","Cisco Systems"
+"Hardware avail:",Feb-2025
+"Software avail:",Jan-2026
+
+
+HARDWARE
+
+"CPU Name","AMD EPYC 9575F"
+"  Max MHz",5000
+"  Nominal",3300
+Enabled,"128 cores, 2 chips, 2 threads/core"
+Orderable,"1,2 chips"
+"Cache L1","32 KB I + 48 KB D on chip per core"
+"  L2","1 MB I+D on chip per core"
+"  L3","256 MB I+D on chip per chip, 32 MB shared / 8"
+,cores
+"  Other",None
+Memory,"1536 GB (24 x 64 GB 2Rx4 PC5-6400B-R, running at"
+,5600)
+Storage,"960 GB  M.2 SATA SSD"
+Cooling,Air
+Other,None
+
+SOFTWARE
+
+OS,"SUSE Linux Enterprise Server 15 SP6"
+,"kernel version"
+,6.4.0-150600.21-default
+Compiler,"C/C++/Fortran: Version 5.1.0 of AOCC"
+"Compiler Category",Vendor
+Firmware,"Version 4.3.6a released Mar-2025"
+"File System",xfs
+"System State","Run level 3 (multi-user)"
+"Base Pointers",64-bit
+"Peak Pointers",64-bit
+Other,None
+"Power Management","BIOS and OS set to prefer performance at the cost"
+,"of additional power usage"
+
+"Compiler Notes"
+
+"The AMD64 AOCC Compiler Suite is available at"
+http://developer.amd.com/amd-aocc/
+
+
+"Submit Notes"
+
+"The config file option 'submit' was used."
+"'numactl' was used to bind copies to the cores."
+"See the configuration file for details."
+
+
+"Operating System Notes"
+
+"'ulimit -s unlimited' was used to set environment stack size limit"
+"'ulimit -l 2097152' was used to set environment locked pages in memory limit"
+
+"runcpu command invoked through numactl i.e.:"
+"numactl --interleave=all runcpu <etc>"
+
+"To limit dirty cache to 8% of memory, 'sysctl -w vm.dirty_ratio=8' run as root."
+"To limit swap usage to minimum necessary, 'sysctl -w vm.swappiness=1' run as root."
+"To free node-local memory and avoid remote memory usage,"
+"'sysctl -w vm.zone_reclaim_mode=1' run as root."
+"To clear filesystem caches, 'sync; sysctl -w vm.drop_caches=3' run as root."
+"To disable address space layout randomization (ASLR) to reduce run-to-run"
+"variability, 'sysctl -w kernel.randomize_va_space=0' run as root."
+"To enable Transparent Hugepages (THP) for all allocations,"
+"'echo always > /sys/kernel/mm/transparent_hugepage/enabled' and"
+"'echo always > /sys/kernel/mm/transparent_hugepage/defrag' run as root."
+
+
+"Environment Variables Notes"
+
+"Environment variables set by runcpu before the start of the run:"
+"LD_LIBRARY_PATH ="
+"     ""/home/cpu2026.902/amd_rate_aocc510_znver5_A_lib/lib:/home/cpu2026.902/a"
+"     md_rate_aocc510_znver5_A_lib/lib32:"""
+"MALLOC_CONF = ""retain:true"""
+
+
+"General Notes"
+
+"Binaries were compiled on a system with 2x AMD EPYC Venice256 CPU + 2TiB Memory using Ubuntu 24.04"
+
+"Platform Notes"
+
+
+" BIOS Settings:"
+" NUMA nodes per socket set to NPS2"
+" Determinism Slider set to Powerbled"
+" Enhanced CPU Performance set to Auto"
+
+" Sysinfo program /home/cpu2026.902/bin/sysinfo"
+" Rev: 069f95da7e7f5d81b2ce48a82150e54f"
+" running on sles15sp6nvme Tue Feb  3 19:52:57 2026"
+
+" SUT (System Under Test) info as seen by some common utilities."
+
+" ------------------------------------------------------------"
+" Table of contents"
+" ------------------------------------------------------------"
+"  1. uname -srvm"
+"  2. w"
+"  3. Username"
+"  4. ulimit -a"
+"  5. sysinfo process ancestry"
+"  6. /proc/cpuinfo"
+"  7. lscpu"
+"  8. numactl --hardware"
+"  9. /proc/meminfo"
+" 10. who -r"
+" 11. Systemd service manager version: systemd 254 (254.10+suse.84.ge8d77af424)"
+" 12. Failed units, from systemctl list-units --state=failed"
+" 13. Services, from systemctl list-unit-files"
+" 14. Linux kernel boot-time arguments, from /proc/cmdline"
+" 15. cpupower frequency-info"
+" 16. tuned-adm active"
+" 17. sysctl"
+" 18. /sys/kernel/mm/transparent_hugepage"
+" 19. /sys/kernel/mm/transparent_hugepage/khugepaged"
+" 20. OS release"
+" 21. Disk information"
+" 22. /sys/devices/virtual/dmi/id"
+" 23. dmidecode"
+" 24. BIOS"
+" ------------------------------------------------------------"
+
+" ------------------------------------------------------------"
+" 1. uname -srvm"
+"   Linux 6.4.0-150600.21-default #1 SMP PREEMPT_DYNAMIC Thu May 16 11:09:22 UTC 2024 (36c1e09) x86_64"
+
+" ------------------------------------------------------------"
+" 2. w"
+"    19:52:57 up 1 min,  1 user,  load average: 0.47, 0.22, 0.08"
+"   USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT"
+"   root     tty2     -                19:52   17.00s  1.07s  0.12s /bin/bash ./amd_rate_aocc510_znver5_A1.sh"
+
+" ------------------------------------------------------------"
+" 3. Username"
+"   From environment variable $USER:  root"
+
+" ------------------------------------------------------------"
+" 4. ulimit -a"
+"   core file size          (blocks, -c) unlimited"
+"   data seg size           (kbytes, -d) unlimited"
+"   scheduling priority             (-e) 0"
+"   file size               (blocks, -f) unlimited"
+"   pending signals                 (-i) 6190375"
+"   max locked memory       (kbytes, -l) 2097152"
+"   max memory size         (kbytes, -m) unlimited"
+"   open files                      (-n) 1024"
+"   pipe size            (512 bytes, -p) 8"
+"   POSIX message queues     (bytes, -q) 819200"
+"   real-time priority              (-r) 0"
+"   stack size              (kbytes, -s) unlimited"
+"   cpu time               (seconds, -t) unlimited"
+"   max user processes              (-u) 6190375"
+"   virtual memory          (kbytes, -v) unlimited"
+"   file locks                      (-x) unlimited"
+
+" ------------------------------------------------------------"
+" 5. sysinfo process ancestry"
+"  /usr/lib/systemd/systemd --switched-root --system --deserialize=42"
+"  login -- root"
+"  -bash"
+"  python3 ./run_amd_rate_aocc510_znver5_A1.py"
+"  /bin/bash ./amd_rate_aocc510_znver5_A1.sh"
+"  runcpu --config amd_rate_aocc510_znver5_A1.cfg --tune base --reportable --iterations 3 intrate"
+"  runcpu --configfile amd_rate_aocc510_znver5_A1.cfg --tune base --reportable --iterations 3 --nopower"
+"    --runmode rate --tune base --size test:train:refrate intrate --nopreenv --note-preenv --logfile"
+"    $SPEC/tmp/CPU2026.002/templogs/preenv.intrate.002.0.log --lognum 002.0 --from_runcpu 2"
+"  specperl $SPEC/bin/sysinfo"
+" $SPEC = /home/cpu2026.902"
+
+" ------------------------------------------------------------"
+" 6. /proc/cpuinfo"
+"     model name      : AMD EPYC 9575F 64-Core Processor"
+"     vendor_id       : AuthenticAMD"
+"     cpu family      : 26"
+"     model           : 2"
+"     stepping        : 1"
+"     microcode       : 0xb00211e"
+"     bugs            : sysret_ss_attrs spectre_v1 spectre_v2 spec_store_bypass"
+"     TLB size        : 192 4K pages"
+"     cpu cores       : 64"
+"     siblings        : 128"
+"     2 physical ids (chips)"
+"     256 processors (hardware threads)"
+"     physical id 0: core ids 0-63"
+"     physical id 1: core ids 0-63"
+"     physical id 0: apicids 0-127"
+"     physical id 1: apicids 128-255"
+"   Caution: /proc/cpuinfo data regarding chips, cores, and threads is not necessarily reliable, especially for"
+"   virtualized systems.  Use the above data carefully."
+
+" ------------------------------------------------------------"
+" 7. lscpu"
+
+" From lscpu from util-linux 2.39.3:"
+"   Architecture:                         x86_64"
+"   CPU op-mode(s):                       32-bit, 64-bit"
+"   Address sizes:                        52 bits physical, 57 bits virtual"
+"   Byte Order:                           Little Endian"
+"   CPU(s):                               256"
+"   On-line CPU(s) list:                  0-255"
+"   Vendor ID:                            AuthenticAMD"
+"   BIOS Vendor ID:                       Advanced Micro Devices, Inc."
+"   Model name:                           AMD EPYC 9575F 64-Core Processor"
+"   BIOS Model name:                      AMD EPYC 9575F 64-Core Processor                Unknown CPU @ 3.3GHz"
+"   BIOS CPU family:                      107"
+"   CPU family:                           26"
+"   Model:                                2"
+"   Thread(s) per core:                   2"
+"   Core(s) per socket:                   64"
+"   Socket(s):                            2"
+"   Stepping:                             1"
+"   Frequency boost:                      enabled"
+"   CPU(s) scaling MHz:                   66%"
+"   CPU max MHz:                          5008.0068"
+"   CPU min MHz:                          1500.0000"
+"   BogoMIPS:                             6590.79"
+"   Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat"
+"                                         pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb"
+"                                         rdtscp lm constant_tsc rep_good amd_lbr_v2 nopl nonstop_tsc cpuid"
+"                                         extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 pcid"
+"                                         sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand lahf_lm"
+"                                         cmp_legacy svm extapic cr8_legacy abm sse4a misalignsse 3dnowprefetch"
+"                                         osvw ibs skinit wdt tce topoext perfctr_core perfctr_nb bpext"
+"                                         perfctr_llc mwaitx cpb cat_l3 cdp_l3 hw_pstate ssbd mba perfmon_v2"
+"                                         ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2"
+"                                         smep bmi2 erms invpcid cqm rdt_a avx512f avx512dq rdseed adx smap"
+"                                         avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt"
+"                                         xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total"
+"                                         cqm_mbm_local user_shstk avx_vnni avx512_bf16 clzero irperf"
+"                                         xsaveerptr rdpru wbnoinvd amd_ppin cppc arat npt lbrv svm_lock"
+"                                         nrip_save tsc_scale vmcb_clean flushbyasid decodeassists pausefilter"
+"                                         pfthreshold avic v_vmsave_vmload vgif x2avic v_spec_ctrl vnmi"
+"                                         avx512vbmi umip pku ospke avx512_vbmi2 gfni vaes vpclmulqdq"
+"                                         avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid bus_lock_detect"
+"                                         movdiri movdir64b overflow_recov succor smca fsrm avx512_vp2intersect"
+"                                         flush_l1d debug_swap"
+"   Virtualization:                       AMD-V"
+"   L1d cache:                            6 MiB (128 instances)"
+"   L1i cache:                            4 MiB (128 instances)"
+"   L2 cache:                             128 MiB (128 instances)"
+"   L3 cache:                             512 MiB (16 instances)"
+"   NUMA node(s):                         8"
+"   NUMA node0 CPU(s):                    0-15,128-143"
+"   NUMA node1 CPU(s):                    16-31,144-159"
+"   NUMA node2 CPU(s):                    32-47,160-175"
+"   NUMA node3 CPU(s):                    48-63,176-191"
+"   NUMA node4 CPU(s):                    64-79,192-207"
+"   NUMA node5 CPU(s):                    80-95,208-223"
+"   NUMA node6 CPU(s):                    96-111,224-239"
+"   NUMA node7 CPU(s):                    112-127,240-255"
+"   Vulnerability Gather data sampling:   Not affected"
+"   Vulnerability Itlb multihit:          Not affected"
+"   Vulnerability L1tf:                   Not affected"
+"   Vulnerability Mds:                    Not affected"
+"   Vulnerability Meltdown:               Not affected"
+"   Vulnerability Mmio stale data:        Not affected"
+"   Vulnerability Reg file data sampling: Not affected"
+"   Vulnerability Retbleed:               Not affected"
+"   Vulnerability Spec rstack overflow:   Not affected"
+"   Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl"
+"   Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization"
+"   Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; STIBP"
+"                                         always-on; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected"
+"   Vulnerability Srbds:                  Not affected"
+"   Vulnerability Tsx async abort:        Not affected"
+
+" From lscpu --cache:"
+"      NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE"
+"      L1d       48K       6M   12 Data            1    64        1             64"
+"      L1i       32K       4M    8 Instruction     1    64        1             64"
+"      L2         1M     128M   16 Unified         2  1024        1             64"
+"      L3        32M     512M   16 Unified         3 32768        1             64"
+
+" ------------------------------------------------------------"
+" 8. numactl --hardware"
+" NOTE: a numactl 'node' might or might not correspond to a physical chip."
+"   available: 8 nodes (0-7)"
+"   node 0 cpus: 0-15,128-143"
+"   node 0 size: 193112 MB"
+"   node 0 free: 192497 MB"
+"   node 1 cpus: 16-31,144-159"
+"   node 1 size: 193527 MB"
+"   node 1 free: 193013 MB"
+"   node 2 cpus: 32-47,160-175"
+"   node 2 size: 193527 MB"
+"   node 2 free: 192964 MB"
+"   node 3 cpus: 48-63,176-191"
+"   node 3 size: 193527 MB"
+"   node 3 free: 193066 MB"
+"   node 4 cpus: 64-79,192-207"
+"   node 4 size: 193527 MB"
+"   node 4 free: 192959 MB"
+"   node 5 cpus: 80-95,208-223"
+"   node 5 size: 193488 MB"
+"   node 5 free: 192953 MB"
+"   node 6 cpus: 96-111,224-239"
+"   node 6 size: 193527 MB"
+"   node 6 free: 193061 MB"
+"   node 7 cpus: 112-127,240-255"
+"   node 7 size: 193391 MB"
+"   node 7 free: 192863 MB"
+"   node distances:"
+"   node   0   1   2   3   4   5   6   7"
+"     0:  10  12  12  12  32  32  32  32"
+"     1:  12  10  12  12  32  32  32  32"
+"     2:  12  12  10  12  32  32  32  32"
+"     3:  12  12  12  10  32  32  32  32"
+"     4:  32  32  32  32  10  12  12  12"
+"     5:  32  32  32  32  12  10  12  12"
+"     6:  32  32  32  32  12  12  10  12"
+"     7:  32  32  32  32  12  12  12  10"
+
+" ------------------------------------------------------------"
+" 9. /proc/meminfo"
+"    MemTotal:       1584773132 kB"
+
+" ------------------------------------------------------------"
+" 10. who -r"
+"   run-level 3 Feb 3 19:52 last=5"
+
+" ------------------------------------------------------------"
+" 11. Systemd service manager version: systemd 254 (254.10+suse.84.ge8d77af424)"
+"   Default Target  Status"
+"   graphical       degraded"
+
+" ------------------------------------------------------------"
+" 12. Failed units, from systemctl list-units --state=failed"
+"     UNIT            LOAD   ACTIVE SUB    DESCRIPTION"
+"   * udisks2.service loaded failed failed Disk Manager"
+
+" ------------------------------------------------------------"
+" 13. Services, from systemctl list-unit-files"
+"   STATE            UNIT FILES"
+"   enabled          YaST2-Firstboot YaST2-Second-Stage apparmor appstream-sync-cache auditd bluetooth cron"
+"                    display-manager getty@ irqbalance issue-generator kbdsettings klog lvm2-monitor nscd"
+"                    nvmefc-boot-connections nvmf-autoconnect postfix purge-kernels rollback rsyslog smartd"
+"                    sshd systemd-pstore wicked wickedd-auto4 wickedd-dhcp4 wickedd-dhcp6 wickedd-nanny"
+"   enabled-runtime  systemd-remount-fs"
+"   disabled         accounts-daemon autofs autoyast-initscripts blk-availability bluetooth-mesh boot-sysctl"
+"                    ca-certificates chrony-wait chronyd console-getty cups cups-browsed debug-shell ebtables"
+"                    exchange-bmc-os-info firewalld fsidd gpm grub2-once haveged hwloc-dump-hwdata ipmi ipmievd"
+"                    issue-add-ssh-keys kexec-load lunmask man-db-create multipathd nfs nfs-blkmap nmb"
+"                    ostree-remount rpcbind rpmconfigcheck rsyncd rtkit-daemon serial-getty@"
+"                    smartd_generate_opts smb snmpd snmptrapd speech-dispatcherd systemd-boot-check-no-failures"
+"                    systemd-confext systemd-network-generator systemd-sysext systemd-time-wait-sync"
+"                    systemd-timesyncd tuned udisks2 update-system-flatpaks upower vncserver@"
+"   indirect         systemd-userdbd wickedd"
+
+" ------------------------------------------------------------"
+" 14. Linux kernel boot-time arguments, from /proc/cmdline"
+"   BOOT_IMAGE=(hd2,gpt12)/boot/vmlinuz-6.4.0-150600.21-default"
+"   root=UUID=deb13dd2-1372-4d2b-ac60-6c702361c648"
+"   splash=silent"
+"   mitigations=auto"
+"   quiet"
+
+" ------------------------------------------------------------"
+" 15. cpupower frequency-info"
+"   analyzing CPU 123:"
+"     current policy: frequency should be within 1.50 GHz and 3.30 GHz."
+"                     The governor ""performance"" may decide which speed to use"
+"                     within this range."
+"     boost state support:"
+"       Supported: yes"
+"       Active: yes"
+
+" ------------------------------------------------------------"
+" 16. tuned-adm active"
+"   No current active profile."
+
+" ------------------------------------------------------------"
+" 17. sysctl"
+"   kernel.numa_balancing               1"
+"   kernel.randomize_va_space           0"
+"   vm.compaction_proactiveness        20"
+"   vm.dirty_background_bytes           0"
+"   vm.dirty_background_ratio          10"
+"   vm.dirty_bytes                      0"
+"   vm.dirty_expire_centisecs        3000"
+"   vm.dirty_ratio                      8"
+"   vm.dirty_writeback_centisecs      500"
+"   vm.dirtytime_expire_seconds     43200"
+"   vm.extfrag_threshold              500"
+"   vm.min_unmapped_ratio               1"
+"   vm.nr_hugepages                     0"
+"   vm.nr_hugepages_mempolicy           0"
+"   vm.nr_overcommit_hugepages          0"
+"   vm.swappiness                       1"
+"   vm.watermark_boost_factor       15000"
+"   vm.watermark_scale_factor          10"
+"   vm.zone_reclaim_mode                1"
+
+" ------------------------------------------------------------"
+" 18. /sys/kernel/mm/transparent_hugepage"
+"   defrag          [always] defer defer+madvise madvise never"
+"   enabled         [always] madvise never"
+"   hpage_pmd_size  2097152"
+"   shmem_enabled   always within_size advise [never] deny force"
+
+" ------------------------------------------------------------"
+" 19. /sys/kernel/mm/transparent_hugepage/khugepaged"
+"   alloc_sleep_millisecs   60000"
+"   defrag                      1"
+"   max_ptes_none             511"
+"   max_ptes_shared           256"
+"   max_ptes_swap              64"
+"   pages_to_scan            4096"
+"   scan_sleep_millisecs    10000"
+
+" ------------------------------------------------------------"
+" 20. OS release"
+"   From /etc/*-release /etc/*-version"
+"   os-release SUSE Linux Enterprise Server 15 SP6"
+
+" ------------------------------------------------------------"
+" 21. Disk information"
+" SPEC is set to: /home/cpu2026.902"
+"   Filesystem      Type  Size  Used Avail Use% Mounted on"
+"   /dev/nvme0n1p26 xfs   731G  114G  618G  16% /home"
+
+" ------------------------------------------------------------"
+" 22. /sys/devices/virtual/dmi/id"
+"     Vendor:         Cisco Systems Inc"
+"     Product:        UCSX-215C-M8"
+"     Product Family: Cisco UCS Rack Server"
+"     Serial:         FCH282172BL"
+
+" ------------------------------------------------------------"
+" 23. dmidecode"
+"   Additional information from dmidecode 3.4 follows.  WARNING: Use caution when you interpret this section."
+"   The 'dmidecode' program reads system data which is ""intended to allow hardware to be accurately"
+"   determined"", but the intent may not be met, as there are frequent changes to hardware, firmware, and the"
+"   ""DMTF SMBIOS"" standard."
+"   Memory:"
+"     24x 0xAD00 HMCG94AGBRA181N 64 GB 2 rank 5600"
+
+
+" ------------------------------------------------------------"
+" 24. BIOS"
+" (This section combines info from /sys/devices and dmidecode.)"
+"    BIOS Vendor:       Cisco Systems, Inc."
+"    BIOS Version:      X215M8.4.3.6a.0.0317251004"
+"    BIOS Date:         03/17/2025"
+"    BIOS Revision:     5.35"
+
+"Compiler Version Notes"
+
+==============================================================================
+"C      | 708.sqlite_r(base) 714.cpython_r(base) 777.zstd_r(base)"
+------------------------------------------------------------------------------
+"AMD clang version 17.0.6 (CLANG: AOCC_5.1.0-Build#1994 2025_12_23)"
+"Target: x86_64-unknown-linux-gnu"
+"Thread model: posix"
+"InstalledDir: /opt/AMD/aocc/aocc-compiler-5.1.0/bin"
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++    | 706.stockfish_r(base) 707.ntest_r(base) 727.cppcheck_r(base)"
+"       | 753.ns3_r(base)"
+------------------------------------------------------------------------------
+"AMD clang version 17.0.6 (CLANG: AOCC_5.1.0-Build#1994 2025_12_23)"
+"Target: x86_64-unknown-linux-gnu"
+"Thread model: posix"
+"InstalledDir: /opt/AMD/aocc/aocc-compiler-5.1.0/bin"
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C | 710.omnetpp_r(base) 721.gcc_r(base) 723.llvm_r(base) 729.abc_r(base)"
+"       | 734.vpr_r(base) 735.gem5_r(base) 750.sealcrypto_r(base)"
+------------------------------------------------------------------------------
+"AMD clang version 17.0.6 (CLANG: AOCC_5.1.0-Build#1994 2025_12_23)"
+"Target: x86_64-unknown-linux-gnu"
+"Thread model: posix"
+"InstalledDir: /opt/AMD/aocc/aocc-compiler-5.1.0/bin"
+------------------------------------------------------------------------------
+
+"Base Runtime Environment"
+706.stockfish_r," No flags used"
+707.ntest_r," No flags used"
+708.sqlite_r," No flags used"
+710.omnetpp_r," No flags used"
+714.cpython_r," No flags used"
+721.gcc_r," No flags used"
+723.llvm_r," No flags used"
+727.cppcheck_r," No flags used"
+729.abc_r," No flags used"
+734.vpr_r," No flags used"
+735.gem5_r," No flags used"
+750.sealcrypto_r," No flags used"
+753.ns3_r," No flags used"
+777.zstd_r," No flags used"
+
+"Base Compiler Invocation"
+706.stockfish_r," clang++"," clang++"
+707.ntest_r," clang++"," clang++"
+708.sqlite_r," clang"," clang"
+710.omnetpp_r," clang++"," clang"," clang++"
+714.cpython_r," clang"," clang"
+721.gcc_r," clang++"," clang"," clang++"
+723.llvm_r," clang++"," clang"," clang++"
+727.cppcheck_r," clang++"," clang++"
+729.abc_r," clang++"," clang"," clang++"
+734.vpr_r," clang++"," clang"," clang++"
+735.gem5_r," clang++"," clang"," clang++"
+750.sealcrypto_r," clang++"," clang"," clang++"
+753.ns3_r," clang++"," clang++"
+777.zstd_r," clang"," clang"
+
+"Base Portability Flags"
+706.stockfish_r," -DSPEC_LP64"
+707.ntest_r," -DSPEC_LP64"
+708.sqlite_r," -DSPEC_LP64"
+710.omnetpp_r," -DSPEC_LP64"
+714.cpython_r," -DSPEC_LP64"
+721.gcc_r," -DSPEC_LP64"
+723.llvm_r," -DSPEC_LP64"
+727.cppcheck_r," -DSPEC_LP64"
+729.abc_r," -DSPEC_LP64"
+734.vpr_r," -DSPEC_LP64"
+735.gem5_r," -DSPEC_LP64"
+750.sealcrypto_r," -DSPEC_LP64"
+753.ns3_r," -DSPEC_LP64"
+777.zstd_r," -DSPEC_LP64"
+
+"Base Optimization Flags"
+706.stockfish_r," -m64"," -std=c++17"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+707.ntest_r," -m64"," -std=c++17"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+708.sqlite_r," -m64"," -std=c18"," -m64"," -std=c18"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -Wl,-mllvm -Wl,-ldist-scalar-expand"," -fenable-aggressive-gather"," -Wl,-mllvm -Wl,-extra-inliner"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -lamdlibm"," -lflang"," -lamdalloc"
+710.omnetpp_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+714.cpython_r," -m64"," -std=c18"," -m64"," -std=c18"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -Wl,-mllvm -Wl,-ldist-scalar-expand"," -fenable-aggressive-gather"," -Wl,-mllvm -Wl,-extra-inliner"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -lamdlibm"," -lflang"," -lamdalloc"
+721.gcc_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+723.llvm_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+727.cppcheck_r," -m64"," -std=c++17"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+729.abc_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+734.vpr_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+735.gem5_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+750.sealcrypto_r," -m64"," -std=c++17"," -m64"," -std=c18"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+753.ns3_r," -m64"," -std=c++17"," -m64"," -std=c++17"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -flto"," -mllvm -unroll-threshold=100"," -mllvm -loop-unswitch-threshold=200000"," -mllvm -reduce-array-computations=3"," -zopt"," -fno-PIE"," -no-pie"," -fvirtual-function-elimination"," -fvisibility=hidden"," -lamdlibm"," -lflang"," -lamdalloc"
+777.zstd_r," -m64"," -std=c18"," -m64"," -std=c18"," -Wl,-mllvm -Wl,-align-all-nofallthru-blocks=6"," -Wl,-mllvm -Wl,-reduce-array-computations=3"," -Wl,-mllvm -Wl,-ldist-scalar-expand"," -fenable-aggressive-gather"," -Wl,-mllvm -Wl,-extra-inliner"," -O3"," -march=znver5"," -fveclib=AMDLIBM"," -fno-PIE"," -no-pie"," -flto"," -fstruct-layout=7"," -mllvm -unroll-threshold=50"," -mllvm -inline-threshold=1000"," -fremap-arrays"," -fstrip-mining"," -mllvm -reduce-array-computations=3"," -zopt"," -lamdlibm"," -lflang"," -lamdalloc"
+
+"Base Other Flags"
+706.stockfish_r," No flags used"
+707.ntest_r," No flags used"
+708.sqlite_r," No flags used"
+710.omnetpp_r," No flags used"
+714.cpython_r," No flags used"
+721.gcc_r," No flags used"
+723.llvm_r," No flags used"
+727.cppcheck_r," No flags used"
+729.abc_r," No flags used"
+734.vpr_r," No flags used"
+735.gem5_r," No flags used"
+750.sealcrypto_r," No flags used"
+753.ns3_r," No flags used"
+777.zstd_r," No flags used"
+
+"Base Forbidden Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Base Unknown Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Runtime Environment"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Compiler Invocation"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Portability Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Optimization Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Other Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Forbidden Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+
+"Peak Unknown Flags"
+706.stockfish_r
+707.ntest_r
+708.sqlite_r
+710.omnetpp_r
+714.cpython_r
+721.gcc_r
+723.llvm_r
+727.cppcheck_r
+729.abc_r
+734.vpr_r
+735.gem5_r
+750.sealcrypto_r
+753.ns3_r
+777.zstd_r
+----------------
+"For questions about","this result, please","contact the tester.",
+"For other inquiries,","please contact",info@spec.org.,
+"Copyright 2026 Standard","Performance Evaluation",Corporation,
+"Tested with SPEC CPU2026",v0.902.0.
+"Result run on","2026-02-03 22:52:56-0500."
+"Report generated on","2026-08-11 15:16:12","by SPEC CPU2026 CSV","formatter (ea367760)."
+"Originally published on ",2026-05-05.

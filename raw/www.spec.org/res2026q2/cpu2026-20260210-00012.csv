@@ -1,0 +1,777 @@
+valid,1
+
+"SPEC CPU2026 Floating Point Speed Result"
+
+"Full Results Table"
+
+Benchmark,"Base # Threads","Base Run Time","Base Ratio","Base Selected","Base Status","Base Energy","Ref Power","Base Energy Ratio","Base Max Power","Base Avg Power","Peak # Threads","Peak Run Time","Peak Ratio","Peak Selected","Peak Status","Peak Energy","Ref Power","Peak Energy Ratio","Peak Max Power","Peak Avg Power",Description
+800.pot3d_s,192,442.756341,1.520023,0,S,134639.304893,187.5,0.937226,307.3,304.093453724605,192,442.756341,1.520023,0,S,134639.304893,187.5,0.937226,307.3,304.093453724605,"refspeed(ref) iteration #1"
+800.pot3d_s,192,440.280871,1.52857,1,S,133882.008147,187.5,0.942528,307,304.083181818182,192,440.280871,1.52857,1,S,133882.008147,187.5,0.942528,307,304.083181818182,"refspeed(ref) iteration #2"
+800.pot3d_s,192,434.741234,1.548047,0,S,132020.11919,187.5,0.95582,306.4,303.675172413793,192,434.741234,1.548047,0,S,132020.11919,187.5,0.95582,306.4,303.675172413793,"refspeed(ref) iteration #3"
+803.sph_exa_s,192,104.928841,11.798472,1,S,43009.82746,169.2,4.870273,542.9,409.895192307692,192,104.928841,11.798472,1,S,43009.82746,169.2,4.870273,542.9,409.895192307692,"refspeed(ref) iteration #1"
+803.sph_exa_s,192,105.669874,11.715733,0,S,43032.798212,169.2,4.867673,538.2,407.238095238095,192,105.669874,11.715733,0,S,43032.798212,169.2,4.867673,538.2,407.238095238095,"refspeed(ref) iteration #2"
+803.sph_exa_s,192,104.526478,11.843889,0,S,43005.409249,169.2,4.870773,527.7,411.430769230769,192,104.526478,11.843889,0,S,43005.409249,169.2,4.870773,527.7,411.430769230769,"refspeed(ref) iteration #3"
+809.cactus_s,192,190.494458,5.889935,0,S,60871.756039,180.5,3.327011,351.4,319.546073298429,192,188.741735,5.944631,0,S,60739.198608,180.5,3.334272,355.5,321.811170212766,"refspeed(ref) iteration #1"
+809.cactus_s,192,191.545851,5.857605,1,S,61447.106715,180.5,3.295859,353.4,320.795811518325,192,186.17633,6.026545,0,S,60338.046941,180.5,3.356439,354.5,324.090860215054,"refspeed(ref) iteration #2"
+809.cactus_s,192,193.261531,5.805604,0,S,61870.726507,180.5,3.273293,354.8,320.139896373057,192,187.24565,5.992129,1,S,60341.663011,180.5,3.356238,356.2,322.25935828877,"refspeed(ref) iteration #3"
+811.tealeaf_s,192,201.06001,2.770317,0,S,83394.690655,250.7,1.674446,563.4,414.775124378109,192,199.323373,2.794454,1,S,83170.431853,250.7,1.678961,580.4,417.263819095478,"refspeed(ref) iteration #1"
+811.tealeaf_s,192,219.203103,2.541022,1,S,90312.579271,250.7,1.546184,551.7,412.004109589041,192,230.076508,2.420934,0,S,94611.861553,250.7,1.475924,560.2,411.219130434782,"refspeed(ref) iteration #2"
+811.tealeaf_s,192,233.810775,2.382268,0,S,95421.574528,250.7,1.4634,550.2,408.11452991453,192,185.076625,3.009564,0,S,78055.416325,250.7,1.788984,577.3,421.746486486487,"refspeed(ref) iteration #3"
+816.nab_s,192,137.470742,8.190834,0,S,51004.454903,171.5,3.78612,394.7,371.020437956205,192,137.470742,8.190834,0,S,51004.454903,171.5,3.78612,394.7,371.020437956205,"refspeed(ref) iteration #1"
+816.nab_s,192,137.266298,8.203033,1,S,50854.858938,171.5,3.797258,395.6,370.483211678832,192,137.266298,8.203033,1,S,50854.858938,171.5,3.797258,395.6,370.483211678832,"refspeed(ref) iteration #2"
+816.nab_s,192,137.128781,8.211259,0,S,50815.522103,171.5,3.800197,394.1,370.567883211679,192,137.128781,8.211259,0,S,50815.522103,171.5,3.800197,394.1,370.567883211679,"refspeed(ref) iteration #3"
+820.cloverleaf_s,192,128.211837,6.68425,1,S,66266.989112,194.3,2.512791,550.4,516.85546875,192,126.198572,6.790885,0,S,65323.986541,194.3,2.549065,539.9,517.628571428571,"refspeed(ref) iteration #1"
+820.cloverleaf_s,192,126.907103,6.752971,0,S,65834.308767,194.3,2.529306,552.7,518.759842519685,192,127.02041,6.746947,1,S,65951.497274,194.3,2.524812,550.4,519.21968503937,"refspeed(ref) iteration #2"
+820.cloverleaf_s,192,129.399667,6.622892,0,S,66245.106268,194.3,2.513621,538.6,511.941860465116,192,127.20018,6.737412,0,S,66063.767187,194.3,2.520521,550.7,519.368503937008,"refspeed(ref) iteration #3"
+822.palm_s,192,272.14795,4.512252,1,S,91875.847213,168.9,2.257494,472.8,337.595220588235,192,269.405186,4.55819,1,S,91599.866403,168.9,2.264296,494.3,340.00780669145,"refspeed(ref) iteration #1"
+822.palm_s,192,268.973478,4.565506,0,S,90669.059621,168.9,2.287541,489.9,337.092936802974,192,264.001461,4.651489,0,S,89665.096212,168.9,2.313154,476.8,339.638636363636,"refspeed(ref) iteration #2"
+822.palm_s,192,274.384938,4.475464,0,S,92125.644198,168.9,2.251373,464.9,335.753284671533,192,273.669233,4.487169,0,S,92893.425488,168.9,2.232765,504.1,339.436861313869,"refspeed(ref) iteration #3"
+849.fotonik3d_s,192,130.831705,5.044649,0,S,62868.928728,186.7,1.959982,505.2,480.532824427481,192,130.831705,5.044649,0,S,62868.928728,186.7,1.959982,505.2,480.532824427481,"refspeed(ref) iteration #1"
+849.fotonik3d_s,192,130.785574,5.046428,1,S,62800.037873,186.7,1.962133,504.2,480.175572519084,192,130.785574,5.046428,1,S,62800.037873,186.7,1.962133,504.2,480.175572519084,"refspeed(ref) iteration #2"
+849.fotonik3d_s,192,130.717993,5.049037,0,S,63218.036879,186.7,1.949159,505.7,483.621538461538,192,130.717993,5.049037,0,S,63218.036879,186.7,1.949159,505.7,483.621538461538,"refspeed(ref) iteration #3"
+857.namd_s,192,224.991703,6.453571,0,S,87538.77184,183,3.035409,480.6,389.075555555556,192,219.560209,6.61322,0,S,86375.387244,183,3.076293,490.3,393.401826484019,"refspeed(ref) iteration #1"
+857.namd_s,192,225.719149,6.432773,0,S,87692.090026,183,3.030102,482.7,388.500888888889,192,219.136319,6.626013,1,S,86546.838535,183,3.070199,488.2,394.945205479452,"refspeed(ref) iteration #2"
+857.namd_s,192,225.55164,6.43755,1,S,87881.535125,183,3.02357,483.2,389.629333333333,192,218.292407,6.651629,0,S,86030.439477,183,3.088628,489.6,394.106422018349,"refspeed(ref) iteration #3"
+865.roms_s,192,115.502264,9.437044,0,S,63679.009499,212.4,3.635672,577,551.322608695652,192,116.780203,9.333774,0,S,63923.671016,212.4,3.621757,573.7,547.384482758621,"refspeed(ref) iteration #1"
+865.roms_s,192,116.122464,9.386642,0,S,64081.581125,212.4,3.612832,577.2,551.844827586207,192,115.888712,9.405575,0,S,64045.197358,212.4,3.614885,576.6,552.643965517241,"refspeed(ref) iteration #2"
+865.roms_s,192,116.037857,9.393486,1,S,64054.713309,212.4,3.614348,577.7,552.015652173913,192,115.935689,9.401764,1,S,63753.834938,212.4,3.631405,573.3,549.906896551724,"refspeed(ref) iteration #3"
+867.nest_s,192,184.102396,11.732601,0,S,80257.678994,179,4.817483,652.6,435.94043715847,192,161.73343,13.355309,1,S,71461.765362,179,5.410446,650.8,441.849068322981,"refspeed(ref) iteration #1"
+867.nest_s,192,172.388971,12.529804,1,S,76621.184719,179,5.046124,643.2,444.466860465116,192,160.501181,13.457845,0,S,71190.700086,179,5.431046,632.5,443.5525,"refspeed(ref) iteration #2"
+867.nest_s,192,171.064181,12.62684,0,S,75797.238113,179,5.100977,637.1,443.092397660819,192,165.668692,13.03807,0,S,73312.814042,179,5.273839,643.4,442.526666666667,"refspeed(ref) iteration #3"
+872.marian_s,192,197.273189,5.48478,0,S,64159.549799,149.1,2.514453,574.4,325.231979695432,192,197.273189,5.48478,0,S,64159.549799,149.1,2.514453,574.4,325.231979695432,"refspeed(ref) iteration #1"
+872.marian_s,192,196.241333,5.513619,0,S,63744.9921,149.1,2.530806,574.8,324.829591836735,192,196.241333,5.513619,0,S,63744.9921,149.1,2.530806,574.8,324.829591836735,"refspeed(ref) iteration #2"
+872.marian_s,192,196.96807,5.493276,1,S,63763.99093,149.1,2.530052,562.8,323.727551020408,192,196.96807,5.493276,1,S,63763.99093,149.1,2.530052,562.8,323.727551020408,"refspeed(ref) iteration #3"
+881.neutron_s,192,220.253492,3.700282,1,S,79782.322292,161.5,1.64977,553.2,362.229545454546,192,220.253492,3.700282,1,S,79782.322292,161.5,1.64977,553.2,362.229545454546,"refspeed(ref) iteration #1"
+881.neutron_s,192,221.016312,3.687511,0,S,80184.818001,161.5,1.641489,555.1,362.800452488688,192,221.016312,3.687511,0,S,80184.818001,161.5,1.641489,555.1,362.800452488688,"refspeed(ref) iteration #2"
+881.neutron_s,192,219.779818,3.708257,0,S,79886.467346,161.5,1.647619,555.9,363.484090909091,192,219.779818,3.708257,0,S,79886.467346,161.5,1.647619,555.9,363.484090909091,"refspeed(ref) iteration #3"
+
+"Selected Results Table"
+
+Benchmark,"Base # Threads","Base Run Time","Base Ratio","Base Selected","Base Status","Base Energy","Ref Power","Base Energy Ratio","Base Max Power","Base Avg Power","Peak # Threads","Peak Run Time","Peak Ratio","Peak Selected","Peak Status","Peak Energy","Ref Power","Peak Energy Ratio","Peak Max Power","Peak Avg Power",Description
+800.pot3d_s,192,440.280871,1.52857,1,S,133882.008147,187.5,0.942528,307,304.083181818182,192,440.280871,1.52857,1,S,133882.008147,187.5,0.942528,307,304.083181818182,"SelectedIteration (base #2; peak #2)"
+803.sph_exa_s,192,104.928841,11.798472,1,S,43009.82746,169.2,4.870273,542.9,409.895192307692,192,104.928841,11.798472,1,S,43009.82746,169.2,4.870273,542.9,409.895192307692,"SelectedIteration (base #1; peak #1)"
+809.cactus_s,192,191.545851,5.857605,1,S,61447.106715,180.5,3.295859,353.4,320.795811518325,192,187.24565,5.992129,1,S,60341.663011,180.5,3.356238,356.2,322.25935828877,"SelectedIteration (base #2; peak #3)"
+811.tealeaf_s,192,219.203103,2.541022,1,S,90312.579271,250.7,1.546184,551.7,412.004109589041,192,199.323373,2.794454,1,S,83170.431853,250.7,1.678961,580.4,417.263819095478,"SelectedIteration (base #2; peak #1)"
+816.nab_s,192,137.266298,8.203033,1,S,50854.858938,171.5,3.797258,395.6,370.483211678832,192,137.266298,8.203033,1,S,50854.858938,171.5,3.797258,395.6,370.483211678832,"SelectedIteration (base #2; peak #2)"
+820.cloverleaf_s,192,128.211837,6.68425,1,S,66266.989112,194.3,2.512791,550.4,516.85546875,192,127.02041,6.746947,1,S,65951.497274,194.3,2.524812,550.4,519.21968503937,"SelectedIteration (base #1; peak #2)"
+822.palm_s,192,272.14795,4.512252,1,S,91875.847213,168.9,2.257494,472.8,337.595220588235,192,269.405186,4.55819,1,S,91599.866403,168.9,2.264296,494.3,340.00780669145,"SelectedIteration (base #1; peak #1)"
+849.fotonik3d_s,192,130.785574,5.046428,1,S,62800.037873,186.7,1.962133,504.2,480.175572519084,192,130.785574,5.046428,1,S,62800.037873,186.7,1.962133,504.2,480.175572519084,"SelectedIteration (base #2; peak #2)"
+857.namd_s,192,225.55164,6.43755,1,S,87881.535125,183,3.02357,483.2,389.629333333333,192,219.136319,6.626013,1,S,86546.838535,183,3.070199,488.2,394.945205479452,"SelectedIteration (base #3; peak #2)"
+865.roms_s,192,116.037857,9.393486,1,S,64054.713309,212.4,3.614348,577.7,552.015652173913,192,115.935689,9.401764,1,S,63753.834938,212.4,3.631405,573.3,549.906896551724,"SelectedIteration (base #3; peak #3)"
+867.nest_s,192,172.388971,12.529804,1,S,76621.184719,179,5.046124,643.2,444.466860465116,192,161.73343,13.355309,1,S,71461.765362,179,5.410446,650.8,441.849068322981,"SelectedIteration (base #2; peak #1)"
+872.marian_s,192,196.96807,5.493276,1,S,63763.99093,149.1,2.530052,562.8,323.727551020408,192,196.96807,5.493276,1,S,63763.99093,149.1,2.530052,562.8,323.727551020408,"SelectedIteration (base #3; peak #3)"
+881.neutron_s,192,220.253492,3.700282,1,S,79782.322292,161.5,1.64977,553.2,362.229545454546,192,220.253492,3.700282,1,S,79782.322292,161.5,1.64977,553.2,362.229545454546,"SelectedIteration (base #1; peak #1)"
+
+SPECspeed2026_fp_base,5.586485,,5.586485
+SPECspeed2026_fp_energy_base,2.58277233963113,,,,,,,2.58277233963113
+SPECspeed2026_fp_peak,5.686544,,,,,,,,,,,,5.686544
+SPECspeed2026_fp_energy_peak,2.62241982253606,,,,,,,,,,,,,,,,,2.62241982253606
+
+"Run number:",003.0
+"runcpu command:","/home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/bin/harness/runcpu --configfile ampere_aarch64 --define numasize=192 --define gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3 --nobuild --action run --threads 192 --reportable --tune base,peak --runmode speed --tune base:peak --size refspeed fpspeed"
+"output root:","not used"
+
+"Hardware Vendor:","GIGA-BYTE TECHNOLOGY CO., LTD."
+"Hardware Model:","R2A3-T40-AAV1 (3.20 GHz AmpereOneM A192-32M)"
+"Date tested:",Feb-2026
+"CPU2026 License:",6412
+"Test sponsor:","Ampere Computing, Inc."
+"Tested by:","Ampere Computing, Inc."
+"Hardware avail:",Nov-2025
+"Software avail:",Oct-2025
+
+
+HARDWARE
+
+"CPU Name","AmpereOneM A192-32M"
+"  Max MHz",3200
+"  Nominal",3200
+Enabled,"192 cores, 1 chip"
+Orderable,"1 chip"
+"Cache L1","16 KB I + 64 KB D on chip per core"
+"  L2","2 MB I+D on chip per core"
+"  L3","64 MB I+D on chip per chip"
+"  Other",None
+Memory,"768 GB (12 x 64 GB 2Rx4 PC5-5600B-R)"
+Storage,"1 x 960 GB Samsung M.2 (MZ1L2960HCJR-00A07)"
+Cooling,Air
+Other,None
+
+SOFTWARE
+
+OS,"Fedora Linux 43 (Server Edition)"
+,6.17.5-200.64K_PS.fc42.aarch64
+Compiler,"C/C++/Fortran: Version 15.2.0 of GCC"
+"Compiler Category",Community
+Firmware,"Version 5.4.5.1 released Oct-2025"
+"File System",xfs
+"System State","Run level 3 (multi-user)"
+"Base Pointers",64-bit
+"Peak Pointers",64-bit
+Other,"Jemalloc memory allocator library v5.3.0"
+"Power Management","OS CPU governor set to ""performance"""
+
+"Compiler Notes"
+
+" Binaries were compiled on a system with 1x AmpereOneM CPU"
+" chip + 768 GB Memory using Fedora Linux 42"
+
+"Operating System Notes"
+
+" 'ulimit -s unlimited' was used to set environment stack size"
+" Set dirty_ratio=8 to limit dirty cache to 8% of memory"
+"      echo 8 | sudo tee /proc/sys/vm/dirty_ratio"
+" Set swappiness=1 to swap only if necessary"
+"      echo 1 | sudo tee /proc/sys/vm/swappiness"
+" Set zone_reclaim_mode=1 to free local node memory and avoid remote memory"
+"      echo 1 | sudo tee /proc/sys/vm/zone_reclaim_mode"
+" Set drop_caches=3 to reset caches before invoking runcpu"
+"      echo 3 | sudo tee /proc/sys/vm/drop_caches"
+" Set numa_balancing=0 to disable automatic numa balancing"
+"      echo 0 | sudo tee /proc/sys/kernel/numa_balancing"
+" Switch off all ktune and tuned settings"
+"      sudo tuned-adm off"
+" Transparent huge pages set to 'never'"
+"      sudo bash -c ""echo never > /sys/kernel/mm/transparent_hugepage/enabled"""
+
+" runcpu command invoked through numactl i.e."
+" numactl --interleave=all runcpu <etc>"
+
+"Environment Variables Notes"
+
+"Environment variables set by runcpu before the start of the run:"
+"LD_LIBRARY_PATH ="
+"     ""/home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/jem"
+"     alloc/install/lib:/home/amptest/workspace/sir2026_pkg_verify/ampere_spec"
+"     2026/spec2026/gcc/install/lib64:/home/amptest/ampere_spec2026/spec2026/j"
+"     emalloc/install/lib:/home/amptest/ampere_spec2026/spec2026/gcc/install/l"
+"     ib64"""
+"MALLOC_CONF = ""thp:never,dirty_decay_ms:-1,muzzy_decay_ms:-1,retain:true"""
+"OMP_STACKSIZE = ""120M"""
+
+
+"General Notes"
+
+" Jemalloc v5.3.0 is available via"
+" https://github.com/jemalloc/jemalloc/releases/download/5.3.0/jemalloc-5.3.0.tar.bz2"
+" It was built on Fedora Linux 42 using Version 15.2.0 of GCC"
+" The configure options are"
+" ""--with-lg-page=16"" for building libjemalloc.so, and"
+" ""--with-lg-quantum=3 --with-lg-page=16"" for building libjemalloc_ext.so"
+" Tuned MALLOC_CONF in terms of https://jemalloc.net/jemalloc.3.html"
+
+"  NA: The test sponsor attests, as of date of publication, that CVE-2017-5754 (Meltdown)"
+"  is mitigated in the system as tested and documented."
+"  Yes: The test sponsor attests, as of date of publication, that CVE-2017-5753 (Spectre variant 1)"
+"  is mitigated in the system as tested and documented."
+"  Yes: The test sponsor attests, as of date of publication, that CVE-2017-5715 (Spectre variant 2)"
+"  is mitigated in the system as tested and documented."
+
+"Platform Notes"
+
+" Note: lscpu is not able to detect the SLC."
+" SLC is defined at https://developer.arm.com/documentation/100180/0103/bry1436285730281"
+
+" Sysinfo program /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026/bin/sysinfo"
+" Rev: 069f95da7e7f5d81b2ce48a82150e54f"
+" running on ampereone Thu Feb  5 20:38:32 2026"
+
+" SUT (System Under Test) info as seen by some common utilities."
+
+" ------------------------------------------------------------"
+" Table of contents"
+" ------------------------------------------------------------"
+"  1. uname -srvm"
+"  2. w"
+"  3. Username"
+"  4. ulimit -a"
+"  5. sysinfo process ancestry"
+"  6. /proc/cpuinfo"
+"  7. lscpu"
+"  8. numactl --hardware"
+"  9. /proc/meminfo"
+" 10. Systemd service manager version: systemd 258 (258-1.fc43)"
+" 11. Services, from systemctl list-unit-files"
+" 12. Linux kernel boot-time arguments, from /proc/cmdline"
+" 13. cpupower frequency-info"
+" 14. tuned-adm active"
+" 15. sysctl"
+" 16. /sys/kernel/mm/transparent_hugepage"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+" 18. OS release"
+" 19. Disk information"
+" 20. /sys/devices/virtual/dmi/id"
+" 21. dmidecode"
+" 22. BIOS"
+" ------------------------------------------------------------"
+
+" ------------------------------------------------------------"
+" 1. uname -srvm"
+"   Linux 6.17.5-200.64K_PS.fc42.aarch64 #1 SMP PREEMPT_DYNAMIC Wed Jan 21 08:54:52 EST 2026 aarch64"
+
+" ------------------------------------------------------------"
+" 2. w"
+"    20:38:32 up  6:46,  2 users,  load average: 103.83, 40.91, 32.69"
+"   USER     TTY        LOGIN@   IDLE   JCPU   PCPU WHAT"
+"   amptest            13:52    6:46m  0.00s  0.02s sshd-session: amptest [priv]"
+"   amptest            13:52    6:46m  0.00s  0.21s /usr/lib/systemd/systemd --user"
+
+" ------------------------------------------------------------"
+" 3. Username"
+"   From environment variable $USER:  root"
+"   From the command 'logname':       amptest"
+
+" ------------------------------------------------------------"
+" 4. ulimit -a"
+"   real-time non-blocking time  (microseconds, -R) unlimited"
+"   core file size              (blocks, -c) 0"
+"   data seg size               (kbytes, -d) unlimited"
+"   scheduling priority                 (-e) 0"
+"   file size                   (blocks, -f) unlimited"
+"   pending signals                     (-i) 784608"
+"   max locked memory           (kbytes, -l) 8192"
+"   max memory size             (kbytes, -m) unlimited"
+"   open files                          (-n) 524288"
+"   pipe size                (512 bytes, -p) 8"
+"   POSIX message queues         (bytes, -q) 819200"
+"   real-time priority                  (-r) 0"
+"   stack size                  (kbytes, -s) unlimited"
+"   cpu time                   (seconds, -t) unlimited"
+"   max user processes                  (-u) 784608"
+"   virtual memory              (kbytes, -v) unlimited"
+"   file locks                          (-x) unlimited"
+
+" ------------------------------------------------------------"
+" 5. sysinfo process ancestry"
+"  /usr/lib/systemd/systemd --switched-root --system --deserialize=57"
+"  sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+"  sshd-session: amptest [priv]"
+"  sshd-session: amptest@notty"
+"  java -jar remoting.jar -workDir /home/amptest -jar-cache /home/amptest/remoting/jarCache"
+"  /bin/bash /tmp/jenkins17214592009497033566.sh"
+"  sudo -S -E UPDATE_UTIL=false /home/amptest/util/jenkins/speccpu_pkg_verify.sh"
+"    GreenSIR2026/without_report/spec2026_fpspeed_gcc15_Ofast_static_ampereonem_power_112.tgz"
+"  /bin/bash /home/amptest/util/jenkins/speccpu_pkg_verify.sh"
+"    GreenSIR2026/without_report/spec2026_fpspeed_gcc15_Ofast_static_ampereonem_power_112.tgz"
+"  /bin/bash /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/run_spec2026.sh --iterations 3"
+"    --nobuild --action run --threads 192 --reportable --tune=base,peak fpspeed"
+"  runcpu --config=ampere_aarch64 --define numasize=192 --define"
+"    gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define"
+"    llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define"
+"    jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3"
+"    --nobuild --action run --threads 192 --reportable --tune=base,peak fpspeed"
+"  runcpu --configfile ampere_aarch64 --define numasize=192 --define"
+"    gcc_dir=/home/amptest/ampere_spec2026/spec2026/gcc/install --define"
+"    llvm_dir=/home/amptest/ampere_spec2026/spec2026/llvm/install --define"
+"    jemalloc_dir=/home/amptest/ampere_spec2026/spec2026/jemalloc/install --define glibc_dir=/ --iterations 3"
+"    --nobuild --action run --threads 192 --reportable --tune base,peak --runmode speed --tune base:peak --size"
+"    refspeed fpspeed --nopreenv --note-preenv --logfile"
+"    $SPEC/tmp/CPU2026.003/templogs/preenv.fpspeed.003.0.log --lognum 003.0 --from_runcpu 2"
+"  specperl $SPEC/bin/sysinfo -f"
+" $SPEC = /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026"
+
+" ------------------------------------------------------------"
+" 6. /proc/cpuinfo"
+"     CPU implementer : 0xc0"
+"     CPU architecture: 8"
+"     CPU variant     : 0x0"
+"     CPU part        : 0xac4"
+"     CPU revision    : 0"
+"     Features        : fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt"
+"                       fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm ssbs sb"
+"                       paca pacg dcpodp flagm2 frint i8mm bf16 rng bti ecv"
+
+" ------------------------------------------------------------"
+" 7. lscpu"
+
+" From lscpu from util-linux 2.41.3:"
+"   Architecture:                            aarch64"
+"   CPU op-mode(s):                          64-bit"
+"   Byte Order:                              Little Endian"
+"   CPU(s):                                  192"
+"   On-line CPU(s) list:                     0-191"
+"   Vendor ID:                               Ampere"
+"   BIOS Vendor ID:                          Ampere (R)"
+"   Model name:                              Ampere-1a"
+"   BIOS Model name:                         AmpereOne (R) A192-32M CPU @ 3.2GHz"
+"   BIOS CPU family:                         257"
+"   Model:                                   0"
+"   Thread(s) per core:                      1"
+"   Core(s) per socket:                      192"
+"   Socket(s):                               1"
+"   Stepping:                                0x0"
+"   Frequency boost:                         disabled"
+"   CPU(s) scaling MHz:                      100%"
+"   CPU max MHz:                             3200.0000"
+"   CPU min MHz:                             1000.0000"
+"   BogoMIPS:                                2000.00"
+"   Flags:                                   fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp"
+"                                            cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512"
+"                                            asimdfhm dit uscat ilrcpc flagm ssbs sb paca pacg dcpodp flagm2"
+"                                            frint i8mm bf16 rng bti ecv"
+"   L1d cache:                               12 MiB (192 instances)"
+"   L1i cache:                               3 MiB (192 instances)"
+"   L2 cache:                                384 MiB (192 instances)"
+"   NUMA node(s):                            1"
+"   NUMA node0 CPU(s):                       0-191"
+"   Vulnerability Gather data sampling:      Not affected"
+"   Vulnerability Ghostwrite:                Not affected"
+"   Vulnerability Indirect target selection: Not affected"
+"   Vulnerability Itlb multihit:             Not affected"
+"   Vulnerability L1tf:                      Not affected"
+"   Vulnerability Mds:                       Not affected"
+"   Vulnerability Meltdown:                  Not affected"
+"   Vulnerability Mmio stale data:           Not affected"
+"   Vulnerability Old microcode:             Not affected"
+"   Vulnerability Reg file data sampling:    Not affected"
+"   Vulnerability Retbleed:                  Not affected"
+"   Vulnerability Spec rstack overflow:      Not affected"
+"   Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl"
+"   Vulnerability Spectre v1:                Mitigation; __user pointer sanitization"
+"   Vulnerability Spectre v2:                Not affected"
+"   Vulnerability Srbds:                     Not affected"
+"   Vulnerability Tsa:                       Not affected"
+"   Vulnerability Tsx async abort:           Not affected"
+"   Vulnerability Vmscape:                   Not affected"
+
+" From lscpu --cache:"
+"      NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL SETS PHY-LINE COHERENCY-SIZE"
+"      L1d       64K      12M    4 Data            1  256                      64"
+"      L1i       16K       3M    4 Instruction     1   64                      64"
+"      L2         2M     384M    8 Unified         2 4096                      64"
+
+" ------------------------------------------------------------"
+" 8. numactl --hardware"
+" NOTE: a numactl 'node' might or might not correspond to a physical chip."
+"   available: 1 nodes (0)"
+"   node 0 cpus: 0-191"
+"   node 0 size: 784583 MB"
+"   node 0 free: 774508 MB"
+"   node distances:"
+"   node     0"
+"      0:   10"
+
+" ------------------------------------------------------------"
+" 9. /proc/meminfo"
+"    MemTotal:       803413888 kB"
+
+" 'who -r' did not return a run level"
+
+" ------------------------------------------------------------"
+" 10. Systemd service manager version: systemd 258 (258-1.fc43)"
+"   Default Target  Status"
+"   multi-user      running"
+
+" ------------------------------------------------------------"
+" 11. Services, from systemctl list-unit-files"
+"   STATE            UNIT FILES"
+"   enabled          ModemManager NetworkManager NetworkManager-dispatcher abrt-journal-core abrt-oops"
+"                    abrt-vmcore abrt-xorg abrtd atd audit-rules auditd authselect-apply-changes bluetooth"
+"                    crond dbus-broker fips-crypto-policy-overlay firewalld getty@ irqbalance iscsi-onboot"
+"                    iscsi-starter lm_sensors lvm2-monitor mdmonitor multipathd rpmdb-rebuild rsyslog"
+"                    rtkit-daemon selinux-autorelabel-mark smartd sshd sssd systemd-boot-clear-sysfail"
+"                    systemd-confext systemd-resolved systemd-sysext systemd-tpm2-clear tuned udisks2 upower"
+"   enabled-runtime  systemd-remount-fs"
+"   disabled         NetworkManager-wait-online abrt-pstoreoops arp-ethers blk-availability"
+"                    canberra-system-bootup canberra-system-shutdown canberra-system-shutdown-reboot"
+"                    chrony-wait chronyd chronyd-restricted console-getty containerd cpupower debug-shell"
+"                    dnf-system-upgrade dnf5-offline-transaction dnsmasq docker fancontrol fsidd gssproxy"
+"                    iscsi-init iscsid iscsiuio kvm_stat lastlog2-import low-memory-monitor lvm-devices-import"
+"                    man-db-restart-cache-update netavark-dhcp-proxy netavark-firewalld-reload"
+"                    netavark-nftables-reload nfs-blkmap nfs-server nftables nis-domainname"
+"                    nvmefc-boot-connections nvmf-autoconnect openhpid podman podman-auto-update"
+"                    podman-clean-transient podman-kube@ podman-restart psacct rmtfs rpcbind"
+"                    selinux-check-proper-disable ssh-host-keys-migration sshd-keygen@ svnserve"
+"                    systemd-boot-check-no-failures systemd-boot-update systemd-homed systemd-homed-activate"
+"                    systemd-homed-firstboot systemd-network-generator systemd-oomd systemd-pcrlock-file-system"
+"                    systemd-pcrlock-firmware-code systemd-pcrlock-firmware-config systemd-pcrlock-machine-id"
+"                    systemd-pcrlock-make-policy systemd-pcrlock-secureboot-authority"
+"                    systemd-pcrlock-secureboot-policy systemd-pstore systemd-time-wait-sync systemd-timesyncd"
+"                    systemd-udev-load-credentials systemd-userdb-load-credentials wpa_supplicant zvbid"
+"   indirect         iscsi pcscd serial-getty@ sshd@ sssd-autofs sssd-kcm sssd-nss sssd-pac sssd-pam sssd-ssh"
+"                    sssd-sudo systemd-sysupdate systemd-sysupdate-reboot systemd-userdbd"
+
+" ------------------------------------------------------------"
+" 12. Linux kernel boot-time arguments, from /proc/cmdline"
+"   BOOT_IMAGE=(hd5,gpt2)/vmlinuz-6.17.5-200.64K_PS.fc42.aarch64"
+"   root=/dev/mapper/fedora-root"
+"   ro"
+"   rd.lvm.lv=fedora/root"
+"   nokaslr"
+"   kaslr.disabled=1"
+
+" ------------------------------------------------------------"
+" 13. cpupower frequency-info"
+"   analyzing CPU 20:"
+"     current policy: frequency should be within 1000 MHz and 3.20 GHz."
+"                     The governor ""performance"" may decide which speed to use"
+"                     within this range."
+
+" ------------------------------------------------------------"
+" 14. tuned-adm active"
+"   No current active profile."
+
+" ------------------------------------------------------------"
+" 15. sysctl"
+"   kernel.numa_balancing               0"
+"   kernel.randomize_va_space           2"
+"   vm.compaction_proactiveness        20"
+"   vm.dirty_background_bytes           0"
+"   vm.dirty_background_ratio          10"
+"   vm.dirty_bytes                      0"
+"   vm.dirty_expire_centisecs        3000"
+"   vm.dirty_ratio                      8"
+"   vm.dirty_writeback_centisecs      500"
+"   vm.dirtytime_expire_seconds     43200"
+"   vm.extfrag_threshold              500"
+"   vm.min_unmapped_ratio               1"
+"   vm.nr_hugepages                     0"
+"   vm.nr_hugepages_mempolicy           0"
+"   vm.nr_overcommit_hugepages          0"
+"   vm.swappiness                       1"
+"   vm.watermark_boost_factor       15000"
+"   vm.watermark_scale_factor          10"
+"   vm.zone_reclaim_mode                1"
+
+" ------------------------------------------------------------"
+" 16. /sys/kernel/mm/transparent_hugepage"
+"   defrag          always defer defer+madvise madvise [never]"
+"   enabled         always madvise [never]"
+"   hpage_pmd_size  536870912"
+"   shmem_enabled   always within_size advise [never] deny force"
+
+" ------------------------------------------------------------"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+"   alloc_sleep_millisecs   60000"
+"   defrag                      1"
+"   max_ptes_none            8191"
+"   max_ptes_shared          4096"
+"   max_ptes_swap            1024"
+"   pages_to_scan           65536"
+"   scan_sleep_millisecs    10000"
+
+" ------------------------------------------------------------"
+" 18. OS release"
+"   From /etc/*-release /etc/*-version"
+"   os-release     Fedora Linux 43 (Server Edition)"
+"   fedora-release Fedora release 43 (Forty Three)"
+"   redhat-release Fedora release 43 (Forty Three)"
+"   system-release Fedora release 43 (Forty Three)"
+
+" ------------------------------------------------------------"
+" 19. Disk information"
+" SPEC is set to: /home/amptest/workspace/sir2026_pkg_verify/ampere_spec2026/spec2026"
+"   Filesystem              Type  Size  Used Avail Use% Mounted on"
+"   /dev/mapper/fedora-root xfs   891G  258G  634G  29% /"
+
+" ------------------------------------------------------------"
+" 20. /sys/devices/virtual/dmi/id"
+"     Vendor:         GIGACOMPUTING"
+"     Product:        R2A3-T40-AAV1"
+"     Product Family: R2A3-T40-AAV1"
+"     Serial:         0000000000000000000000000001"
+
+" ------------------------------------------------------------"
+" 21. dmidecode"
+"   Additional information from dmidecode 3.6 follows.  WARNING: Use caution when you interpret this section."
+"   The 'dmidecode' program reads system data which is ""intended to allow hardware to be accurately"
+"   determined"", but the intent may not be met, as there are frequent changes to hardware, firmware, and the"
+"   ""DMTF SMBIOS"" standard."
+"   Memory:"
+"     12x Micron Technology MTC40F2046S1RC56BD2 MLCC 64 GB 2 rank 5600"
+
+
+" ------------------------------------------------------------"
+" 22. BIOS"
+" (This section combines info from /sys/devices and dmidecode.)"
+"    BIOS Vendor:       Ampere Computing LLC"
+"    BIOS Version:      5.4.5.1"
+"    BIOS Date:         10/22/2025"
+"    BIOS Revision:     5.37"
+
+"Compiler Version Notes"
+
+==============================================================================
+"C       | 811.tealeaf_s(base, peak) 816.nab_s(base, peak) 881.neutron_s(base,"
+"        | peak)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++     | 803.sph_exa_s(base, peak) 857.namd_s(base, peak) 867.nest_s(base,"
+"        | peak) 872.marian_s(base, peak)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C  | 809.cactus_s(base pass 0, peak pass 1, peak pass 2)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C  | 809.cactus_s(base pass 0, peak pass 1, peak pass 2)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C  | 809.cactus_s(base pass 0, peak pass 1, peak pass 2)"
+------------------------------------------------------------------------------
+"g++ (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"C++, C  | 809.cactus_s(base pass 0, peak pass 1, peak pass 2)"
+------------------------------------------------------------------------------
+"gcc (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+==============================================================================
+"Fortran | 800.pot3d_s(base, peak) 820.cloverleaf_s(base, peak)"
+"        | 822.palm_s(base, peak) 849.fotonik3d_s(base, peak) 865.roms_s(base,"
+"        | peak)"
+------------------------------------------------------------------------------
+"GNU Fortran (GCC) 15.2.0"
+"Copyright (C) 2025 Free Software Foundation, Inc."
+"This is free software; see the source for copying conditions.  There is NO"
+"warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+------------------------------------------------------------------------------
+
+"Base Runtime Environment"
+800.pot3d_s," No flags used"
+803.sph_exa_s," No flags used"
+809.cactus_s," No flags used"
+811.tealeaf_s," No flags used"
+816.nab_s," No flags used"
+820.cloverleaf_s," No flags used"
+822.palm_s," No flags used"
+849.fotonik3d_s," No flags used"
+857.namd_s," No flags used"
+865.roms_s," No flags used"
+867.nest_s," No flags used"
+872.marian_s," No flags used"
+881.neutron_s," No flags used"
+
+"Base Compiler Invocation"
+800.pot3d_s," gfortran"," gfortran"
+803.sph_exa_s," g++"," g++"
+809.cactus_s," g++"," gcc"," g++"
+811.tealeaf_s," gcc"," gcc"
+816.nab_s," gcc"," gcc"
+820.cloverleaf_s," gfortran"," gfortran"
+822.palm_s," gfortran"," gfortran"
+849.fotonik3d_s," gfortran"," gfortran"
+857.namd_s," g++"," g++"
+865.roms_s," gfortran"," gfortran"
+867.nest_s," g++"," g++"
+872.marian_s," g++"," g++"
+881.neutron_s," gcc"," gcc"
+
+"Base Portability Flags"
+800.pot3d_s," -DSPEC_SUPPRESS_LOCAL_AND_REDUCE"
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s," -fno-finite-math-only"
+872.marian_s
+881.neutron_s
+
+"Base Optimization Flags"
+800.pot3d_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -ftree-parallelize-loops=16"," -u malloc"," -ljemalloc"
+803.sph_exa_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+809.cactus_s," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+811.tealeaf_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+816.nab_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+820.cloverleaf_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+822.palm_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+849.fotonik3d_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+857.namd_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+865.roms_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+867.nest_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+872.marian_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+881.neutron_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+
+"Base Other Flags"
+800.pot3d_s," -Wl,-Map,mapfile"
+803.sph_exa_s," -Wl,-Map,mapfile"
+809.cactus_s," -w"," -Wl,-Map,mapfile"
+811.tealeaf_s," -w"," -Wl,-Map,mapfile"
+816.nab_s," -w"," -Wl,-Map,mapfile"
+820.cloverleaf_s," -Wl,-Map,mapfile"
+822.palm_s," -Wl,-Map,mapfile"
+849.fotonik3d_s," -Wl,-Map,mapfile"
+857.namd_s," -Wl,-Map,mapfile"
+865.roms_s," -Wl,-Map,mapfile"
+867.nest_s," -Wl,-Map,mapfile"
+872.marian_s," -Wl,-Map,mapfile"
+881.neutron_s," -w"," -Wl,-Map,mapfile"
+
+"Base Forbidden Flags"
+800.pot3d_s
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s
+872.marian_s
+881.neutron_s
+
+"Base Unknown Flags"
+800.pot3d_s
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s
+872.marian_s
+881.neutron_s
+
+"Peak Runtime Environment"
+800.pot3d_s," No flags used"
+803.sph_exa_s," No flags used"
+809.cactus_s," No flags used"
+811.tealeaf_s," No flags used"
+816.nab_s," No flags used"
+820.cloverleaf_s," No flags used"
+822.palm_s," No flags used"
+849.fotonik3d_s," No flags used"
+857.namd_s," No flags used"
+865.roms_s," No flags used"
+867.nest_s," No flags used"
+872.marian_s," No flags used"
+881.neutron_s," No flags used"
+
+"Peak Compiler Invocation"
+800.pot3d_s," gfortran"," gfortran"
+803.sph_exa_s," g++"," g++"
+809.cactus_s," g++"," gcc"," g++"
+811.tealeaf_s," gcc"," gcc"
+816.nab_s," gcc"," gcc"
+820.cloverleaf_s," gfortran"," gfortran"
+822.palm_s," gfortran"," gfortran"
+849.fotonik3d_s," gfortran"," gfortran"
+857.namd_s," g++"," g++"
+865.roms_s," gfortran"," gfortran"
+867.nest_s," g++"," g++"
+872.marian_s," g++"," g++"
+881.neutron_s," gcc"," gcc"
+
+"Peak Portability Flags"
+800.pot3d_s," -DSPEC_SUPPRESS_LOCAL_AND_REDUCE"
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s," -fno-finite-math-only"
+872.marian_s
+881.neutron_s
+
+"Peak Optimization Flags"
+800.pot3d_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -ftree-parallelize-loops=16"," -u malloc"," -ljemalloc"
+803.sph_exa_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+809.cactus_s," -mabi=lp64"," -std=c++17"," -std=c18"," -mabi=lp64"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+811.tealeaf_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+816.nab_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+820.cloverleaf_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+822.palm_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+849.fotonik3d_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+857.namd_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+865.roms_s," -mabi=lp64"," -std=f2008"," -std=f2008"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," -fallow-argument-mismatch"," -DSPEC_OPENMP"," -fopenmp"," -u malloc"," -ljemalloc"
+867.nest_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -fprofile-generate"," -fprofile-use"," -fprofile-partial-training"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc_ext"
+872.marian_s," -mabi=lp64"," -std=c++17"," -std=c++17"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=256"," --param max-inline-insns-auto=128"," --param inline-unit-growth=256"," -ffinite-loops"," -pthread"," -u malloc"," -ljemalloc_ext"
+881.neutron_s," -mabi=lp64"," -std=c18"," -std=c18"," -mabi=lp64"," -Wl,-allow-multiple-definition"," -static"," -fwhole-program"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib64"," -L/home/amptest/ampere_spec2026/spec2026/gcc/install/lib"," -L/home/amptest/ampere_spec2026/spec2026/jemalloc/install/lib"," -g"," -Ofast"," -mcpu=ampere1a"," -flto=32"," -funroll-loops"," --param early-inlining-insns=96"," --param max-inline-insns-auto=64"," --param inline-unit-growth=96"," -fopenmp"," -DSPEC_OPENMP"," -u malloc"," -ljemalloc"
+
+"Peak Other Flags"
+800.pot3d_s," -Wl,-Map,mapfile"
+803.sph_exa_s," -Wl,-Map,mapfile"
+809.cactus_s," -w"," -Wl,-Map,mapfile"
+811.tealeaf_s," -w"," -Wl,-Map,mapfile"
+816.nab_s," -w"," -Wl,-Map,mapfile"
+820.cloverleaf_s," -Wl,-Map,mapfile"
+822.palm_s," -Wl,-Map,mapfile"
+849.fotonik3d_s," -Wl,-Map,mapfile"
+857.namd_s," -Wl,-Map,mapfile"
+865.roms_s," -Wl,-Map,mapfile"
+867.nest_s," -Wl,-Map,mapfile"
+872.marian_s," -Wl,-Map,mapfile"
+881.neutron_s," -w"," -Wl,-Map,mapfile"
+
+"Peak Forbidden Flags"
+800.pot3d_s
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s
+872.marian_s
+881.neutron_s
+
+"Peak Unknown Flags"
+800.pot3d_s
+803.sph_exa_s
+809.cactus_s
+811.tealeaf_s
+816.nab_s
+820.cloverleaf_s
+822.palm_s
+849.fotonik3d_s
+857.namd_s
+865.roms_s
+867.nest_s
+872.marian_s
+881.neutron_s
+----------------
+"For questions about","this result, please","contact the tester.",
+"For other inquiries,","please contact",info@spec.org.,
+"Copyright 2026 Standard","Performance Evaluation",Corporation,
+"Tested with SPEC CPU2026",v0.902.0.
+"Result run on","2026-02-05 23:38:31-0500."
+"Report generated on","2026-08-11 15:09:37","by SPEC CPU2026 CSV","formatter (ea367760)."
+"Originally published on ",2026-05-05.
