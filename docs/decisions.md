@@ -1012,7 +1012,7 @@ identity and the work item (couples the neutral queue to a source's tables).
 `product.model`, `product.vendorTerm`, `product.isaCode`, `platformModel` and the provenance,
 and every endpoint test asserts the served rows report `cpu`.
 
-**The value is a literal today.** No `product_kind` type, no `product` table, no change to
+**The value is a literal.** No `product_kind` type, no `product` table, no change to
 `configuration`, `ConfigurationHash` or the curation files. One constant column in the view,
 one field in the read model, one additive property in the OpenAPI document.
 

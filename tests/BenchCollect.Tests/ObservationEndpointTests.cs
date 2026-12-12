@@ -42,10 +42,10 @@ public sealed class ObservationEndpointTests
         Assert.NotNull(rows);
         Assert.NotEmpty(rows);
 
-        // Serves every view row for the source and benchmark, under the default limit.
+        // Serves every view row for the source and benchmark, capped at the default limit.
         var expectedCount = await IngestTestDb.ScalarAsync<int>(
             """
-            select count(*)
+            select least(count(*), 500)
               from v_observation
              where source = 'spec_cpu_2026'
                and benchmark_code = '2026_int_base'
@@ -101,6 +101,23 @@ public sealed class ObservationEndpointTests
         Assert.Equal(platform.Model, sample.Observation.PlatformModel);
         Assert.NotNull(sample.Observation.Workers);
 
+        // Pins the provenance and measurement columns so an alias swap fails.
+        var viewRow = (await IngestTestDb.QueryAsync<ObservationViewRow>(
+            """
+            select value as Value, workers as Workers, result_key as ResultKey,
+                   source_url as SourceUrl, content_hash as ContentHash
+              from v_observation
+             where source = 'spec_cpu_2026'
+               and result_key = @resultKey
+            """,
+            new { resultKey = sample.Observation.Provenance.ResultKey })).Single();
+
+        Assert.Equal(viewRow.Value, sample.Observation.Value);
+        Assert.Equal(viewRow.Workers, sample.Observation.Workers);
+        Assert.Equal(viewRow.ResultKey, sample.Observation.Provenance.ResultKey);
+        Assert.Equal(viewRow.SourceUrl, sample.Observation.Provenance.SourceUrl);
+        Assert.Equal(viewRow.ContentHash, sample.Observation.Provenance.ContentHash);
+
         var clamped = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
 
@@ -126,3 +143,10 @@ public sealed class ObservationEndpointTests
         Assert.Equal(HttpStatusCode.NotFound, flat.StatusCode);
     }
 }
+
+internal sealed record ObservationViewRow(
+    decimal? Value,
+    int? Workers,
+    string? ResultKey,
+    string? SourceUrl,
+    string? ContentHash);
