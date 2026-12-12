@@ -11,8 +11,8 @@ var connectionString = builder.Configuration.GetConnectionString("BenchCollect")
     ?? Environment.GetEnvironmentVariable("BENCHCOLLECT_DB")
     ?? "Host=localhost;Port=55432;Database=benchcollect;Username=benchcollect;Password=benchcollect";
 
-builder.Services.AddSingleton<IObservationReader>(new NpgsqlObservationReader(connectionString));
-builder.Services.AddSingleton<ListObservationsHandler>();
+builder.Services.AddSingleton<ISpecCpu2026ObservationReader>(new NpgsqlObservationReader(connectionString));
+builder.Services.AddSingleton<ListSpecCpu2026ObservationsHandler>();
 builder.Services.AddSingleton<IAggregateReader>(new NpgsqlAggregateReader(connectionString));
 builder.Services.AddSingleton<ListAggregatesHandler>();
 builder.Services.AddOpenApi();

@@ -36,23 +36,72 @@ public sealed class ObservationEndpointTests
                 .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
         using var client = factory.CreateClient();
 
-        var rows = await client.GetFromJsonAsync<List<Observation>>(
+        var rows = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base", cancellationToken);
 
         Assert.NotNull(rows);
         Assert.NotEmpty(rows);
+
+        // Serves every view row for the source and benchmark, under the default limit.
+        var expectedCount = await IngestTestDb.ScalarAsync<int>(
+            """
+            select count(*)
+              from v_observation
+             where source = 'spec_cpu_2026'
+               and benchmark_code = '2026_int_base'
+            """,
+            new { });
+        Assert.Equal(expectedCount, rows.Count);
+
         Assert.All(rows, row =>
         {
-            Assert.Equal("spec_cpu_2026", row.Source);
-            Assert.Equal("2026_int_base", row.BenchmarkCode);
-            Assert.Equal("cpu", row.ProductKind);
-            Assert.False(string.IsNullOrEmpty(row.Quarter));
-            Assert.False(string.IsNullOrEmpty(row.ResultKey));
-            Assert.False(string.IsNullOrEmpty(row.SourceUrl));
-            Assert.False(string.IsNullOrEmpty(row.ContentHash));
+            Assert.Equal("2026_int_base", row.Observation.BenchmarkCode);
+            Assert.Equal("cpu", row.Observation.Product.Kind);
+            Assert.False(string.IsNullOrEmpty(row.Observation.Product.Model));
+            Assert.False(string.IsNullOrEmpty(row.Observation.Product.VendorTerm));
+            Assert.False(string.IsNullOrEmpty(row.Observation.Product.IsaCode));
+            Assert.False(string.IsNullOrEmpty(row.Observation.PlatformModel));
+            Assert.NotNull(row.Observation.Value);
+            Assert.Equal("spec_cpu_2026", row.Observation.Provenance.Source);
+            Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.ResultKey));
+            Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.SourceUrl));
+            Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.ContentHash));
+            Assert.Contains(row.Spec.Level, new[] { "base", "peak" });
+            Assert.False(string.IsNullOrEmpty(row.Spec.Quarter));
         });
 
-        var clamped = await client.GetFromJsonAsync<List<Observation>>(
+        // Cross-checks the served product and machine identity against the reference tables.
+        var sample = rows[0];
+        var cpu = (await IngestTestDb.QueryAsync<CpuReference>(
+            """
+            select cpu.id as Id, cpu.model as Model, v.term as VendorTerm, i.code as IsaCode
+              from cpu
+              join vendor v on v.id = cpu.vendor_id
+              join isa i on i.id = cpu.isa_id
+              join configuration c on c.cpu_id = cpu.id
+             where cpu.model = @model
+             order by cpu.id
+             limit 1
+            """,
+            new { model = sample.Observation.Product.Model })).Single();
+        var platform = (await IngestTestDb.QueryAsync<PlatformReference>(
+            """
+            select p.id as Id, p.model as Model
+              from platform p
+              join configuration c on c.platform_id = p.id
+             where p.model = @model
+             order by p.id
+             limit 1
+            """,
+            new { model = sample.Observation.PlatformModel })).Single();
+
+        Assert.Equal(cpu.Model, sample.Observation.Product.Model);
+        Assert.Equal(cpu.VendorTerm, sample.Observation.Product.VendorTerm);
+        Assert.Equal(cpu.IsaCode, sample.Observation.Product.IsaCode);
+        Assert.Equal(platform.Model, sample.Observation.PlatformModel);
+        Assert.NotNull(sample.Observation.Workers);
+
+        var clamped = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
 
         Assert.Single(clamped!);

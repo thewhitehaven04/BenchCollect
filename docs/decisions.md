@@ -934,13 +934,13 @@ Schema changes, edited into `0001_init.sql` because no database has been seeded:
 
 **Decided.** The backend is three assemblies inside one process. `Domain` is value
 objects and pure rules and references nothing. `Application` holds one handler per use case
-plus the interfaces it needs from outside: `IObservationReader`, `IFrontierQueue`,
-`IArtefactStore`, `IArtefactFetcher`, `IRobotsProvider`, `IIndexReader`, `ISubmissionLoader`,
+plus the interfaces it needs from outside: `ISpecCpu2026ObservationReader`, `IFrontierQueue`,
+`IArtefactStore`, `IArtefactFetcher`, `IRobotsProvider`, `ISubmissionLoader`,
 `ICurationFile`, `IVocabularyStore`. `Infrastructure`
 implements those interfaces against Postgres, HTTP, the file system, HTML and CSV. `Api` and
 `Ingest` are the only assemblies that name an adapter, and they are the composition roots.
 
-A driving port is a concrete handler, not an interface: `ListObservationsHandler`,
+A driving port is a concrete handler, not an interface: `ListSpecCpu2026ObservationsHandler`,
 `FetchFrontierHandler`, `PlanFrontierHandler`, `LoadFixturesHandler`, `ApplyCuration` and
 `ExportCuration`. An `IHandler` per use case would have one implementation and no test
 double, so it would add ceremony without a seam.
@@ -1007,28 +1007,38 @@ identity and the work item (couples the neutral queue to a source's tables).
 
 ## D43 — The product kind: named at the boundary, not modelled
 
-**Decided.** The read contract now says what is measured. `v_observation` exposes
-`'cpu'::text as product_kind` beside `cpu_model`, `Observation` carries `string ProductKind`,
-and the endpoint test asserts every served row reports `cpu`.
+**Decided.** The read contract says what is measured. `v_observation` exposes
+`'cpu'::text as product_kind` beside `cpu_model`; the served rows carry `product.kind`,
+`product.model`, `product.vendorTerm`, `product.isaCode`, `platformModel` and the provenance,
+and every endpoint test asserts the served rows report `cpu`.
 
 **The value is a literal today.** No `product_kind` type, no `product` table, no change to
 `configuration`, `ConfigurationHash` or the curation files. One constant column in the view,
 one field in the read model, one additive property in the OpenAPI document.
 
-**Why `CpuModel` keeps its name.** Its value is `cpu.model`, a fact that has not changed;
-renaming it now would rename a fact and generalise nothing. `productKind` carries the
-assumption, and the CPU-shaped fields can be renamed when the model really holds another
-product.
+**Identity is the product; attributes keep their own name.** `product.model` names what the
+row is about and `product.kind` says what kind of thing that is, so the pair states the CPU
+without repeating it. `product.isaCode` keeps the CPU word because it is a CPU attribute: an
+instruction set is the attribute that makes two values comparable, there is no broader fact
+to group by, and a product that is not a CPU carries no instruction set at all. Under the
+deferred model it hangs off the `cpu` child beside `segment`, `cores` and `socket`, and a
+non-CPU source serves its own projection without it.
 
-**Deferred, with its trigger.** Generalising to `product` plus `product_kind`, `cpu` as a 1:1
-child, `configuration.product_id`, re-pointed aliases and power rows, and a `ConfigurationHash`
-over `productId` is one migration, about ten source files, a curation-file split and two test
-cycles, plus a config-hash backfill and a reload test once a corpus is worth preserving. The
-trigger is the first non-CPU source taken seriously, or before loading a corpus worth
-preserving, whichever comes first.
+**Why the database keeps the CPU names.** `product.model` and `product.isaCode` are read
+aliases over `cpu.model` and `isa.code`; the columns and the `cpu` and `isa` tables keep
+their names, because a served row is still joined to `cpu` and renaming tables is the schema
+change this entry defers.
 
-**Rejected now.** A Postgres `product_kind` type (a type before a second value). A `product`
-table with no second product. Renaming `cpu_model` to `product_model`.
+**Deferred, with its trigger.** Generalising to `product` plus `product_kind`, `cpu` as a
+1:1 child, `configuration.product_id`, re-pointed aliases and power rows, and a
+`ConfigurationHash` over `productId` is one migration, about ten source files, a
+curation-file split and two test cycles, plus a config-hash backfill and a reload test once a
+corpus is worth preserving. The trigger is the first non-CPU source taken seriously, or before
+loading a corpus worth preserving, whichever comes first.
+
+**Rejected.** A Postgres `product_kind` type (a type before a second value). A `product` table
+with no second product. Renaming the `cpu.model` column, and a served `architectureCode`
+standing in for `isaCode` — a product-neutral architecture is not a fact the model holds.
 
 ---
 
@@ -1095,12 +1105,12 @@ serve `spec_cpu_2026`. No `{source}` route parameter and no dispatch by string, 
 source is an unmatched URL and the framework answers 404 — there is no registry, catch-all or
 custom handler. The flat `GET /api/observations` does not exist.
 
-**Every served row names its source.** `Observation` carries `string Source`,
-`ListObservationsQuery` carries the source, `IObservationReader.ListAsync` takes it as a
-required first parameter, and `NpgsqlObservationReader` selects `source` and filters
-`where source = @source`. The equality filter excludes rows whose `result` link is absent,
-which is what makes the non-nullable type honest; those rows are unreachable through the API
-by design.
+**Every served row names its source.** `SpecCpu2026Observation` nests `Observation`, whose
+`Provenance` block carries `string Source`; `ListSpecCpu2026ObservationsQuery` carries the
+source, `ISpecCpu2026ObservationReader.ListAsync` takes it as a required first parameter, and
+`NpgsqlObservationReader` selects `source` and filters `where source = @source`. The equality
+filter excludes rows whose `result` link is absent, which is what makes the non-nullable type
+honest; those rows are unreachable through the API by design.
 
 **Conventions that make the generated client usable.** `[EndpointName]` on every action,
 because the endpoint name becomes the `operationId` and therefore the client method name; a
@@ -1141,6 +1151,62 @@ not an edit to `Program.cs`. The source string is written twice — in the contr
 template and in `Spec2026Source.SourceCode` — because the controller declares the route
 rather than resolving a source registry. No schema-to-TypeScript type sharing exists: the
 document is the contract, and the check fails when the committed client drifts from it.
+
+---
+
+## D47 — The read model is composed: blocks follow what renders them
+
+**Decided.** Served rows are composed, not flat, and a block exists where one component
+receives two or more fields together. `Observation` holds the corpus-neutral facts:
+`benchmarkCode`, `platformModel`, `value` and `workers` flat, with `Product` (kind, model,
+vendor term, isa code) and `Provenance` (result key, source, source URL, content hash) as
+blocks. `SpecObservation` holds what a SPEC submission publishes beside it: nullable `level`,
+`mode` and `quarter`. `SpecCpu2026Observation(Observation Observation, SpecObservation Spec)`
+is the row `GET /api/spec-cpu-2026/observations` serves. `ReplicateAggregate` follows the same
+rule with `Benchmark` (code, unit, direction), `Product` and `Statistics` (ok-run count, min,
+max, mean, median), leaving `platformModel`, `configHash` and `workers` flat. The driven port
+is `ISpecCpu2026ObservationReader` and the handler `ListSpecCpu2026ObservationsHandler`.
+
+**Why blocks.** A client hands a block to one component as one prop: a product badge, a
+provenance link with a hash tooltip, a benchmark header, a statistics card, a spec panel. A
+flat row makes every page re-group the same fields, and the grouping is the part of the
+contract a client would otherwise duplicate.
+
+**Why these blocks and no others.** `Product` and `Provenance` are rendered together on every
+row; `Benchmark` and `Statistics` head and summarise the aggregate. `benchmarkCode` is the
+observation's own label and stays flat, while the aggregate's header block also needs `unit`
+and `direction` to label a chart axis. `platformModel` is one field and the machine is not the
+product (D26). `workers` is a group key on the aggregate, so a block of that name in both rows
+would carry two meanings.
+
+**Why the SPEC block sits outside the neutral record.** `level` and `mode` come from
+`spec_benchmark`, `quarter` from `spec_result`; no other served field is read from a `spec_*`
+table. `benchmarkCode` stays neutral because `benchmark` is shared vocabulary and
+`benchmark.suite` marks a source; `resultKey` stays neutral because publication identity is
+the neutral `result` ledger D42 established.
+
+**Why one `Product` on both rows.** Both rows describe the same product and one component
+renders it, so the type is shared rather than duplicated. The observations route therefore
+selects `isa_code` from the view, which D23 already promised so the client can facet without a
+second call; it is the only field this entry adds to that route's data, and it is why
+`isaCode` sits in the product block rather than alone.
+
+**Why the port is source-named.** The driver is the return type: `SpecCpu2026Observation` is
+source-shaped, so a neutral-named port returning it repeats the leak one layer down. The
+aggregate seam keeps `IAggregateReader` and `ListAggregatesHandler`, because every block in
+`ReplicateAggregate` is neutral. A second corpus adds its own reader and composed record rather
+than a union type.
+
+**Rejected.** A flat row. A block for a single field. A `Measurement` block holding `value` and
+`workers`. Sharing `Benchmark` with observations by giving it an empty `unit` and `direction`.
+Serving `SpecObservation` as the row itself, which would put a SPEC-2026-only field on the
+record the 2017 corpus also returns. A neutral-named port over a source-shaped record.
+
+**Consequence.** `SpecCpu2026Observation` owns no member of its own; it exists so the route
+has a type whose name states the corpus and so a field only SPEC CPU 2026 publishes lands here
+rather than on the shared family record. `Product` is one type on both rows, so the client has
+one product component. SPEC's `component`, `copies`, `threads`, `metric_label` and
+`result_date` stay in the view and off the contract (D25, D30) until a chart needs them.
 
 ---
 

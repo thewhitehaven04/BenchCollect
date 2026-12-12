@@ -4,21 +4,33 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type Benchmark = {
+    code: string;
+    unit: string;
+    direction: string;
+};
+
 export type HealthResponse = {
     status: string;
 };
 
 export type Observation = {
     benchmarkCode: string;
-    level: null | string;
-    mode: null | string;
-    cpuModel: string;
-    productKind: string;
-    vendorTerm: string;
+    product: Product;
     platformModel: string;
     value: null | number | string;
     workers: null | number | string;
-    quarter: null | string;
+    provenance: Provenance;
+};
+
+export type Product = {
+    kind: string;
+    model: string;
+    vendorTerm: string;
+    isaCode: string;
+};
+
+export type Provenance = {
     resultKey: null | string;
     source: string;
     sourceUrl: string;
@@ -26,21 +38,31 @@ export type Observation = {
 };
 
 export type ReplicateAggregate = {
-    benchmarkCode: string;
-    configHash: string;
-    cpuModel: string;
-    productKind: string;
-    vendorTerm: string;
+    benchmark: Benchmark;
+    product: Product;
     platformModel: string;
-    isaCode: string;
+    configHash: string;
     workers: null | number | string;
+    statistics: Statistics;
+};
+
+export type SpecCpu2026Observation = {
+    observation: Observation;
+    spec: SpecObservation;
+};
+
+export type SpecObservation = {
+    level: null | string;
+    mode: null | string;
+    quarter: null | string;
+};
+
+export type Statistics = {
     runCount: number | string;
     min: number | string;
     max: number | string;
     mean: number | string;
     median: number | string;
-    unit: string;
-    direction: string;
 };
 
 export type GetHealthData = {
@@ -73,7 +95,7 @@ export type ListSpecCpu2026ObservationsResponses = {
     /**
      * OK
      */
-    200: Array<Observation>;
+    200: Array<SpecCpu2026Observation>;
 };
 
 export type ListSpecCpu2026ObservationsResponse = ListSpecCpu2026ObservationsResponses[keyof ListSpecCpu2026ObservationsResponses];

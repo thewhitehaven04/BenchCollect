@@ -1,5 +1,6 @@
 using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Aggregates.Ports;
+using BenchCollect.Application.Products;
 using Dapper;
 using Npgsql;
 
@@ -15,7 +16,7 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
     {
         await using var connection = new NpgsqlConnection(connectionString);
 
-        var rows = await connection.QueryAsync<ReplicateAggregate>(
+        var rows = await connection.QueryAsync<Row>(
             """
             with run as (
                 select distinct on (m.benchmark_id, m.configuration_id, m.workers, f.result_id)
@@ -38,20 +39,20 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
                  group by benchmark_id, configuration_id, workers
             )
             select b.code                as BenchmarkCode,
-                   c.config_hash         as ConfigHash,
-                   cpu.model             as CpuModel,
+                   b.unit                as Unit,
+                   b.direction::text     as Direction,
+                   cpu.model             as ProductModel,
                    'cpu'::text           as ProductKind,
                    v.term                as VendorTerm,
                    p.model               as PlatformModel,
                    i.code                as IsaCode,
+                   c.config_hash         as ConfigHash,
                    s.workers             as Workers,
                    s.run_count           as RunCount,
                    s.min_value           as Min,
                    s.max_value           as Max,
                    s.mean_value          as Mean,
-                   s.median_value        as Median,
-                   b.unit                as Unit,
-                   b.direction::text     as Direction
+                   s.median_value        as Median
               from stat s
               join benchmark b      on b.id = s.benchmark_id
               join configuration c  on c.id = s.configuration_id
@@ -64,6 +65,31 @@ public sealed class NpgsqlAggregateReader(string connectionString) : IAggregateR
             """,
             new { source, benchmarkCode, limit = take });
 
-        return rows.ToArray();
+        return rows
+            .Select(row => new ReplicateAggregate(
+                new Benchmark(row.BenchmarkCode, row.Unit, row.Direction),
+                new Product(row.ProductKind, row.ProductModel, row.VendorTerm, row.IsaCode),
+                row.PlatformModel,
+                row.ConfigHash,
+                row.Workers,
+                new Statistics(row.RunCount, row.Min, row.Max, row.Mean, row.Median)))
+            .ToArray();
     }
+
+    private sealed record Row(
+        string BenchmarkCode,
+        string Unit,
+        string Direction,
+        string ProductModel,
+        string ProductKind,
+        string VendorTerm,
+        string PlatformModel,
+        string IsaCode,
+        string ConfigHash,
+        int? Workers,
+        int RunCount,
+        decimal Min,
+        decimal Max,
+        decimal Mean,
+        decimal Median);
 }
