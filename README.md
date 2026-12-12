@@ -31,7 +31,7 @@ db/migrations/                   plain SQL, applied by DbUp, zero-padded names
 src/BenchCollect.Domain/         value objects and pure rules, no dependencies
 src/BenchCollect.Application/    use cases: read path, frontier drain, planner, loader, curation
 src/BenchCollect.Infrastructure/ driven adapters: Postgres, HTTP, artefact files, robots, SPEC parsers
-src/BenchCollect.Api/            minimal API, OpenAPI document, serves the SPA from wwwroot
+src/BenchCollect.Api/            controllers, OpenAPI document, serves the SPA from wwwroot
 src/BenchCollect.Ingest/         console app: migrate, audit, curate, load, plan, work, requeue
 tests/BenchCollect.Tests/        xUnit v3
 tests/fixtures/                  captured source files, the offline corpus

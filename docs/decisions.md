@@ -5,7 +5,7 @@ timeline lives in git and in `docs/progress.md`. Each entry explains how its rul
 where that matters. Measurements are gzip -9 unless stated; library measurements were built
 with the framework externalised (see "Method" at the end).
 
-**Retired numbers.** D19, D39 and D40 are folded into D2 and D38. Dated records
+**Retired numbers.** D19, D39 and D40 are folded into D2 and D38; D20 and D44 into D46. Dated records
 (`docs/progress.md`, the per-slice plans in `docs/hexagonal-architecture.md`) may still cite
 retired numbers; this map resolves them.
 
@@ -103,7 +103,7 @@ not.
 
 ## D5 — Backend: ASP.NET Core + Dapper + Npgsql
 
-**Decided.** ASP.NET Core minimal API, Dapper + Npgsql over PostgreSQL, AngleSharp for HTML
+**Decided.** ASP.NET Core MVC controllers, Dapper + Npgsql over PostgreSQL, AngleSharp for HTML
 (quarter index pages only), ingest as a console app in the same solution. Rules and value
 objects live in `Domain`, use cases and their ports in `Application`, adapters in
 `Infrastructure`, with `Api` and `Ingest` as the only composition roots, so each rule exists
@@ -372,32 +372,6 @@ while still producing a plausible dataset.
 
 **Rejected.** Regex over `href` (zero dependencies, but under-matches silently), and
 HtmlAgilityPack (fine, older API, no advantage).
-
----
-
-## D20 — API contract: built-in OpenAPI generator
-
-**Decided.** `Microsoft.AspNetCore.OpenApi` 10.0.x at runtime, plus
-`Microsoft.Extensions.ApiDescription.Server` for build-time generation. The document is
-committed as `openapi.json`; `openapi-typescript` writes `web/src/api`; CI regenerates and
-fails on `git diff`.
-
-**Evidence.** On .NET 10 the built-in generator emits OpenAPI **3.1** by default (3.2 becomes
-the default in .NET 11), supports trimming, and needs no second schema pipeline.
-`openapi-typescript` 7.13.0 handles 3.1.
-
-**Constraint recorded.** Build-time generation launches the app entry point against a mock
-server, so `Program.cs` runs during `dotnet build`. Nothing may connect to the database at
-startup; `NpgsqlDataSource.Create` is lazy and safe, a startup health check is not.
-Migrations stay an explicit command.
-
-**Two conventions that make the generated client usable.** `.WithName(...)` on every
-endpoint, because it becomes the `operationId` and therefore the client method name; and
-`TypedResults` rather than `Results`, because typed results contribute response metadata
-automatically.
-
-**Rejected.** Swashbuckle (redundant on .NET 10), NSwag (C# client generation we do not
-need), hand-written TypeScript types (drift).
 
 ---
 
@@ -1063,28 +1037,6 @@ table with no second product. Renaming `cpu_model` to `product_model`.
 
 ---
 
-## D44 — The observations endpoint is per source, named by its route
-
-**Decided.** Each source has one literal route under its own prefix, declared at the
-composition root: `GET /api/spec-cpu-2026/observations` serves `spec_cpu_2026`. No
-`{source}` route parameter, no dispatch by string. An unknown source is an unmatched URL
-and the framework answers 404, so there is no registry, catch-all or custom handler. The
-flat `GET /api/observations` is deleted.
-
-**Every served row names its source.** `Observation` carries `string Source`,
-`ListObservationsQuery` carries the source, `IObservationReader.ListAsync` takes it as a
-required first parameter, and `NpgsqlObservationReader` selects `source` and filters
-`where source = @source`. The equality filter excludes rows whose `result` link is absent,
-which is what makes the non-nullable type honest; those rows are unreachable through the
-API by design.
-
-**Consequences.** A second source adds one route at the composition root and one operation
-name; `.WithName` makes that name the generated client method (D20). The source string is
-written twice — in the route's query and in `Spec2026Source.SourceCode` — because the
-composition root declares the route rather than resolving a source registry.
-
----
-
 ## D45 — Replicate aggregates are a read projection
 
 **Decided.** `GET /api/spec-cpu-2026/aggregates` serves one row per
@@ -1092,7 +1044,7 @@ composition root declares the route rather than resolving a source registry.
 ok-run count, the machine identity and the benchmark's `unit` and `direction`.
 `workers` is in the key because it sits outside `config_hash` (D25), so pooling
 copy counts would average different measurement conditions. The route is literal
-and the source travels through the query, the port and the reader, as D44
+and the source travels through the query, the port and the reader, as D46
 establishes for observations.
 
 A **run** is one published result. A replicate is a second submission of the same
@@ -1128,6 +1080,72 @@ every per-source route by construction, because the read path filters
 indistinguishable from a retest and counts as a replicate; the write-once
 `content_hash` (D33) already blocks a silent re-publication at the same URL.
 D15 stands: the query is exercised by a pipeline test against the real database.
+
+---
+
+## D46 — The API: endpoints in controllers, a generated committed document
+
+**Decided.** Every HTTP endpoint in `BenchCollect.Api` is declared in an `[ApiController]`
+class derived from `ControllerBase`, with attribute routing and literal per-source route
+templates. Each action pins its operationId with `[EndpointName]`, its tag with
+`[Tags("BenchCollect.Api")]`, and its content type with `[Produces("application/json")]`.
+`Program.cs` is composition only: service registrations, `AddControllers`,
+`MapControllers`, `MapOpenApi`, and the `Program` partial the tests anchor on.
+
+The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x runs in the
+app, `Microsoft.Extensions.ApiDescription.Server` generates the document at build time, the
+document is `openapi.json` in the repository root, `openapi-typescript` writes `web/src/api`,
+and CI regenerates the document and fails on `git diff`.
+
+**Routing is per source, and literal.** Each source owns one literal route prefix inside its
+controller: `GET /api/spec-cpu-2026/observations` and `GET /api/spec-cpu-2026/aggregates`
+serve `spec_cpu_2026`. No `{source}` route parameter and no dispatch by string, so an unknown
+source is an unmatched URL and the framework answers 404 — there is no registry, catch-all or
+custom handler. The flat `GET /api/observations` does not exist.
+
+**Every served row names its source.** `Observation` carries `string Source`,
+`ListObservationsQuery` carries the source, `IObservationReader.ListAsync` takes it as a
+required first parameter, and `NpgsqlObservationReader` selects `source` and filters
+`where source = @source`. The equality filter excludes rows whose `result` link is absent,
+which is what makes the non-nullable type honest; those rows are unreachable through the API
+by design.
+
+**Conventions that make the generated client usable.** `[EndpointName]` on every action,
+because the endpoint name becomes the `operationId` and therefore the client method name; a
+declared `ActionResult<T>` return type rather than `IActionResult`, because the generator
+reads the response schema from `T` instead of from per-action annotations;
+`[Produces("application/json")]` so each response stays single-content-typed.
+
+**Accepted deviations.** `[Produces("application/json")]` is what keeps the document
+single-content-typed, and it turns MVC content negotiation on: a request whose `Accept`
+excludes JSON gets 406 where the minimal API ignored the header, and a malformed
+`?limit=abc` gets 400 with an `application/problem+json` body instead of an empty one. Both
+sit outside the documented contract, which stays one 200 per path.
+
+**Constraint recorded.** Build-time generation launches the app entry point against a mock
+server, so `Program.cs` runs during `dotnet build`. Nothing may connect to the database at
+startup; `NpgsqlDataSource.Create` is lazy and safe, a startup health check is not.
+Migrations stay an explicit command.
+
+**Evidence.** On .NET 10 the built-in generator emits OpenAPI 3.1 by default (3.2 becomes the
+default in .NET 11), supports trimming, and needs no second schema pipeline;
+`openapi-typescript` 7.13.0 handles 3.1. `dotnet build` followed by
+`git diff --exit-code -- openapi.json` is the gate. `ObservationEndpointTests` and
+`AggregateEndpointTests` cover the two list routes, the `limit=0` clamp, the aggregate
+statistics and the two 404s.
+
+**Rejected.** Endpoint declarations in the composition root. A `{source}` route parameter: it
+would turn the documented 404 for an unknown source into a handler decision instead of a
+routing fact. `IActionResult` returns: the generator cannot infer the response schema, so
+each action would need `[ProducesResponseType]` bookkeeping that drifts from the real return
+type. Swashbuckle (redundant on .NET 10), NSwag (C# client generation we do not need),
+hand-written TypeScript types (drift).
+
+**Consequence.** A new source means one controller with two actions and two operation names,
+not an edit to `Program.cs`. The source string is written twice — in the controller's route
+template and in `Spec2026Source.SourceCode` — because the controller declares the route
+rather than resolving a source registry. No schema-to-TypeScript type sharing exists: the
+document is the contract, and CI fails when the committed client drifts from it.
 
 ---
 
