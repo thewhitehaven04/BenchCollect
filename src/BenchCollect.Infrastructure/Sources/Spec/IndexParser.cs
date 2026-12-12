@@ -1,6 +1,6 @@
 using AngleSharp.Html.Parser;
 
-namespace BenchCollect.Infrastructure.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec;
 
 /// <summary>
 /// The quarter index is the single point where a silent parse failure loses
@@ -15,7 +15,7 @@ public static class IndexParser
     /// Result keys in document order. Hrefs are relative to the quarter
     /// directory, so the key is the file name without the .csv extension.
     /// </summary>
-    public static IReadOnlyList<string> ParseResultKeys(string html)
+    public static IReadOnlyList<string> ParseResultKeys(string html, string filePrefix)
     {
         var document = Parser.ParseDocument(html);
         var keys = new List<string>();
@@ -29,7 +29,7 @@ public static class IndexParser
             }
 
             var fileName = href[(href.LastIndexOf('/') + 1)..];
-            if (fileName.StartsWith("cpu2026-", StringComparison.Ordinal))
+            if (fileName.StartsWith(filePrefix, StringComparison.Ordinal))
             {
                 keys.Add(fileName[..^".csv".Length]);
             }

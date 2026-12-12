@@ -1,10 +1,10 @@
 # Application/Sources
 
-What a source publishes, expressed as ports. The SPEC CPU 2026 shape lives in
-`Spec2026/Ports/`.
+What a source publishes, expressed as ports.
 
 Surface: `IFrontierSource` (unit indexes, result keys, the identity of each queued
-target), `IResultLedger` with `RecordedResult` (publication identity, source-scoped).
+target) and `IResultLedger` with `RecordedResult` (publication identity, source-scoped).
+Both live in `Sources/Ports/`; no suite folder remains here.
 
 Invariants:
 

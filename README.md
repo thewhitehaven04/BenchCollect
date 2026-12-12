@@ -4,14 +4,16 @@ Collects publicly available CPU benchmark results (SPEC CPU, Geekbench) into one
 queryable model with preserved provenance, and serves them to a local dashboard for
 comparison and analysis.
 
-Current state: schema migrations, curated vocabulary, the SPEC CPU 2026 fixture corpus,
-the frontier queue with its planner and worker, and two read-only API endpoints with the
-generated TypeScript client. No dashboard yet.
+Current state: schema migrations, curated vocabulary, the SPEC CPU 2026 and SPEC CPU 2017
+fixture corpora, the frontier queue with its planner and worker, and read-only API
+endpoints for both suites with the generated TypeScript client. No dashboard yet.
 
 ## Documents
 
 - [`docs/scope.md`](docs/scope.md) — what is and is not covered, locked decisions,
   open decisions.
+- [`docs/architecture.md`](docs/architecture.md) — ports and adapters, the shape, the
+  slices that built it, and the seams a new source uses.
 - [`docs/stack.md`](docs/stack.md) — backend and frontend technology per layer, with
   reasons and what is explicitly not used.
 - [`docs/sources.md`](docs/sources.md) — per-source access notes, robots.txt findings,
@@ -25,7 +27,7 @@ generated TypeScript client. No dashboard yet.
 ```
 BenchCollect.sln
 .githooks/                       pre-commit gate: Biome on staged frontend files
-docs/                            scope, stack, decisions, plan, sources
+docs/                            scope, architecture, stack, decisions, plan, sources
 db/migrations/                   plain SQL, applied by DbUp, zero-padded names
 src/BenchCollect.Domain/         value objects and pure rules, no dependencies
 src/BenchCollect.Application/    use cases: read path, frontier drain, planner, loader, curation
@@ -43,6 +45,8 @@ Frontend commands and the pre-commit hook setup are in [`web/README.md`](web/REA
 
 - SPEC CPU 2026 — published results, one `.csv` per result carrying values, configuration
   and compiler flags, complete.
+- SPEC CPU 2017 — the same CSV shape behind a different root and a 39-quarter history; a
+  second source with its own identity, not a continuation of 2026.
 - Geekbench 7 and 6 — sampled by curated chip list; parked on a managed challenge.
 
 Blender Open Data is out of scope. GPU benchmarks are out of scope. See
@@ -52,10 +56,10 @@ Blender Open Data is out of scope. GPU benchmarks are out of scope. See
 
 ```
 dotnet run --project src/BenchCollect.Ingest -- migrate [--connection <string>] [--migrations <dir>]
-dotnet run --project src/BenchCollect.Ingest -- audit   [--fixtures <dir>]
+dotnet run --project src/BenchCollect.Ingest -- audit   [--source <code>] [--fixtures <dir>]
 dotnet run --project src/BenchCollect.Ingest -- curate  apply|export [--dir <dir>]
-dotnet run --project src/BenchCollect.Ingest -- load    [--fixtures <dir>]
-dotnet run --project src/BenchCollect.Ingest -- plan    [--raw <dir>]
+dotnet run --project src/BenchCollect.Ingest -- load    [--source <code>] [--fixtures <dir>]
+dotnet run --project src/BenchCollect.Ingest -- plan    [--source <code>] [--raw <dir>]
 dotnet run --project src/BenchCollect.Ingest -- work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
 dotnet run --project src/BenchCollect.Ingest -- requeue [--kind <kind>]
 ```

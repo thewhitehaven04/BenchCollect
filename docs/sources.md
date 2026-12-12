@@ -205,3 +205,56 @@ The primary path is delimited data, not HTML: one `.csv` per result carrying num
 configuration and compiler flags. AngleSharp is needed only for the quarter index pages,
 which are small and rarely change. The earlier plan of scraping HTML result tables is
 withdrawn — strictly more work and more fragile.
+
+## SPEC CPU 2017
+
+Audited 2026-11-16 and captured 2026-12-12. Same host and the same `robots.txt` as 2026:
+`Crawl-delay: 5`, the static tree allowed, `/cgi-bin/` disallowed. The 15-second floor
+governs.
+
+### Allowed structure
+
+| Path | Content |
+|---|---|
+| `/cpu2017/results/` | Results root index: the published quarter directories |
+| `/cpu2017/results/res{YYYYqN}/` | One row per published result, linking the result's files |
+| `.../cpu2017-YYYYMMDD-NNNNN.csv` | Full results table, selected results and hardware/software disclosure |
+
+Quarter URLs are `res{YYYYqN}/`; the corpus spans 39 directories, `res2017q2` through
+`res2026q4`. Result file names are `cpu2017-YYYYMMDD-NNNNN.{csv,txt,cfg,html,pdf,ps}`, one
+`.csv` per published result and no `.csv` shared between results.
+
+### Counts, observed
+
+The captured `res2026q3` index (2026-12-12) carries **213** `.csv` links. The other 38
+quarter indexes were verified in the root index the same day but not captured, so their
+counts are unknown.
+
+### The CSV
+
+Same sections and machine-disclosure keys as the 2026 CSV: a title row, `Full Results
+Table`, `Selected Results Table`, aggregate rows and the hardware/software disclosure. Two
+differences matter to the parser: the aggregate codes read `SPECrate2017_*` /
+`SPECspeed2017_*`, and the compiler disclosure may name several toolchains separated by `;`,
+one per language clause. The 2017 disclosure has no `Compiler Category` line.
+
+### Budget
+
+| Item | Requests |
+|---|---|
+| `robots.txt` | 1 |
+| Quarter indexes | 39 |
+| Per result: `.csv` only | ~8 000 |
+| **Total** | **~8 040** |
+
+At the 15-second floor that is about **33 hours**, so the first 2017 ingest spans several
+overnight runs. The estimate assumes the 213-results-per-quarter rate seen in `res2026q3`;
+it is not a published constant.
+
+### Unverified
+
+- Speed results: no speed CSV was captured, so the speed vocabulary is unseeded. A speed
+  result loads its aggregate and machine, but contributes no subtest rows; its `6xx` codes
+  stay unknown to the loader and are skipped until a speed result is captured and the codes
+  seeded.
+- The other 38 quarter indexes: not fetched or counted.

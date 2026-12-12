@@ -45,6 +45,11 @@ export type ReplicateAggregate = {
     statistics: Statistics;
 };
 
+export type SpecCpu2017Observation = {
+    observation: Observation;
+    spec: SpecObservation;
+};
+
 export type SpecCpu2026Observation = {
     observation: Observation;
     spec: SpecObservation;
@@ -79,6 +84,44 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type ListSpecCpu2017ObservationsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        benchmarkCode?: string;
+        limit?: number | string;
+    };
+    url: '/api/spec-cpu-2017/observations';
+};
+
+export type ListSpecCpu2017ObservationsResponses = {
+    /**
+     * OK
+     */
+    200: Array<SpecCpu2017Observation>;
+};
+
+export type ListSpecCpu2017ObservationsResponse = ListSpecCpu2017ObservationsResponses[keyof ListSpecCpu2017ObservationsResponses];
+
+export type ListSpecCpu2017AggregatesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        benchmarkCode?: string;
+        limit?: number | string;
+    };
+    url: '/api/spec-cpu-2017/aggregates';
+};
+
+export type ListSpecCpu2017AggregatesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ReplicateAggregate>;
+};
+
+export type ListSpecCpu2017AggregatesResponse = ListSpecCpu2017AggregatesResponses[keyof ListSpecCpu2017AggregatesResponses];
 
 export type ListSpecCpu2026ObservationsData = {
     body?: never;

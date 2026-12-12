@@ -4,6 +4,7 @@ using BenchCollect.Application.Observations;
 using BenchCollect.Application.Curation;
 using BenchCollect.Application.LoadFixtures;
 using BenchCollect.Infrastructure.Curation;
+using BenchCollect.Infrastructure.Sources.Spec;
 using BenchCollect.Infrastructure.Sources.Spec2026;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -24,11 +25,12 @@ public sealed class ObservationEndpointTests
                 new CurationFile(Path.Combine(root, "db", "curation")),
                 new PostgresVocabularyStore(IngestTestDb.ConnectionString!))
             .ApplyAsync(cancellationToken);
-        var artefacts = new FixtureArtefacts().Read(Path.Combine(root, "tests", "fixtures", "spec2026"));
+        var artefacts = new FixtureArtefacts(Spec2026Profile.Instance.CsvFilePrefix)
+            .Read(Path.Combine(root, "tests", "fixtures", "spec2026"));
         var source = new Spec2026Source();
-        var ledger = new Spec2026ResultLedger(IngestTestDb.ConnectionString!, source);
+        var ledger = new SpecResultLedger(IngestTestDb.ConnectionString!, source);
         await new LoadFixturesHandler(
-                new SpecSubmissionLoader(IngestTestDb.ConnectionString!, ledger, source))
+                new SpecSubmissionLoader(IngestTestDb.ConnectionString!, ledger, source, Spec2026Profile.Instance))
             .HandleAsync(artefacts, cancellationToken);
 
         await using var factory = new WebApplicationFactory<Program>()

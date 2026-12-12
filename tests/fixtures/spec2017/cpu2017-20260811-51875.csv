@@ -1,0 +1,744 @@
+valid,1
+
+"SPEC CPU2017 Floating Point Rate Result"
+
+"Full Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+503.bwaves_r,64,574.518825,1117.094784,1,S,64,574.518825,1117.094784,1,S,"refrate(ref) iteration #1"
+503.bwaves_r,64,574.50719,1117.11744,0,S,64,574.50719,1117.11744,0,S,"refrate(ref) iteration #2"
+503.bwaves_r,64,574.709556,1116.724096,0,S,64,574.709556,1116.724096,0,S,"refrate(ref) iteration #3"
+507.cactuBSSN_r,64,273.037518,296.7504,0,S,32,137.974795,293.618848,0,S,"refrate(ref) iteration #1"
+507.cactuBSSN_r,64,272.289459,297.565696,1,S,32,136.573613,296.631232,0,S,"refrate(ref) iteration #2"
+507.cactuBSSN_r,64,272.115004,297.75648,0,S,32,137.346652,294.961696,1,S,"refrate(ref) iteration #3"
+508.namd_r,64,298.121417,203.943744,0,S,64,298.121417,203.943744,0,S,"refrate(ref) iteration #1"
+508.namd_r,64,298.340827,203.793792,0,S,64,298.340827,203.793792,0,S,"refrate(ref) iteration #2"
+508.namd_r,64,298.125178,203.941184,1,S,64,298.125178,203.941184,1,S,"refrate(ref) iteration #3"
+510.parest_r,64,1132.253381,147.867968,1,S,32,383.075784,218.525952,0,S,"refrate(ref) iteration #1"
+510.parest_r,64,1132.018725,147.898624,0,S,32,382.932924,218.607488,0,S,"refrate(ref) iteration #2"
+510.parest_r,64,1138.551336,147.050048,0,S,32,383.061254,218.53424,1,S,"refrate(ref) iteration #3"
+511.povray_r,64,464.412392,321.782976,0,S,64,421.335166,354.681984,0,S,"refrate(ref) iteration #1"
+511.povray_r,64,464.552825,321.685696,1,S,64,421.40055,354.626944,1,S,"refrate(ref) iteration #2"
+511.povray_r,64,464.734524,321.559936,0,S,64,421.982446,354.137984,0,S,"refrate(ref) iteration #3"
+519.lbm_r,64,647.902329,104.114432,0,S,64,647.902329,104.114432,0,S,"refrate(ref) iteration #1"
+519.lbm_r,64,648.011222,104.09696,1,S,64,648.011222,104.09696,1,S,"refrate(ref) iteration #2"
+519.lbm_r,64,648.059472,104.089216,0,S,64,648.059472,104.089216,0,S,"refrate(ref) iteration #3"
+521.wrf_r,64,840.576289,170.549632,0,S,32,355.224795,201.787712,0,S,"refrate(ref) iteration #1"
+521.wrf_r,64,841.345656,170.393728,0,S,32,355.389856,201.693984,1,S,"refrate(ref) iteration #2"
+521.wrf_r,64,840.968228,170.470144,1,S,32,356.838145,200.875392,0,S,"refrate(ref) iteration #3"
+526.blender_r,64,329.810298,295.539584,0,S,64,329.810298,295.539584,0,S,"refrate(ref) iteration #1"
+526.blender_r,64,331.026456,294.453824,0,S,64,331.026456,294.453824,0,S,"refrate(ref) iteration #2"
+526.blender_r,64,330.86895,294.593984,1,S,64,330.86895,294.593984,1,S,"refrate(ref) iteration #3"
+527.cam4_r,64,322.071236,347.550464,0,S,64,321.412004,348.263296,1,S,"refrate(ref) iteration #1"
+527.cam4_r,64,321.988919,347.639296,1,S,64,321.658387,347.996544,0,S,"refrate(ref) iteration #2"
+527.cam4_r,64,321.765152,347.881024,0,S,64,320.240273,349.537536,0,S,"refrate(ref) iteration #3"
+538.imagick_r,64,140.567647,1132.323136,0,S,64,140.567647,1132.323136,0,S,"refrate(ref) iteration #1"
+538.imagick_r,64,140.331627,1134.227584,0,S,64,140.331627,1134.227584,0,S,"refrate(ref) iteration #2"
+538.imagick_r,64,140.431434,1133.42144,1,S,64,140.431434,1133.42144,1,S,"refrate(ref) iteration #3"
+544.nab_r,64,176.766688,609.3456,0,S,64,176.766688,609.3456,0,S,"refrate(ref) iteration #1"
+544.nab_r,64,176.737058,609.447744,1,S,64,176.737058,609.447744,1,S,"refrate(ref) iteration #2"
+544.nab_r,64,176.473503,610.357888,0,S,64,176.473503,610.357888,0,S,"refrate(ref) iteration #3"
+549.fotonik3d_r,64,1724.645904,144.614016,1,S,64,1724.645904,144.614016,1,S,"refrate(ref) iteration #1"
+549.fotonik3d_r,64,1726.911279,144.42432,0,S,64,1726.911279,144.42432,0,S,"refrate(ref) iteration #2"
+549.fotonik3d_r,64,1724.612956,144.616768,0,S,64,1724.612956,144.616768,0,S,"refrate(ref) iteration #3"
+554.roms_r,64,1072.24278,94.84416,0,S,32,504.449144,100.799072,0,S,"refrate(ref) iteration #1"
+554.roms_r,64,1072.898375,94.78624,0,S,32,504.852077,100.718624,0,S,"refrate(ref) iteration #2"
+554.roms_r,64,1072.813648,94.793728,1,S,32,504.735336,100.74192,1,S,"refrate(ref) iteration #3"
+
+"Selected Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+503.bwaves_r,64,574.518825,1117.094784,1,S,64,574.518825,1117.094784,1,S,"SelectedIteration (base #1; peak #1)"
+507.cactuBSSN_r,64,272.289459,297.565696,1,S,32,137.346652,294.961696,1,S,"SelectedIteration (base #2; peak #3)"
+508.namd_r,64,298.125178,203.941184,1,S,64,298.125178,203.941184,1,S,"SelectedIteration (base #3; peak #3)"
+510.parest_r,64,1132.253381,147.867968,1,S,32,383.061254,218.53424,1,S,"SelectedIteration (base #1; peak #3)"
+511.povray_r,64,464.552825,321.685696,1,S,64,421.40055,354.626944,1,S,"SelectedIteration (base #2; peak #2)"
+519.lbm_r,64,648.011222,104.09696,1,S,64,648.011222,104.09696,1,S,"SelectedIteration (base #2; peak #2)"
+521.wrf_r,64,840.968228,170.470144,1,S,32,355.389856,201.693984,1,S,"SelectedIteration (base #3; peak #2)"
+526.blender_r,64,330.86895,294.593984,1,S,64,330.86895,294.593984,1,S,"SelectedIteration (base #3; peak #3)"
+527.cam4_r,64,321.988919,347.639296,1,S,64,321.412004,348.263296,1,S,"SelectedIteration (base #2; peak #1)"
+538.imagick_r,64,140.431434,1133.42144,1,S,64,140.431434,1133.42144,1,S,"SelectedIteration (base #3; peak #3)"
+544.nab_r,64,176.737058,609.447744,1,S,64,176.737058,609.447744,1,S,"SelectedIteration (base #2; peak #2)"
+549.fotonik3d_r,64,1724.645904,144.614016,1,S,64,1724.645904,144.614016,1,S,"SelectedIteration (base #1; peak #1)"
+554.roms_r,64,1072.813648,94.793728,1,S,32,504.735336,100.74192,1,S,"SelectedIteration (base #3; peak #3)"
+
+SPECrate2017_fp_base,276.607956,,276.607956
+SPECrate2017_fp_peak,292.138942,,,,,,,292.138942
+
+"Run number:",002.0
+"runcpu command:","/home/cpu2017/bin/harness/runcpu --nobuild --action validate --define default-platform-flags --define numcopies=64 --configfile ic2025.2-lin-graniterapids-rate-20250605.cfg --reportable --iterations 3 --define smt-on --define cores=32 --define physicalfirst --define invoke_with_interleave --define drop_caches --tune all --output_format all --nopower --runmode rate --tune base:peak --size refrate fprate"
+"output root:","not used"
+
+"Hardware Vendor:","Cisco Systems"
+"Hardware Model:","Cisco UCS XE130c M8 (Intel Xeon 6543P-B processor)"
+"Date tested:",Aug-2026
+"CPU2017 License:",9019
+"Test sponsor:","Cisco Systems"
+"Tested by:","Cisco Systems"
+"Hardware avail:",Feb-2025
+"Software avail:",Jun-2025
+
+
+HARDWARE
+
+"CPU Name","Intel Xeon 6543P-B"
+"  Max MHz",3300
+"  Nominal",2000
+Enabled,"32 cores, 1 chip, 2 threads/core"
+Orderable,"1 chips"
+"Cache L1","64 KB I + 48 KB D on chip per core"
+"  L2","2 MB I+D on chip per core"
+"  L3","128 MB I+D on chip per chip"
+"  Other",None
+Memory,"512 GB (8 x 64 GB 2Rx4 PC5-6400B-R,"
+,"running at 5200)"
+Storage,"1 x 2.4 TB NVME SSD"
+Other,"CPU Cooling: Air"
+
+SOFTWARE
+
+OS,"SUSE Linux Enterprise Server 15 SP7"
+,6.4.0-150700.51-default
+Compiler,"C/C++: Version 2025.2 of Intel oneAPI DPC++/C++"
+,"Compiler for Linux;"
+,"Fortran: Version 2025.2 of Intel Fortran Compiler"
+,"for Linux;"
+Parallel,No
+Firmware,"Version 6.0.2c released May-2026"
+"File System",xfs
+"System State","Run level 3 (multi-user)"
+"Base Pointers",64-bit
+"Peak Pointers",64-bit
+Other,"jemalloc memory allocator V5.0.1"
+"Power Management","BIOS and OS set to prefer performance"
+,"at the cost of additional power usage"
+
+"Submit Notes"
+
+" The numactl mechanism was used to bind copies to processors. The config file option 'submit'"
+" was used to generate numactl commands to bind each copy to a specific processor."
+" For details, please see the config file."
+
+"Operating System Notes"
+
+" Stack size set to unlimited using ""ulimit -s unlimited"""
+
+"Environment Variables Notes"
+
+"Environment variables set by runcpu before the start of the run:"
+"LD_LIBRARY_PATH = ""/home/cpu2017/lib/intel64:/home/cpu2017/je5.0.1-64"""
+"MALLOC_CONF = ""retain:true"""
+
+
+"General Notes"
+
+" Binaries compiled on a system with 2x Intel Xeon Platinum 8280M CPU + 384GB RAM"
+" memory using Red Hat Enterprise Linux 8.4"
+" Transparent Huge Pages enabled by default"
+" Prior to runcpu invocation"
+" Filesystem page cache synced and cleared with:"
+" sync; echo 3>       /proc/sys/vm/drop_caches"
+" runcpu command invoked through numactl i.e.:"
+" numactl --interleave=all runcpu <etc>"
+
+"NA: The test sponsor attests, as of date of publication, that CVE-2017-5754 (Meltdown)"
+"is mitigated in the system as tested and documented."
+"Yes: The test sponsor attests, as of date of publication, that CVE-2017-5753 (Spectre variant 1)"
+"is mitigated in the system as tested and documented."
+"Yes: The test sponsor attests, as of date of publication, that CVE-2017-5715 (Spectre variant 2)"
+"is mitigated in the system as tested and documented."
+" jemalloc, a general purpose malloc implementation"
+" built with the RedHat Enterprise 7.5, and the system compiler gcc 4.8.5"
+" sources available from jemalloc.net or https://github.com/jemalloc/jemalloc/releases"
+
+"Platform Notes"
+
+
+"BIOS settings:"
+"Adjacent cache line prefetcher set to Disabled"
+"DCU Streamer Prefetch set to Disabled"
+"UPI Power Management set to Enabled"
+"XPT prefetch set to Disabled"
+"Patrol scrub set to Enabled"
+
+" Sysinfo program /home/cpu2017/bin/sysinfo"
+" Rev: r6732 of 2022-11-07 fe91c89b7ed5c36ae2c92cc097bec197"
+" running on localhost Mon Aug 10 04:39:35 2026"
+
+" SUT (System Under Test) info as seen by some common utilities."
+
+" ------------------------------------------------------------"
+" Table of contents"
+" ------------------------------------------------------------"
+"  1. uname -a"
+"  2. w"
+"  3. Username"
+"  4. ulimit -a"
+"  5. sysinfo process ancestry"
+"  6. /proc/cpuinfo"
+"  7. lscpu"
+"  8. numactl --hardware"
+"  9. /proc/meminfo"
+" 10. who -r"
+" 11. Systemd service manager version: systemd 254 (254.24+suse.148.g83b9060b6e)"
+" 12. Services, from systemctl list-unit-files"
+" 13. Linux kernel boot-time arguments, from /proc/cmdline"
+" 14. cpupower frequency-info"
+" 15. sysctl"
+" 16. /sys/kernel/mm/transparent_hugepage"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+" 18. OS release"
+" 19. Disk information"
+" 20. /sys/devices/virtual/dmi/id"
+" 21. dmidecode"
+" 22. BIOS"
+" ------------------------------------------------------------"
+
+" ------------------------------------------------------------"
+" 1. uname -a"
+"   Linux localhost 6.4.0-150700.51-default #1 SMP PREEMPT_DYNAMIC Wed Apr 30 21:35:43 UTC 2025 (6930611)"
+"   x86_64 x86_64 x86_64 GNU/Linux"
+
+" ------------------------------------------------------------"
+" 2. w"
+"    04:39:35 up 1 day, 14:27,  6 users,  load average: 37.14, 57.27, 61.53"
+"   USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT"
+"   root     tty1     -                Sat14    6:51m  5.05s  3.36s -bash"
+"   root     tty2     -                Sat23    2:10m  0.06s  0.06s -bash"
+
+" ------------------------------------------------------------"
+" 3. Username"
+"   From environment variable $USER:  root"
+
+" ------------------------------------------------------------"
+" 4. ulimit -a"
+"   core file size          (blocks, -c) unlimited"
+"   data seg size           (kbytes, -d) unlimited"
+"   scheduling priority             (-e) 0"
+"   file size               (blocks, -f) unlimited"
+"   pending signals                 (-i) 2061588"
+"   max locked memory       (kbytes, -l) 8192"
+"   max memory size         (kbytes, -m) unlimited"
+"   open files                      (-n) 1024"
+"   pipe size            (512 bytes, -p) 8"
+"   POSIX message queues     (bytes, -q) 819200"
+"   real-time priority              (-r) 0"
+"   stack size              (kbytes, -s) unlimited"
+"   cpu time               (seconds, -t) unlimited"
+"   max user processes              (-u) 2061588"
+"   virtual memory          (kbytes, -v) unlimited"
+"   file locks                      (-x) unlimited"
+
+" ------------------------------------------------------------"
+" 5. sysinfo process ancestry"
+"  /usr/lib/systemd/systemd --switched-root --system --deserialize=42"
+"  login -- root"
+"  -bash"
+"  -bash"
+"  runcpu --nobuild --action validate --define default-platform-flags --define numcopies=64 -c"
+"    ic2025.2-lin-graniterapids-rate-20250605.cfg --reportable --iterations 3 --define smt-on --define cores=32"
+"    --define physicalfirst --define invoke_with_interleave --define drop_caches --tune all -o all fprate"
+"  runcpu --nobuild --action validate --define default-platform-flags --define numcopies=64 --configfile"
+"    ic2025.2-lin-graniterapids-rate-20250605.cfg --reportable --iterations 3 --define smt-on --define cores=32"
+"    --define physicalfirst --define invoke_with_interleave --define drop_caches --tune all --output_format all"
+"    --nopower --runmode rate --tune base:peak --size refrate fprate --nopreenv --note-preenv --logfile"
+"    $SPEC/tmp/CPU2017.002/templogs/preenv.fprate.002.0.log --lognum 002.0 --from_runcpu 2"
+"  specperl $SPEC/bin/sysinfo"
+" $SPEC = /home/cpu2017"
+
+" ------------------------------------------------------------"
+" 6. /proc/cpuinfo"
+"     model name      : INTEL(R) XEON(R) 6543P-B"
+"     vendor_id       : GenuineIntel"
+"     cpu family      : 6"
+"     model           : 174"
+"     stepping        : 1"
+"     microcode       : 0x10002b3"
+"     bugs            : spectre_v1 spectre_v2 spec_store_bypass swapgs bhi"
+"     cpu cores       : 32"
+"     siblings        : 64"
+"     1 physical ids (chips)"
+"     64 processors (hardware threads)"
+"     physical id 0: core ids 0-31"
+"     physical id 0: apicids 0-63"
+"   Caution: /proc/cpuinfo data regarding chips, cores, and threads is not necessarily reliable, especially for"
+"   virtualized systems.  Use the above data carefully."
+
+" ------------------------------------------------------------"
+" 7. lscpu"
+
+" From lscpu from util-linux 2.40.4:"
+"   Architecture:                         x86_64"
+"   CPU op-mode(s):                       32-bit, 64-bit"
+"   Address sizes:                        46 bits physical, 57 bits virtual"
+"   Byte Order:                           Little Endian"
+"   CPU(s):                               64"
+"   On-line CPU(s) list:                  0-63"
+"   Vendor ID:                            GenuineIntel"
+"   Model name:                           INTEL(R) XEON(R) 6543P-B"
+"   CPU family:                           6"
+"   Model:                                174"
+"   Thread(s) per core:                   2"
+"   Core(s) per socket:                   32"
+"   Socket(s):                            1"
+"   Stepping:                             1"
+"   CPU(s) scaling MHz:                   39%"
+"   CPU max MHz:                          3300.0000"
+"   CPU min MHz:                          800.0000"
+"   BogoMIPS:                             4000.00"
+"   Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat"
+"                                         pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx"
+"                                         pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good"
+"                                         nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni"
+"                                         pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr"
+"                                         pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer"
+"                                         aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb"
+"                                         cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2 ssbd mba ibrs ibpb stibp"
+"                                         ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid"
+"                                         cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb"
+"                                         intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1"
+"                                         xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local"
+"                                         split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida"
+"                                         arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req avx512vbmi umip"
+"                                         pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni"
+"                                         avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect"
+"                                         cldemote movdiri movdir64b enqcmd fsrm md_clear serialize tsxldtrk"
+"                                         pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d"
+"                                         arch_capabilities"
+"   L1d cache:                            1.5 MiB (32 instances)"
+"   L1i cache:                            2 MiB (32 instances)"
+"   L2 cache:                             64 MiB (32 instances)"
+"   L3 cache:                             128 MiB (1 instance)"
+"   NUMA node(s):                         1"
+"   NUMA node0 CPU(s):                    0-63"
+"   Vulnerability Gather data sampling:   Not affected"
+"   Vulnerability Itlb multihit:          Not affected"
+"   Vulnerability L1tf:                   Not affected"
+"   Vulnerability Mds:                    Not affected"
+"   Vulnerability Meltdown:               Not affected"
+"   Vulnerability Mmio stale data:        Not affected"
+"   Vulnerability Reg file data sampling: Not affected"
+"   Vulnerability Retbleed:               Not affected"
+"   Vulnerability Spec rstack overflow:   Not affected"
+"   Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl"
+"   Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization"
+"   Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling;"
+"                                         PBRSB-eIBRS Not affected; BHI BHI_DIS_S"
+"   Vulnerability Srbds:                  Not affected"
+"   Vulnerability Tsx async abort:        Not affected"
+
+" From lscpu --cache:"
+"      NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL   SETS PHY-LINE COHERENCY-SIZE"
+"      L1d       48K     1.5M   12 Data            1     64        1             64"
+"      L1i       64K       2M   16 Instruction     1     64        1             64"
+"      L2         2M      64M   16 Unified         2   2048        1             64"
+"      L3       128M     128M   16 Unified         3 131072        1             64"
+
+" ------------------------------------------------------------"
+" 8. numactl --hardware"
+" NOTE: a numactl 'node' might or might not correspond to a physical chip."
+"   available: 1 nodes (0)"
+"   node 0 cpus: 0-63"
+"   node 0 size: 515424 MB"
+"   node 0 free: 484334 MB"
+"   node distances:"
+"   node   0"
+"     0:  10"
+
+" ------------------------------------------------------------"
+" 9. /proc/meminfo"
+"    MemTotal:       527794564 kB"
+
+" ------------------------------------------------------------"
+" 10. who -r"
+"   run-level 3 Aug 8 14:12"
+
+" ------------------------------------------------------------"
+" 11. Systemd service manager version: systemd 254 (254.24+suse.148.g83b9060b6e)"
+"   Default Target  Status"
+"   multi-user      running"
+
+" ------------------------------------------------------------"
+" 12. Services, from systemctl list-unit-files"
+"   STATE            UNIT FILES"
+"   enabled          YaST2-Firstboot YaST2-Second-Stage apparmor auditd cron display-manager getty@ irqbalance"
+"                    iscsi issue-generator kbdsettings klog lvm2-monitor nscd nvmefc-boot-connections"
+"                    nvmf-autoconnect postfix purge-kernels rollback rsyslog smartd sshd systemd-pstore"
+"                    virtqemud wicked wickedd-auto4 wickedd-dhcp4 wickedd-dhcp6 wickedd-nanny"
+"   enabled-runtime  systemd-remount-fs"
+"   disabled         autofs autoyast-initscripts blk-availability boot-sysctl ca-certificates chrony-wait"
+"                    chronyd console-getty cups cups-browsed debug-shell dnsmasq ebtables exchange-bmc-os-info"
+"                    firewalld fsidd gpm grub2-once haveged hv_fcopy_daemon hv_fcopy_uio_daemon hv_kvp_daemon"
+"                    hv_vss_daemon ipmi ipmievd iscsi-init iscsid issue-add-ssh-keys kexec-load ksm kvm_stat"
+"                    libvirt-guests lunmask man-db-create multipathd nfs nfs-blkmap nfs-server nfsserver"
+"                    rpcbind rpmconfigcheck rsyncd rtkit-daemon serial-getty@ smartd_generate_opts snmpd"
+"                    snmptrapd strongswan strongswan-starter svnserve systemd-boot-check-no-failures"
+"                    systemd-confext systemd-network-generator systemd-nspawn@ systemd-sysext"
+"                    systemd-time-wait-sync systemd-timesyncd udisks2 virtinterfaced virtlockd virtlogd"
+"                    virtnetworkd virtnodedevd virtnwfilterd virtsecretd virtstoraged vncserver@"
+"   indirect         pcscd systemd-userdbd tftp wickedd"
+
+" ------------------------------------------------------------"
+" 13. Linux kernel boot-time arguments, from /proc/cmdline"
+"   BOOT_IMAGE=/boot/vmlinuz-6.4.0-150700.51-default"
+"   root=UUID=86ab0dee-90cf-4b4c-946a-7d30ab25e77b"
+"   splash=silent"
+"   resume=/dev/disk/by-uuid/5dc9ab87-6c70-4c1c-98ed-839677e40db9"
+"   mitigations=auto"
+"   quiet"
+"   security=apparmor"
+
+" ------------------------------------------------------------"
+" 14. cpupower frequency-info"
+"   analyzing CPU 39:"
+"     current policy: frequency should be within 800 MHz and 3.30 GHz."
+"                     The governor ""performance"" may decide which speed to use"
+"                     within this range."
+"     boost state support:"
+"       Supported: yes"
+"       Active: yes"
+
+" ------------------------------------------------------------"
+" 15. sysctl"
+"   kernel.numa_balancing               0"
+"   kernel.randomize_va_space           2"
+"   vm.compaction_proactiveness        20"
+"   vm.dirty_background_bytes           0"
+"   vm.dirty_background_ratio          10"
+"   vm.dirty_bytes                      0"
+"   vm.dirty_expire_centisecs        3000"
+"   vm.dirty_ratio                     20"
+"   vm.dirty_writeback_centisecs      500"
+"   vm.dirtytime_expire_seconds     43200"
+"   vm.extfrag_threshold              500"
+"   vm.min_unmapped_ratio               1"
+"   vm.nr_hugepages                     0"
+"   vm.nr_hugepages_mempolicy           0"
+"   vm.nr_overcommit_hugepages          0"
+"   vm.swappiness                       1"
+"   vm.watermark_boost_factor       15000"
+"   vm.watermark_scale_factor          10"
+"   vm.zone_reclaim_mode                0"
+
+" ------------------------------------------------------------"
+" 16. /sys/kernel/mm/transparent_hugepage"
+"   defrag          always defer defer+madvise [madvise] never"
+"   enabled         [always] madvise never"
+"   hpage_pmd_size  2097152"
+"   shmem_enabled   always within_size advise [never] deny force"
+
+" ------------------------------------------------------------"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+"   alloc_sleep_millisecs   60000"
+"   defrag                      1"
+"   max_ptes_none             511"
+"   max_ptes_shared           256"
+"   max_ptes_swap              64"
+"   pages_to_scan            4096"
+"   scan_sleep_millisecs    10000"
+
+" ------------------------------------------------------------"
+" 18. OS release"
+"   From /etc/*-release /etc/*-version"
+"   os-release SUSE Linux Enterprise Server 15 SP7"
+
+" ------------------------------------------------------------"
+" 19. Disk information"
+" SPEC is set to: /home/cpu2017"
+"   Filesystem     Type  Size  Used Avail Use% Mounted on"
+"   /dev/nvme0n1p3 xfs   2.4T  138G  2.3T   6% /home"
+
+" ------------------------------------------------------------"
+" 20. /sys/devices/virtual/dmi/id"
+"     Vendor:         Cisco Systems Inc"
+"     Product:        UCSXE-130C-M8-32"
+"     Product Family: Cisco Edge Server"
+"     Serial:         WZP301390T5"
+
+" ------------------------------------------------------------"
+" 21. dmidecode"
+"   Additional information from dmidecode 3.6 follows.  WARNING: Use caution when you interpret this section."
+"   The 'dmidecode' program reads system data which is ""intended to allow hardware to be accurately"
+"   determined"", but the intent may not be met, as there are frequent changes to hardware, firmware, and the"
+"   ""DMTF SMBIOS"" standard."
+"   Memory:"
+"     8x 0xCE00 M321R8GA0PB2-CCPKC 64 GB 2 rank 6400, configured at 5200"
+
+
+" ------------------------------------------------------------"
+" 22. BIOS"
+" (This section combines info from /sys/devices and dmidecode.)"
+"    BIOS Vendor:       Cisco Systems, Inc."
+"    BIOS Version:      XE1X0M8.6.0.2c.0.0526261754"
+"    BIOS Date:         05/26/2026"
+"    BIOS Revision:     5.35"
+
+"Compiler Version Notes"
+
+============================================================================================================
+"C               | 519.lbm_r(base, peak) 538.imagick_r(base, peak) 544.nab_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"C++             | 508.namd_r(base, peak) 510.parest_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"C++, C          | 511.povray_r(base, peak) 526.blender_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"C++, C, Fortran | 507.cactuBSSN_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+"Intel(R) Fortran Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"Fortran         | 503.bwaves_r(base, peak) 549.fotonik3d_r(base, peak) 554.roms_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) Fortran Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"Fortran, C      | 521.wrf_r(base, peak) 527.cam4_r(base, peak)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) Fortran Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2025.2.0 Build 20250605"
+"Copyright (C) 1985-2025 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+"Base Runtime Environment"
+503.bwaves_r," No flags used"
+507.cactuBSSN_r," No flags used"
+508.namd_r," No flags used"
+510.parest_r," No flags used"
+511.povray_r," No flags used"
+519.lbm_r," No flags used"
+521.wrf_r," No flags used"
+526.blender_r," No flags used"
+527.cam4_r," No flags used"
+538.imagick_r," No flags used"
+544.nab_r," No flags used"
+549.fotonik3d_r," No flags used"
+554.roms_r," No flags used"
+
+"Base Compiler Invocation"
+503.bwaves_r," ifx"," ifx"
+507.cactuBSSN_r," icpx"," icx"," icpx"," ifx"
+508.namd_r," icpx"," icpx"
+510.parest_r," icpx"," icpx"
+511.povray_r," icpx"," icx"," icpx"
+519.lbm_r," icx"," icx"
+521.wrf_r," ifx"," icx"," ifx"
+526.blender_r," icpx"," icx"," icpx"
+527.cam4_r," ifx"," icx"," ifx"
+538.imagick_r," icx"," icx"
+544.nab_r," icx"," icx"
+549.fotonik3d_r," ifx"," ifx"
+554.roms_r," ifx"," ifx"
+
+"Base Portability Flags"
+503.bwaves_r," -DSPEC_LP64"
+507.cactuBSSN_r," -DSPEC_LP64"
+508.namd_r," -DSPEC_LP64"
+510.parest_r," -DSPEC_LP64"
+511.povray_r," -DSPEC_LP64"
+519.lbm_r," -DSPEC_LP64"
+521.wrf_r," -DSPEC_LP64"," -DSPEC_CASE_FLAG"," -convert big_endian"
+526.blender_r," -DSPEC_LP64"," -DSPEC_LINUX"," -funsigned-char"
+527.cam4_r," -DSPEC_LP64"," -DSPEC_CASE_FLAG"
+538.imagick_r," -DSPEC_LP64"
+544.nab_r," -DSPEC_LP64"
+549.fotonik3d_r," -DSPEC_LP64"
+554.roms_r," -DSPEC_LP64"
+
+"Base Optimization Flags"
+503.bwaves_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+507.cactuBSSN_r," -w"," -m64"," -std=c++14"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+508.namd_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+510.parest_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+511.povray_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+519.lbm_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+521.wrf_r," -w"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+526.blender_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+527.cam4_r," -w"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+538.imagick_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+544.nab_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+549.fotonik3d_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+554.roms_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+
+"Base Other Flags"
+503.bwaves_r," No flags used"
+507.cactuBSSN_r," No flags used"
+508.namd_r," No flags used"
+510.parest_r," No flags used"
+511.povray_r," No flags used"
+519.lbm_r," No flags used"
+521.wrf_r," No flags used"
+526.blender_r," No flags used"
+527.cam4_r," No flags used"
+538.imagick_r," No flags used"
+544.nab_r," No flags used"
+549.fotonik3d_r," No flags used"
+554.roms_r," No flags used"
+
+"Base Forbidden Flags"
+503.bwaves_r
+507.cactuBSSN_r
+508.namd_r
+510.parest_r
+511.povray_r
+519.lbm_r
+521.wrf_r
+526.blender_r
+527.cam4_r
+538.imagick_r
+544.nab_r
+549.fotonik3d_r
+554.roms_r
+
+"Base Unknown Flags"
+503.bwaves_r
+507.cactuBSSN_r
+508.namd_r
+510.parest_r
+511.povray_r
+519.lbm_r
+521.wrf_r
+526.blender_r
+527.cam4_r
+538.imagick_r
+544.nab_r
+549.fotonik3d_r
+554.roms_r
+
+"Peak Runtime Environment"
+503.bwaves_r," No flags used"
+507.cactuBSSN_r," No flags used"
+508.namd_r," No flags used"
+510.parest_r," No flags used"
+511.povray_r," No flags used"
+519.lbm_r," No flags used"
+521.wrf_r," No flags used"
+526.blender_r," No flags used"
+527.cam4_r," No flags used"
+538.imagick_r," No flags used"
+544.nab_r," No flags used"
+549.fotonik3d_r," No flags used"
+554.roms_r," No flags used"
+
+"Peak Compiler Invocation"
+503.bwaves_r," ifx"," ifx"
+507.cactuBSSN_r," icpx"," icx"," icpx"," ifx"
+508.namd_r," icpx"," icpx"
+510.parest_r," icpx"," icpx"
+511.povray_r," icpx"," icx"," icpx"
+519.lbm_r," icx"," icx"
+521.wrf_r," ifx"," icx"," ifx"
+526.blender_r," icpx"," icx"," icpx"
+527.cam4_r," ifx"," icx"," ifx"
+538.imagick_r," icx"," icx"
+544.nab_r," icx"," icx"
+549.fotonik3d_r," ifx"," ifx"
+554.roms_r," ifx"," ifx"
+
+"Peak Portability Flags"
+503.bwaves_r," -DSPEC_LP64"
+507.cactuBSSN_r," -DSPEC_LP64"
+508.namd_r," -DSPEC_LP64"
+510.parest_r," -DSPEC_LP64"
+511.povray_r," -DSPEC_LP64"
+519.lbm_r," -DSPEC_LP64"
+521.wrf_r," -DSPEC_LP64"," -DSPEC_CASE_FLAG"," -convert big_endian"
+526.blender_r," -DSPEC_LP64"," -DSPEC_LINUX"," -funsigned-char"
+527.cam4_r," -DSPEC_LP64"," -DSPEC_CASE_FLAG"
+538.imagick_r," -DSPEC_LP64"
+544.nab_r," -DSPEC_LP64"
+549.fotonik3d_r," -DSPEC_LP64"
+554.roms_r," -DSPEC_LP64"
+
+"Peak Optimization Flags"
+503.bwaves_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+507.cactuBSSN_r," -w"," -m64"," -std=c++14"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+508.namd_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+510.parest_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+511.povray_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -fprofile-generate"," -fprofile-use=default.profdata"," -xCORE-AVX2"," -flto"," -Ofast"," -fprofile-generate"," -fprofile-use=default.profdata"," -xCORE-AVX2"," -flto"," -Ofast"," -fprofile-generate"," -fprofile-use=default.profdata"," -xCORE-AVX2"," -flto"," -Ofast"," -xCORE-AVX512"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xCORE-AVX512"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+519.lbm_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+521.wrf_r," -w"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+526.blender_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+527.cam4_r," -w"," -m64"," -w"," -m64"," -std=c11"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+538.imagick_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+544.nab_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -Wno-implicit-int"," -mprefer-vector-width=512"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+549.fotonik3d_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+554.roms_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xgraniterapids"," -Ofast"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -ljemalloc"," -L/usr/local/jemalloc64-5.0.1/lib"
+
+"Peak Other Flags"
+503.bwaves_r," No flags used"
+507.cactuBSSN_r," No flags used"
+508.namd_r," No flags used"
+510.parest_r," No flags used"
+511.povray_r," No flags used"
+519.lbm_r," No flags used"
+521.wrf_r," No flags used"
+526.blender_r," No flags used"
+527.cam4_r," No flags used"
+538.imagick_r," No flags used"
+544.nab_r," No flags used"
+549.fotonik3d_r," No flags used"
+554.roms_r," No flags used"
+
+"Peak Forbidden Flags"
+503.bwaves_r
+507.cactuBSSN_r
+508.namd_r
+510.parest_r
+511.povray_r
+519.lbm_r
+521.wrf_r
+526.blender_r
+527.cam4_r
+538.imagick_r
+544.nab_r
+549.fotonik3d_r
+554.roms_r
+
+"Peak Unknown Flags"
+503.bwaves_r
+507.cactuBSSN_r
+508.namd_r
+510.parest_r
+511.povray_r
+519.lbm_r
+521.wrf_r
+526.blender_r
+527.cam4_r
+538.imagick_r
+544.nab_r
+549.fotonik3d_r
+554.roms_r
+----------------
+"For questions about","this result, please","contact the tester.",
+"For other inquiries,","please contact",info@spec.org.,
+"Copyright 2017-2026 Standard","Performance Evaluation",Corporation,
+"Tested with SPEC CPU2017",v1.1.9.
+"Result run on","2026-08-10 04:39:34-0400."
+"Report generated on","2026-09-23 13:10:58","by SPEC CPU2017 CSV","formatter v6253."
+"Originally published on ",2026-09-22.

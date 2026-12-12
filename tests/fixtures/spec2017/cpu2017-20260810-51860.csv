@@ -1,0 +1,653 @@
+valid,1
+
+"SPEC CPU2017 Integer Rate Result"
+
+"Full Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+500.perlbench_r,32,336.886019,151.220288,0,S,,,,,,"refrate(ref) iteration #1"
+500.perlbench_r,32,337.668084,150.870048,1,S,,,,,,"refrate(ref) iteration #2"
+500.perlbench_r,32,339.439621,150.082656,0,S,,,,,,"refrate(ref) iteration #3"
+502.gcc_r,32,264.457404,171.339488,0,S,,,,,,"refrate(ref) iteration #1"
+502.gcc_r,32,260.255751,174.105664,0,S,,,,,,"refrate(ref) iteration #2"
+502.gcc_r,32,260.771794,173.76112,1,S,,,,,,"refrate(ref) iteration #3"
+505.mcf_r,32,163.519617,316.243392,0,S,,,,,,"refrate(ref) iteration #1"
+505.mcf_r,32,163.10774,317.041984,0,S,,,,,,"refrate(ref) iteration #2"
+505.mcf_r,32,163.268391,316.730016,1,S,,,,,,"refrate(ref) iteration #3"
+520.omnetpp_r,32,352.833938,118.990816,1,S,,,,,,"refrate(ref) iteration #1"
+520.omnetpp_r,32,353.500571,118.766432,0,S,,,,,,"refrate(ref) iteration #2"
+520.omnetpp_r,32,351.229221,119.534464,0,S,,,,,,"refrate(ref) iteration #3"
+523.xalancbmk_r,32,128.678975,262.607008,0,S,,,,,,"refrate(ref) iteration #1"
+523.xalancbmk_r,32,128.04168,263.914048,0,S,,,,,,"refrate(ref) iteration #2"
+523.xalancbmk_r,32,128.613483,262.740736,1,S,,,,,,"refrate(ref) iteration #3"
+525.x264_r,32,129.962798,431.138752,0,S,,,,,,"refrate(ref) iteration #1"
+525.x264_r,32,129.900006,431.347168,1,S,,,,,,"refrate(ref) iteration #2"
+525.x264_r,32,129.767873,431.786368,0,S,,,,,,"refrate(ref) iteration #3"
+531.deepsjeng_r,32,236.378324,155.14112,0,S,,,,,,"refrate(ref) iteration #1"
+531.deepsjeng_r,32,235.788147,155.52944,0,S,,,,,,"refrate(ref) iteration #2"
+531.deepsjeng_r,32,236.28527,155.20224,1,S,,,,,,"refrate(ref) iteration #3"
+541.leela_r,32,399.19946,132.745664,0,S,,,,,,"refrate(ref) iteration #1"
+541.leela_r,32,399.268814,132.722624,1,S,,,,,,"refrate(ref) iteration #2"
+541.leela_r,32,399.486502,132.650304,0,S,,,,,,"refrate(ref) iteration #3"
+548.exchange2_r,32,205.162162,408.652352,0,S,,,,,,"refrate(ref) iteration #1"
+548.exchange2_r,32,200.551922,418.046368,1,S,,,,,,"refrate(ref) iteration #2"
+548.exchange2_r,32,200.507107,418.139776,0,S,,,,,,"refrate(ref) iteration #3"
+557.xz_r,32,416.341674,83.008736,0,S,,,,,,"refrate(ref) iteration #1"
+557.xz_r,32,414.692524,83.338848,1,S,,,,,,"refrate(ref) iteration #2"
+557.xz_r,32,414.208091,83.43632,0,S,,,,,,"refrate(ref) iteration #3"
+
+"Selected Results Table"
+
+Benchmark,"Base # Copies","Base Run Time","Base Rate","Base Selected","Base Status","Peak # Copies","Peak Run Time","Peak Rate","Peak Selected","Peak Status",Description
+500.perlbench_r,32,337.668084,150.870048,1,S,,,,,NR,"SelectedIteration (base #2; peak NR)"
+502.gcc_r,32,260.771794,173.76112,1,S,,,,,NR,"SelectedIteration (base #3; peak NR)"
+505.mcf_r,32,163.268391,316.730016,1,S,,,,,NR,"SelectedIteration (base #3; peak NR)"
+520.omnetpp_r,32,352.833938,118.990816,1,S,,,,,NR,"SelectedIteration (base #1; peak NR)"
+523.xalancbmk_r,32,128.613483,262.740736,1,S,,,,,NR,"SelectedIteration (base #3; peak NR)"
+525.x264_r,32,129.900006,431.347168,1,S,,,,,NR,"SelectedIteration (base #2; peak NR)"
+531.deepsjeng_r,32,236.28527,155.20224,1,S,,,,,NR,"SelectedIteration (base #3; peak NR)"
+541.leela_r,32,399.268814,132.722624,1,S,,,,,NR,"SelectedIteration (base #2; peak NR)"
+548.exchange2_r,32,200.551922,418.046368,1,S,,,,,NR,"SelectedIteration (base #2; peak NR)"
+557.xz_r,32,414.692524,83.338848,1,S,,,,,NR,"SelectedIteration (base #2; peak NR)"
+
+SPECrate2017_int_base,195.210312,,195.210312
+SPECrate2017_int_peak,"Not Run",,,,,,,"Not Run"
+
+"Run number:",212.0
+"runcpu command:","/home/cpu2017-1.1.9-ic2026.0/bin/harness/runcpu --nobuild --action validate --define default-platform-flags --define numcopies=32 --configfile ic2026.0-lin-sapphirerapids-rate-20260429.cfg --define smt-on --define cores=16 --define physicalfirst --define invoke_with_interleave --define drop_caches --tune base --output_format all --nopower --runmode rate --tune base --size refrate intrate"
+"output root:","not used"
+
+"Hardware Vendor:","Lenovo Global Technology"
+"Hardware Model:","ThinkSystem SR650 V4 (2.80 GHz, Intel Xeon 6503P)"
+"Date tested:",Aug-2026
+"CPU2017 License:",9017
+"Test sponsor:","Lenovo Global Technology"
+"Tested by:","Lenovo Global Technology"
+"Hardware avail:",Aug-2026
+"Software avail:",Apr-2026
+
+
+HARDWARE
+
+"CPU Name"," Intel Xeon 6503P"
+"  Max MHz",4300
+"  Nominal",2800
+Enabled,"16 cores, 2 chips, 2 threads/core"
+Orderable,"1,2 chips"
+"Cache L1","64 KB I + 48 KB D on chip per core"
+"  L2","2 MB I+D on chip per core"
+"  L3","48 MB I+D on chip per chip"
+"  Other",None
+Memory,"512 GB (16 x 32 GB 2Rx8 PC5-6400B-R)"
+Storage,"1 x 1.92 TB NVME SSD"
+Other,"CPU Cooling: Air"
+
+SOFTWARE
+
+OS,"SUSE Linux Enterprise Server 15 SP7"
+,"Kernel 6.4.0-150700.51-default"
+Compiler,"C/C++: Version 2026.0 of Intel oneAPI DPC++/C++"
+,"Compiler for Linux;"
+,"Fortran: Version 2026.0 of Intel Fortran Compiler"
+,"for Linux;"
+Parallel,No
+Firmware,"Lenovo BIOS Version IHE119P 1.51 released Jun-2026"
+"File System",xfs
+"System State","Run level 3 (multi-user)"
+"Base Pointers",64-bit
+"Peak Pointers","Not Applicable"
+Other,None
+"Power Management","BIOS set to prefer performance at the cost of"
+,"additional power usage"
+
+"Submit Notes"
+
+" The numactl mechanism was used to bind copies to processors. The config file option 'submit'"
+" was used to generate numactl commands to bind each copy to a specific processor."
+" For details, please see the config file."
+
+"Operating System Notes"
+
+" Stack size set to unlimited using ""ulimit -s unlimited"""
+
+"Environment Variables Notes"
+
+"Environment variables set by runcpu before the start of the run:"
+"LD_LIBRARY_PATH = ""/home/cpu2017-1.1.9-ic2026.0/lib/intel64:/home/cpu2017-1.1.9-ic2026.0/lib/ia32"""
+"MALLOC_CONF = ""retain:true"""
+
+
+"General Notes"
+
+" Binaries compiled on a system with 2x Intel Xeon Platinum 8280M CPU + 384GB RAM"
+" memory using Red Hat Enterprise Linux 8.4"
+" Transparent Huge Pages enabled by default"
+" Prior to runcpu invocation"
+" Filesystem page cache synced and cleared with:"
+" sync; echo 3>       /proc/sys/vm/drop_caches"
+" runcpu command invoked through numactl i.e.:"
+" numactl --interleave=all runcpu <etc>"
+"NA: The test sponsor attests, as of date of publication, that CVE-2017-5754 (Meltdown)"
+"is mitigated in the system as tested and documented."
+"Yes: The test sponsor attests, as of date of publication, that CVE-2017-5753 (Spectre variant 1)"
+"is mitigated in the system as tested and documented."
+"Yes: The test sponsor attests, as of date of publication, that CVE-2017-5715 (Spectre variant 2)"
+"is mitigated in the system as tested and documented."
+
+"Platform Notes"
+
+"BIOS configuration:"
+"Workload Profile set to General Computing - Peak Frequency"
+"Page Policy set to Adaptive"
+
+" Sysinfo program /home/cpu2017-1.1.9-ic2026.0/bin/sysinfo"
+" Rev: r6732 of 2022-11-07 fe91c89b7ed5c36ae2c92cc097bec197"
+" running on localhost Thu Aug  6 19:17:09 2026"
+
+" SUT (System Under Test) info as seen by some common utilities."
+
+" ------------------------------------------------------------"
+" Table of contents"
+" ------------------------------------------------------------"
+"  1. uname -a"
+"  2. w"
+"  3. Username"
+"  4. ulimit -a"
+"  5. sysinfo process ancestry"
+"  6. /proc/cpuinfo"
+"  7. lscpu"
+"  8. numactl --hardware"
+"  9. /proc/meminfo"
+" 10. who -r"
+" 11. Systemd service manager version: systemd 254 (254.24+suse.148.g83b9060b6e)"
+" 12. Services, from systemctl list-unit-files"
+" 13. Linux kernel boot-time arguments, from /proc/cmdline"
+" 14. cpupower frequency-info"
+" 15. sysctl"
+" 16. /sys/kernel/mm/transparent_hugepage"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+" 18. OS release"
+" 19. Disk information"
+" 20. /sys/devices/virtual/dmi/id"
+" 21. dmidecode"
+" 22. BIOS"
+" ------------------------------------------------------------"
+
+" ------------------------------------------------------------"
+" 1. uname -a"
+"   Linux localhost 6.4.0-150700.51-default #1 SMP PREEMPT_DYNAMIC Wed Apr 30 21:35:43 UTC 2025 (6930611)"
+"   x86_64 x86_64 x86_64 GNU/Linux"
+
+" ------------------------------------------------------------"
+" 2. w"
+"    19:17:09 up 3 min,  1 user,  load average: 0.08, 0.04, 0.00"
+"   USER     TTY      FROM             LOGIN@   IDLE   JCPU   PCPU WHAT"
+
+" ------------------------------------------------------------"
+" 3. Username"
+"   From environment variable $USER:  root"
+
+" ------------------------------------------------------------"
+" 4. ulimit -a"
+"   core file size          (blocks, -c) unlimited"
+"   data seg size           (kbytes, -d) unlimited"
+"   scheduling priority             (-e) 0"
+"   file size               (blocks, -f) unlimited"
+"   pending signals                 (-i) 2062987"
+"   max locked memory       (kbytes, -l) 8192"
+"   max memory size         (kbytes, -m) unlimited"
+"   open files                      (-n) 1024"
+"   pipe size            (512 bytes, -p) 8"
+"   POSIX message queues     (bytes, -q) 819200"
+"   real-time priority              (-r) 0"
+"   stack size              (kbytes, -s) unlimited"
+"   cpu time               (seconds, -t) unlimited"
+"   max user processes              (-u) 2062987"
+"   virtual memory          (kbytes, -v) unlimited"
+"   file locks                      (-x) unlimited"
+
+" ------------------------------------------------------------"
+" 5. sysinfo process ancestry"
+"  /usr/lib/systemd/systemd --switched-root --system --deserialize=42"
+"  sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups"
+"  sshd: root [priv]"
+"  sshd: root@notty"
+"  /bin/bash ./02.remote_local_SPECcpu_1.02.sh"
+"  sh Run502-compliant-ic2026.0-lin-sapphirerapids-rateint-base-smt-on-20260429.sh"
+"  runcpu --nobuild --action validate --define default-platform-flags --define numcopies=32 -c"
+"    ic2026.0-lin-sapphirerapids-rate-20260429.cfg --define smt-on --define cores=16 --define physicalfirst"
+"    --define invoke_with_interleave --define drop_caches --tune base -o all intrate"
+"  runcpu --nobuild --action validate --define default-platform-flags --define numcopies=32 --configfile"
+"    ic2026.0-lin-sapphirerapids-rate-20260429.cfg --define smt-on --define cores=16 --define physicalfirst"
+"    --define invoke_with_interleave --define drop_caches --tune base --output_format all --nopower --runmode"
+"    rate --tune base --size refrate intrate --nopreenv --note-preenv --logfile"
+"    $SPEC/tmp/CPU2017.212/templogs/preenv.intrate.212.0.log --lognum 212.0 --from_runcpu 2"
+"  specperl $SPEC/bin/sysinfo"
+" $SPEC = /home/cpu2017-1.1.9-ic2026.0"
+
+" ------------------------------------------------------------"
+" 6. /proc/cpuinfo"
+"     model name      : Intel(R) Xeon(R) 6503P"
+"     vendor_id       : GenuineIntel"
+"     cpu family      : 6"
+"     model           : 173"
+"     stepping        : 1"
+"     microcode       : 0x1000423"
+"     bugs            : spectre_v1 spectre_v2 spec_store_bypass swapgs bhi"
+"     cpu cores       : 8"
+"     siblings        : 16"
+"     2 physical ids (chips)"
+"     32 processors (hardware threads)"
+"     physical id 0: core ids 0-7"
+"     physical id 1: core ids 0-7"
+"     physical id 0: apicids 0-15"
+"     physical id 1: apicids 128-143"
+"   Caution: /proc/cpuinfo data regarding chips, cores, and threads is not necessarily reliable, especially for"
+"   virtualized systems.  Use the above data carefully."
+
+" ------------------------------------------------------------"
+" 7. lscpu"
+
+" From lscpu from util-linux 2.40.4:"
+"   Architecture:                         x86_64"
+"   CPU op-mode(s):                       32-bit, 64-bit"
+"   Address sizes:                        52 bits physical, 57 bits virtual"
+"   Byte Order:                           Little Endian"
+"   CPU(s):                               32"
+"   On-line CPU(s) list:                  0-31"
+"   Vendor ID:                            GenuineIntel"
+"   Model name:                           Intel(R) Xeon(R) 6503P"
+"   CPU family:                           6"
+"   Model:                                173"
+"   Thread(s) per core:                   2"
+"   Core(s) per socket:                   8"
+"   Socket(s):                            2"
+"   Stepping:                             1"
+"   BogoMIPS:                             5600.00"
+"   Flags:                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat"
+"                                         pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx"
+"                                         pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good"
+"                                         nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni"
+"                                         pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16"
+"                                         xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt"
+"                                         tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm"
+"                                         3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 intel_ppin cdp_l2"
+"                                         ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow flexpriority ept"
+"                                         vpid ept_ad fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm"
+"                                         rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb"
+"                                         intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1"
+"                                         xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local"
+"                                         split_lock_detect user_shstk avx_vnni avx512_bf16 wbnoinvd dtherm ida"
+"                                         arat pln pts vnmi avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni"
+"                                         vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57"
+"                                         rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm md_clear"
+"                                         serialize tsxldtrk pconfig arch_lbr ibt amx_bf16 avx512_fp16 amx_tile"
+"                                         amx_int8 flush_l1d arch_capabilities"
+"   Virtualization:                       VT-x"
+"   L1d cache:                            768 KiB (16 instances)"
+"   L1i cache:                            1 MiB (16 instances)"
+"   L2 cache:                             32 MiB (16 instances)"
+"   L3 cache:                             96 MiB (2 instances)"
+"   NUMA node(s):                         2"
+"   NUMA node0 CPU(s):                    0-7,16-23"
+"   NUMA node1 CPU(s):                    8-15,24-31"
+"   Vulnerability Gather data sampling:   Not affected"
+"   Vulnerability Itlb multihit:          Not affected"
+"   Vulnerability L1tf:                   Not affected"
+"   Vulnerability Mds:                    Not affected"
+"   Vulnerability Meltdown:               Not affected"
+"   Vulnerability Mmio stale data:        Not affected"
+"   Vulnerability Reg file data sampling: Not affected"
+"   Vulnerability Retbleed:               Not affected"
+"   Vulnerability Spec rstack overflow:   Not affected"
+"   Vulnerability Spec store bypass:      Mitigation; Speculative Store Bypass disabled via prctl"
+"   Vulnerability Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointer sanitization"
+"   Vulnerability Spectre v2:             Mitigation; Enhanced / Automatic IBRS; IBPB conditional; RSB filling;"
+"                                         PBRSB-eIBRS Not affected; BHI BHI_DIS_S"
+"   Vulnerability Srbds:                  Not affected"
+"   Vulnerability Tsx async abort:        Not affected"
+
+" From lscpu --cache:"
+"      NAME ONE-SIZE ALL-SIZE WAYS TYPE        LEVEL  SETS PHY-LINE COHERENCY-SIZE"
+"      L1d       48K     768K   12 Data            1    64        1             64"
+"      L1i       64K       1M   16 Instruction     1    64        1             64"
+"      L2         2M      32M   16 Unified         2  2048        1             64"
+"      L3        48M      96M   16 Unified         3 49152        1             64"
+
+" ------------------------------------------------------------"
+" 8. numactl --hardware"
+" NOTE: a numactl 'node' might or might not correspond to a physical chip."
+"   available: 2 nodes (0-1)"
+"   node 0 cpus: 0-7,16-23"
+"   node 0 size: 257745 MB"
+"   node 0 free: 256954 MB"
+"   node 1 cpus: 8-15,24-31"
+"   node 1 size: 258028 MB"
+"   node 1 free: 257261 MB"
+"   node distances:"
+"   node   0   1"
+"     0:  10  21"
+"     1:  21  10"
+
+" ------------------------------------------------------------"
+" 9. /proc/meminfo"
+"    MemTotal:       528152688 kB"
+
+" ------------------------------------------------------------"
+" 10. who -r"
+"   run-level 3 Aug 6 19:14"
+
+" ------------------------------------------------------------"
+" 11. Systemd service manager version: systemd 254 (254.24+suse.148.g83b9060b6e)"
+"   Default Target  Status"
+"   multi-user      running"
+
+" ------------------------------------------------------------"
+" 12. Services, from systemctl list-unit-files"
+"   STATE            UNIT FILES"
+"   enabled          YaST2-Firstboot YaST2-Second-Stage apparmor auditd cron getty@ irqbalance issue-generator"
+"                    kbdsettings klog lvm2-monitor nscd nvmefc-boot-connections nvmf-autoconnect postfix"
+"                    purge-kernels rollback rsyslog smartd sshd systemd-pstore wicked wickedd-auto4"
+"                    wickedd-dhcp4 wickedd-dhcp6 wickedd-nanny"
+"   enabled-runtime  systemd-remount-fs"
+"   disabled         autofs autoyast-initscripts blk-availability boot-sysctl ca-certificates chrony-wait"
+"                    chronyd console-getty cups cups-browsed debug-shell ebtables exchange-bmc-os-info"
+"                    firewalld fsidd gpm grub2-once haveged ipmi ipmievd issue-add-ssh-keys kexec-load lunmask"
+"                    man-db-create multipathd nfs nfs-blkmap rpcbind rpmconfigcheck rsyncd serial-getty@"
+"                    smartd_generate_opts snmpd snmptrapd systemd-boot-check-no-failures systemd-confext"
+"                    systemd-network-generator systemd-sysext systemd-time-wait-sync systemd-timesyncd"
+"   indirect         systemd-userdbd wickedd"
+
+" ------------------------------------------------------------"
+" 13. Linux kernel boot-time arguments, from /proc/cmdline"
+"   BOOT_IMAGE=/boot/vmlinuz-6.4.0-150700.51-default"
+"   root=UUID=93451c52-aed3-4298-88c8-f1fb1952eaf7"
+"   splash=silent"
+"   mitigations=auto"
+"   quiet"
+"   security=apparmor"
+
+" ------------------------------------------------------------"
+" 14. cpupower frequency-info"
+"   analyzing CPU 28:"
+"     Unable to determine current policy"
+"     boost state support:"
+"       Supported: yes"
+"       Active: yes"
+
+" ------------------------------------------------------------"
+" 15. sysctl"
+"   kernel.numa_balancing               1"
+"   kernel.randomize_va_space           2"
+"   vm.compaction_proactiveness        20"
+"   vm.dirty_background_bytes           0"
+"   vm.dirty_background_ratio          10"
+"   vm.dirty_bytes                      0"
+"   vm.dirty_expire_centisecs        3000"
+"   vm.dirty_ratio                     20"
+"   vm.dirty_writeback_centisecs      500"
+"   vm.dirtytime_expire_seconds     43200"
+"   vm.extfrag_threshold              500"
+"   vm.min_unmapped_ratio               1"
+"   vm.nr_hugepages                     0"
+"   vm.nr_hugepages_mempolicy           0"
+"   vm.nr_overcommit_hugepages          0"
+"   vm.swappiness                      60"
+"   vm.watermark_boost_factor       15000"
+"   vm.watermark_scale_factor          10"
+"   vm.zone_reclaim_mode                0"
+
+" ------------------------------------------------------------"
+" 16. /sys/kernel/mm/transparent_hugepage"
+"   defrag          always defer defer+madvise [madvise] never"
+"   enabled         [always] madvise never"
+"   hpage_pmd_size  2097152"
+"   shmem_enabled   always within_size advise [never] deny force"
+
+" ------------------------------------------------------------"
+" 17. /sys/kernel/mm/transparent_hugepage/khugepaged"
+"   alloc_sleep_millisecs   60000"
+"   defrag                      1"
+"   max_ptes_none             511"
+"   max_ptes_shared           256"
+"   max_ptes_swap              64"
+"   pages_to_scan            4096"
+"   scan_sleep_millisecs    10000"
+
+" ------------------------------------------------------------"
+" 18. OS release"
+"   From /etc/*-release /etc/*-version"
+"   os-release SUSE Linux Enterprise Server 15 SP7"
+
+" ------------------------------------------------------------"
+" 19. Disk information"
+" SPEC is set to: /home/cpu2017-1.1.9-ic2026.0"
+"   Filesystem     Type  Size  Used Avail Use% Mounted on"
+"   /dev/nvme0n1p3 xfs   1.7T  119G  1.6T   8% /"
+
+" ------------------------------------------------------------"
+" 20. /sys/devices/virtual/dmi/id"
+"     Vendor:         Lenovo"
+"     Product:        ThinkSystem SR650 V4"
+"     Product Family: ThinkSystem"
+"     Serial:         0987654321"
+
+" ------------------------------------------------------------"
+" 21. dmidecode"
+"   Additional information from dmidecode 3.6 follows.  WARNING: Use caution when you interpret this section."
+"   The 'dmidecode' program reads system data which is ""intended to allow hardware to be accurately"
+"   determined"", but the intent may not be met, as there are frequent changes to hardware, firmware, and the"
+"   ""DMTF SMBIOS"" standard."
+"   Memory:"
+"     7x Samsung M321R4GA3PB2-CCPEC 32 GB 2 rank 6400"
+"     3x Samsung M321R4GA3PB2-CCPKC 32 GB 2 rank 6400"
+"     6x Samsung M321R4GA3PB2-CCPPC 32 GB 2 rank 6400"
+
+
+" ------------------------------------------------------------"
+" 22. BIOS"
+" (This section combines info from /sys/devices and dmidecode.)"
+"    BIOS Vendor:       Lenovo"
+"    BIOS Version:      IHE119P-1.51"
+"    BIOS Date:         06/11/2026"
+"    BIOS Revision:     1.51"
+"    Firmware Revision: 2.56"
+
+"Compiler Version Notes"
+
+============================================================================================================
+"C       | 500.perlbench_r(base) 502.gcc_r(base) 505.mcf_r(base) 525.x264_r(base) 557.xz_r(base)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2026.0.0 Build 20260331"
+"Copyright (C) 1985-2026 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"C++     | 520.omnetpp_r(base) 523.xalancbmk_r(base) 531.deepsjeng_r(base) 541.leela_r(base)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) oneAPI DPC++/C++ Compiler for applications running on Intel(R) 64, Version 2026.0.0 Build 20260331"
+"Copyright (C) 1985-2026 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+============================================================================================================
+"Fortran | 548.exchange2_r(base)"
+------------------------------------------------------------------------------------------------------------
+"Intel(R) Fortran Compiler for applications running on Intel(R) 64, Version 2026.0.0 Build 20260331"
+"Copyright (C) 1985-2026 Intel Corporation. All rights reserved."
+------------------------------------------------------------------------------------------------------------
+
+"Base Runtime Environment"
+500.perlbench_r," No flags used"
+502.gcc_r," No flags used"
+505.mcf_r," No flags used"
+520.omnetpp_r," No flags used"
+523.xalancbmk_r," No flags used"
+525.x264_r," No flags used"
+531.deepsjeng_r," No flags used"
+541.leela_r," No flags used"
+548.exchange2_r," No flags used"
+557.xz_r," No flags used"
+
+"Base Compiler Invocation"
+500.perlbench_r," icx"," icx"
+502.gcc_r," icx"," icx"
+505.mcf_r," icx"," icx"
+520.omnetpp_r," icpx"," icpx"
+523.xalancbmk_r," icpx"," icpx"
+525.x264_r," icx"," icx"
+531.deepsjeng_r," icpx"," icpx"
+541.leela_r," icpx"," icpx"
+548.exchange2_r," ifx"," ifx"
+557.xz_r," icx"," icx"
+
+"Base Portability Flags"
+500.perlbench_r," -DSPEC_LP64"," -DSPEC_LINUX_X64"
+502.gcc_r," -DSPEC_LP64"
+505.mcf_r," -DSPEC_LP64"
+520.omnetpp_r," -DSPEC_LP64"
+523.xalancbmk_r," -DSPEC_LP64"," -DSPEC_LINUX"
+525.x264_r," -DSPEC_LP64"
+531.deepsjeng_r," -DSPEC_LP64"
+541.leela_r," -DSPEC_LP64"
+548.exchange2_r," -DSPEC_LP64"
+557.xz_r," -DSPEC_LP64"
+
+"Base Optimization Flags"
+500.perlbench_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+502.gcc_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+505.mcf_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+520.omnetpp_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -fdelayed-template-parsing"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+523.xalancbmk_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -fdelayed-template-parsing"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+525.x264_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+531.deepsjeng_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -fdelayed-template-parsing"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+541.leela_r," -w"," -std=c++14"," -m64"," -w"," -m64"," -std=c++14"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -fdelayed-template-parsing"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+548.exchange2_r," -w"," -m64"," -w"," -m64"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -nostandard-realloc-lhs"," -align array32byte"," -auto"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+557.xz_r," -w"," -std=c11"," -m64"," -w"," -m64"," -std=c11"," -Wl,-z,muldefs"," -xsapphirerapids"," -O3"," -ffast-math"," -flto"," -mfpmath=sse"," -funroll-loops"," -qopt-mem-layout-trans=4"," -L/home/specdev/intel-compilers/compiler/latest/lib"," -lqkmalloc"
+
+"Base Other Flags"
+500.perlbench_r," No flags used"
+502.gcc_r," No flags used"
+505.mcf_r," No flags used"
+520.omnetpp_r," No flags used"
+523.xalancbmk_r," No flags used"
+525.x264_r," No flags used"
+531.deepsjeng_r," No flags used"
+541.leela_r," No flags used"
+548.exchange2_r," No flags used"
+557.xz_r," No flags used"
+
+"Base Forbidden Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Base Unknown Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Runtime Environment"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Compiler Invocation"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Portability Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Optimization Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Other Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Forbidden Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+
+"Peak Unknown Flags"
+500.perlbench_r
+502.gcc_r
+505.mcf_r
+520.omnetpp_r
+523.xalancbmk_r
+525.x264_r
+531.deepsjeng_r
+541.leela_r
+548.exchange2_r
+557.xz_r
+----------------
+"For questions about","this result, please","contact the tester.",
+"For other inquiries,","please contact",info@spec.org.,
+"Copyright 2017-2026 Standard","Performance Evaluation",Corporation,
+"Tested with SPEC CPU2017",v1.1.9.
+"Result run on","2026-08-06 07:17:09-0400."
+"Report generated on","2026-08-27 11:28:32","by SPEC CPU2017 CSV","formatter v6253."
+"Originally published on ",2026-08-26.

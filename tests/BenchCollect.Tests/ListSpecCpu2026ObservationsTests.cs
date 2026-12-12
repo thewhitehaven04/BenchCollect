@@ -14,7 +14,7 @@ public sealed class ListSpecCpu2026ObservationsTests
         var reader = new RecordingReader();
 
         await new ListSpecCpu2026ObservationsHandler(reader).HandleAsync(
-            new ListSpecCpu2026ObservationsQuery(Source: "spec_cpu_2026", BenchmarkCode: "2026_int_base", Limit: requested),
+            new ListSpecCpu2026ObservationsQuery(BenchmarkCode: "2026_int_base", Limit: requested),
             TestContext.Current.CancellationToken);
 
         Assert.Equal(expected, reader.Take);
@@ -25,7 +25,6 @@ public sealed class ListSpecCpu2026ObservationsTests
         public int Take { get; private set; }
 
         public Task<IReadOnlyList<SpecCpu2026Observation>> ListAsync(
-            string source,
             string? benchmarkCode,
             int take,
             CancellationToken cancellationToken = default)

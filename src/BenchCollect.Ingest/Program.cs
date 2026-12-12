@@ -5,11 +5,12 @@ using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Application.LoadFixtures;
 using BenchCollect.Application.LoadFixtures.Ports;
 using BenchCollect.Application.Sources.Ports;
-using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Infrastructure.Curation;
 using BenchCollect.Infrastructure.Fetching;
 using BenchCollect.Infrastructure.Http;
 using BenchCollect.Infrastructure.Postgres;
+using BenchCollect.Infrastructure.Sources.Spec;
+using BenchCollect.Infrastructure.Sources.Spec2017;
 using BenchCollect.Infrastructure.Sources.Spec2026;
 using BenchCollect.Infrastructure.Storage;
 using BenchCollect.Ingest;
@@ -25,9 +26,7 @@ static int Run(string[] args)
     return command switch
     {
         "migrate" => Migrate(args),
-        "audit" => Audit.Run(
-            Argument(args, "--fixtures") ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026"),
-            Audit.FloorFromEnvironment()),
+        "audit" => AuditCommand(args),
         "curate" => Curate(args),
         "load" => Load(args),
         "plan" => Plan(args),
@@ -63,22 +62,34 @@ static int Migrate(string[] args)
     return 0;
 }
 
+static int AuditCommand(string[] args)
+{
+    if (SelectedSource(args) is not { } sourceCode)
+    {
+        return 2;
+    }
+
+    var profile = Profile(sourceCode);
+    var fixtures = Argument(args, "--fixtures")
+        ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", FixtureFolder(sourceCode));
+
+    return Audit.Run(fixtures, Audit.FloorFromEnvironment(), profile.CsvFilePrefix);
+}
+
 static int Load(string[] args)
 {
+    if (SelectedSource(args) is not { } sourceCode)
+    {
+        return 2;
+    }
+
+    var profile = Profile(sourceCode);
     var fixtures = Argument(args, "--fixtures")
-        ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", "spec2026");
-    var artefacts = new FixtureArtefacts().Read(fixtures);
+        ?? Path.Combine(RepositoryRoot(), "tests", "fixtures", FixtureFolder(sourceCode));
+    var artefacts = new FixtureArtefacts(profile.CsvFilePrefix).Read(fixtures);
 
     var connectionString = ConnectionString(args);
-    var services = new ServiceCollection()
-        .AddSingleton<IFrontierSource, Spec2026Source>()
-        .AddSingleton<IResultLedger>(provider => new Spec2026ResultLedger(
-            connectionString,
-            provider.GetRequiredService<IFrontierSource>()))
-        .AddSingleton<ISubmissionLoader>(provider => new SpecSubmissionLoader(
-            connectionString,
-            provider.GetRequiredService<IResultLedger>(),
-            provider.GetRequiredService<IFrontierSource>()))
+    var services = AddSpecSource(new ServiceCollection(), connectionString, profile)
         .AddSingleton<LoadFixturesHandler>();
     using var provider = services.BuildServiceProvider();
     var summary = provider.GetRequiredService<LoadFixturesHandler>()
@@ -92,21 +103,26 @@ static int Load(string[] args)
 
 static int Plan(string[] args)
 {
+    if (SelectedSource(args) is not { } sourceCode)
+    {
+        return 2;
+    }
+
+    var profile = Profile(sourceCode);
     var connectionString = ConnectionString(args);
     var rawRoot = Argument(args, "--raw") ?? Path.Combine(RepositoryRoot(), "raw");
 
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-    var services = new ServiceCollection()
-        .AddSingleton<IFrontierQueue>(new PostgresFrontierQueue(connectionString))
-        .AddSingleton<IArtefactStore>(new FileArtefactStore(rawRoot))
-        .AddSingleton<IArtefactFetcher>(new HttpArtefactFetcher(http))
-        .AddSingleton<IRobotsProvider>(provider => new CachedRobotsProvider(
-            provider.GetRequiredService<IFrontierQueue>(),
-            provider.GetRequiredService<IArtefactStore>()))
-        .AddSingleton<IFrontierSource, Spec2026Source>()
-        .AddSingleton<IResultLedger>(provider => new Spec2026ResultLedger(
+    var services = AddSpecSource(
+            new ServiceCollection()
+                .AddSingleton<IFrontierQueue>(new PostgresFrontierQueue(connectionString))
+                .AddSingleton<IArtefactStore>(new FileArtefactStore(rawRoot))
+                .AddSingleton<IArtefactFetcher>(new HttpArtefactFetcher(http))
+                .AddSingleton<IRobotsProvider>(provider => new CachedRobotsProvider(
+                    provider.GetRequiredService<IFrontierQueue>(),
+                    provider.GetRequiredService<IArtefactStore>())),
             connectionString,
-            provider.GetRequiredService<IFrontierSource>()))
+            profile)
         .AddSingleton(provider => new PlanFrontierHandler(
             provider.GetRequiredService<IFrontierQueue>(),
             provider.GetRequiredService<IArtefactStore>(),
@@ -120,8 +136,15 @@ static int Plan(string[] args)
     PlanSummary summary;
     try
     {
+        var resultsRoot = sourceCode == Spec2017Profile.Instance.SourceCode
+            ? Spec2017Layout.ResultsRoot
+            : Spec2026Layout.ResultsRoot;
+        var quarters = sourceCode == Spec2017Profile.Instance.SourceCode
+            ? Spec2017Layout.Quarters
+            : Spec2026Layout.Quarters;
+
         summary = planner
-            .PlanAsync(Spec2026Layout.ResultsRoot, Spec2026Layout.Quarters)
+            .PlanAsync(resultsRoot, quarters)
             .GetAwaiter()
             .GetResult();
     }
@@ -232,6 +255,53 @@ static int Curate(string[] args)
     return 0;
 }
 
+static string? SelectedSource(string[] args)
+{
+    var code = Argument(args, "--source") ?? Spec2026Profile.Instance.SourceCode;
+    if (code != Spec2026Profile.Instance.SourceCode && code != Spec2017Profile.Instance.SourceCode)
+    {
+        Console.Error.WriteLine(
+            $"unknown source '{code}'; valid: {Spec2026Profile.Instance.SourceCode}, " +
+            Spec2017Profile.Instance.SourceCode);
+        return null;
+    }
+
+    return code;
+}
+
+static SpecSuiteProfile Profile(string sourceCode) =>
+    sourceCode == Spec2017Profile.Instance.SourceCode
+        ? Spec2017Profile.Instance
+        : Spec2026Profile.Instance;
+
+static string FixtureFolder(string sourceCode) =>
+    sourceCode == Spec2017Profile.Instance.SourceCode ? "spec2017" : "spec2026";
+
+static IServiceCollection AddSpecSource(
+    IServiceCollection services,
+    string connectionString,
+    SpecSuiteProfile profile)
+{
+    if (profile.SourceCode == Spec2017Profile.Instance.SourceCode)
+    {
+        services.AddSingleton<IFrontierSource, Spec2017Source>();
+    }
+    else
+    {
+        services.AddSingleton<IFrontierSource, Spec2026Source>();
+    }
+
+    return services
+        .AddSingleton<IResultLedger>(provider => new SpecResultLedger(
+            connectionString,
+            provider.GetRequiredService<IFrontierSource>()))
+        .AddSingleton<ISubmissionLoader>(provider => new SpecSubmissionLoader(
+            connectionString,
+            provider.GetRequiredService<IResultLedger>(),
+            provider.GetRequiredService<IFrontierSource>(),
+            profile));
+}
+
 static string ConnectionString(string[] args) =>
     Argument(args, "--connection")
     ?? Environment.GetEnvironmentVariable("BENCHCOLLECT_DB")
@@ -261,10 +331,10 @@ static int Usage()
         usage: ingest <command>
 
           migrate [--connection <string>] [--migrations <dir>]
-          audit   [--fixtures <dir>]
+          audit   [--source <spec_cpu_2026|spec_cpu_2017>] [--fixtures <dir>]
           curate  apply|export [--dir <dir>]
-          load    [--fixtures <dir>]
-          plan    [--raw <dir>]
+          load    [--source <spec_cpu_2026|spec_cpu_2017>] [--fixtures <dir>]
+          plan    [--source <spec_cpu_2026|spec_cpu_2017>] [--raw <dir>]
           work    [--host <host>] [--worker <id>] [--raw <dir>] [--max <n>]
           requeue [--kind <kind>]
         """);

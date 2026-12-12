@@ -6,7 +6,7 @@ where that matters. Measurements are gzip -9 unless stated; library measurements
 with the framework externalised (see "Method" at the end).
 
 **Retired numbers.** D19, D39 and D40 are folded into D2 and D38; D20 and D44 into D46. Dated records
-(the per-slice plans in `docs/hexagonal-architecture.md`) may still cite
+(the per-slice plans in `docs/architecture.md`) may still cite
 retired numbers; this map resolves them.
 
 ---
@@ -695,21 +695,30 @@ measurement(id, benchmark_id, configuration_id, fetch_id, value, value_raw, stat
 
 ## D31 — Subtests, and disagreement tolerated
 
-**Decided.** Per-suite subtest vocabulary (`spec_cpu_2026_subtest`) with the
-score table hanging off the aggregate measurement:
+**Decided.** One shared subtest vocabulary keyed `(suite, code)`, with the score table
+hanging off the aggregate measurement:
 
 ```sql
-spec_cpu_2026_subtest_measurement(measurement_id, subtest_id, value, value_raw, status)
+spec_subtest(id, code, name, language, component, suite) unique (suite, code)
+spec_subtest_measurement(measurement_id, subtest_id, value, value_raw, status)
 ```
 
-- Tests belong to a **component**, not a metric: `int` tests are shared by rate/speed and
-  base/peak, `fp` tests likewise. `spec_component` (`int`, `fp`) is the discriminator, and
-  `spec_benchmark.component` records the aggregate's side.
+- The table is shared, the vocabulary is per suite: `suite` names the corpus and the unique
+  key keeps two suites' codes apart.
+- `component` is a stored column, not inferred from the code. SPEC CPU 2017 shares the `5xx`
+  band between its integer and floating-point tests and puts its speed family in `6xx`, so
+  the first-digit rule that happened to work for 2026 cannot classify 2017. 2026 rows were
+  backfilled from that rule; 2017 rows are seeded.
+- Tests still belong to a **component**, not a metric: `int` tests are shared by rate/speed
+  and base/peak, `fp` tests likewise. `spec_benchmark.component` records the aggregate's
+  side.
 - The score row inherits provenance and idempotency from the measurement it hangs on; a
   reparse re-inserts the same primary key and does nothing.
 - **Disagreement is stored, not blocked.** No constraint trigger enforces that a subtest's
   component matches its aggregate's, and no assertion requires the aggregate to equal the
-  geomean of its subtests. `v_quality_issue` computes both discrepancies on demand.
+  geomean of its subtests. `v_quality_issue` computes both discrepancies on demand. The
+  geomean report compares at the published scale — six decimals, matching the CSV — because
+  rounding at four flagged agreement as disagreement.
 - Cost accepted: a parser that files an `fp` subtest under an `int` aggregate produces a
   dataset wrong in a way only the report catches. Chosen over rejecting a legitimate but odd
   published result.
@@ -850,6 +859,11 @@ one subclass each.
 **Rejected.** A composite cursor `(suite, quarter, result_key)` — couples unrelated
 progress and gains nothing. Separate fetcher codebases with no base — two copies of the
 index and resume logic.
+
+**Concretised.** `sort_key` is an ordering and uniqueness token, not the cursor. When two
+suites publish the same unit name on one host, the token is qualified — `index:cpu2017:{unit}`
+and `result:cpu2017:{unit}:{key}` beside 2026's `index:{unit}` and `result:{unit}:{key}` —
+so `unique (host, sort_key)` keeps both. No cursor key is qualified by that rule.
 
 ---
 
@@ -1101,16 +1115,18 @@ The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x r
 
 **Routing is per source, and literal.** Each source owns one literal route prefix inside its
 controller: `GET /api/spec-cpu-2026/observations` and `GET /api/spec-cpu-2026/aggregates`
-serve `spec_cpu_2026`. No `{source}` route parameter and no dispatch by string, so an unknown
-source is an unmatched URL and the framework answers 404 — there is no registry, catch-all or
-custom handler. The flat `GET /api/observations` does not exist.
+serve `spec_cpu_2026`, and the 2017 controller serves `spec_cpu_2017` from
+`/api/spec-cpu-2017/*`. No `{source}` route parameter and no dispatch by string, so an
+unknown source is an unmatched URL and the framework answers 404 — there is no registry,
+catch-all or custom handler. The flat `GET /api/observations` does not exist.
 
 **Every served row names its source.** `SpecCpu2026Observation` nests `Observation`, whose
-`Provenance` block carries `string Source`; `ListSpecCpu2026ObservationsQuery` carries the
-source, `ISpecCpu2026ObservationReader.ListAsync` takes it as a required first parameter, and
-`NpgsqlObservationReader` selects `source` and filters `where source = @source`. The equality
-filter excludes rows whose `result` link is absent, which is what makes the non-nullable type
-honest; those rows are unreachable through the API by design.
+`Provenance` block carries `string Source`. The source-named reader binds its own corpus:
+`NpgsqlSpecCpu2026ObservationReader` passes `spec_cpu_2026` and its 2017 twin passes
+`spec_cpu_2017` to `NpgsqlSpecObservationQuery`, which filters `where source = @source`.
+Neither the query nor the port carries a source parameter (D47). The equality filter excludes
+rows whose `result` link is absent, which is what makes the non-nullable type honest; those
+rows are unreachable through the API by design.
 
 **Conventions that make the generated client usable.** `[EndpointName]` on every action,
 because the endpoint name becomes the `operationId` and therefore the client method name; a
@@ -1198,6 +1214,12 @@ aggregate seam keeps `IAggregateReader` and `ListAggregatesHandler`, because eve
 `ReplicateAggregate` is neutral. A second corpus adds its own reader and composed record rather
 than a union type.
 
+**Source bound where the port is implemented.** A source-named port binds its own source in
+the reader that implements it. Neither `ListSpecCpu2026ObservationsQuery` nor
+`ISpecCpu2026ObservationReader` carries a source parameter: a caller that could pass the
+wrong constant is a redundancy, not a seam. The neutral aggregate seam keeps `Source`
+because its name states no corpus, so the value is still the caller's to choose.
+
 **Rejected.** A flat row. A block for a single field. A `Measurement` block holding `value` and
 `workers`. Sharing `Benchmark` with observations by giving it an empty `unit` and `direction`.
 Serving `SpecObservation` as the row itself, which would put a SPEC-2026-only field on the
@@ -1208,6 +1230,37 @@ has a type whose name states the corpus and so a field only SPEC CPU 2026 publis
 rather than on the shared family record. `Product` is one type on both rows, so the client has
 one product component. SPEC's `component`, `copies`, `threads`, `metric_label` and
 `result_date` stay in the view and off the contract (D25, D30) until a chart needs them.
+
+---
+
+## D48 — Adding a second SPEC suite
+
+**Decided.** A SPEC suite is a sibling folder plus a profile:
+
+- `Infrastructure/Sources/<Suite>/` holds the source facts: layout and quarter list, the
+  source adapter, and a `SpecSuiteProfile` instance (`SourceCode`, `SuiteLabel`, `Year`,
+  `CsvFilePrefix`).
+- `Infrastructure/Sources/Spec/` holds the machinery every suite shares: index parser, CSV
+  parser, result ledger, submission loader, fixture reader. The loader takes the profile and
+  refuses one whose source code differs from its `IFrontierSource`.
+- Sort keys are suite-qualified when two suites share a host and unit names
+  (`index:cpu2017:{unit}`); an unshared suite keeps the bare token.
+- Compiler disclosures are parsed per `;` clause. Each clause owns its languages, release
+  and build; an unknown family keeps a null release instead of failing the load.
+- The observation source is bound in the reader that implements a source-named port, not
+  passed through the query or the port.
+- A raw cache key is host plus the full URL path, with `index.html` for a directory URL, so
+  a directory and its children cannot collide.
+- The subtest vocabulary is per suite through `(suite, code)`; `component` is stored because
+  a first-digit rule is not portable across suites (D31).
+
+**Why.** The second suite is where the shared shape stopped being a guess. The rule keeps
+the next suite to a folder, a profile, a migration for its vocabulary, and one controller —
+no new shared abstraction unless it has a second consumer.
+
+**Rejected.** One parameterised source class with a suite switch: it puts a branch in every
+method. A separate copy of the parser, loader and ledger for 2017: the files are identical
+except for the constants the profile carries.
 
 ---
 

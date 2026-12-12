@@ -2,9 +2,9 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using BenchCollect.Infrastructure.Csv;
 
-namespace BenchCollect.Infrastructure.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec;
 
-/// <summary>Result file is not a SPEC CPU 2026 submission the parser understands.</summary>
+/// <summary>Result file is not a SPEC CPU submission the parser understands.</summary>
 public sealed class SpecCsvFormatException(string message) : Exception(message);
 
 public enum SpecComponent
@@ -61,7 +61,7 @@ public sealed record SpecSubmission(
 
 public static partial class SpecCsvParser
 {
-    public static SpecSubmission Parse(string csv, string resultKey)
+    public static SpecSubmission Parse(string csv, string resultKey, string year)
     {
         IReadOnlyList<IReadOnlyList<string>> rows;
         try
@@ -73,7 +73,8 @@ public static partial class SpecCsvParser
             throw new SpecCsvFormatException($"{resultKey}: {exception.Message}");
         }
 
-        var (component, mode) = ReadTitle(rows, resultKey);
+        var (component, mode) = ReadTitle(rows, resultKey, year);
+        var aggregateCode = AggregateCode(year);
 
         var aggregates = new List<SpecAggregateValue>();
         var subtests = new List<SpecSubtestValue>();
@@ -104,7 +105,7 @@ public static partial class SpecCsvParser
 
             var first = row[0].Trim();
 
-            if (TryReadAggregate(first, row, out var aggregate))
+            if (TryReadAggregate(aggregateCode, first, row, out var aggregate))
             {
                 aggregates.Add(aggregate);
                 continue;
@@ -164,11 +165,12 @@ public static partial class SpecCsvParser
 
     private static (SpecComponent Component, SpecMode Mode) ReadTitle(
         IReadOnlyList<IReadOnlyList<string>> rows,
-        string resultKey)
+        string resultKey,
+        string year)
     {
         foreach (var row in rows)
         {
-            if (row.Count != 1 || !row[0].Contains("SPEC CPU2026", StringComparison.Ordinal))
+            if (row.Count != 1 || !row[0].Contains($"SPEC CPU{year}", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -189,13 +191,17 @@ public static partial class SpecCsvParser
             return (component, mode);
         }
 
-        throw new SpecCsvFormatException($"{resultKey}: no SPEC CPU2026 title row");
+        throw new SpecCsvFormatException($"{resultKey}: no SPEC CPU{year} title row");
     }
 
-    private static bool TryReadAggregate(string first, IReadOnlyList<string> row, out SpecAggregateValue aggregate)
+    private static bool TryReadAggregate(
+        Regex aggregateCode,
+        string first,
+        IReadOnlyList<string> row,
+        out SpecAggregateValue aggregate)
     {
         aggregate = null!;
-        var match = AggregateCode().Match(first);
+        var match = aggregateCode.Match(first);
         if (!match.Success)
         {
             return false;
@@ -319,10 +325,11 @@ public static partial class SpecCsvParser
         }
     }
 
-    [GeneratedRegex(@"^SPEC(?:rate|speed)2026_(?<component>int|fp)_(?<level>base|peak)$")]
-    private static partial Regex AggregateCode();
+    private static Regex AggregateCode(string year) =>
+        new($@"^SPEC(?:rate|speed){year}_(?<component>int|fp)_(?<level>base|peak)$",
+            RegexOptions.CultureInvariant);
 
-    [GeneratedRegex(@"^\d{3}\.[a-z0-9_]+$")]
+    [GeneratedRegex(@"^\d{3}\.[A-Za-z0-9_]+$")]
     private static partial Regex ResultCode();
 
     [GeneratedRegex(@"^(?<cores>\d+)\s+cores?,\s*(?<chips>\d+)\s+chips?(?:,\s*(?<threads>\d+)\s+threads?/core)?")]

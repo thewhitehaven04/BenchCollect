@@ -1,10 +1,11 @@
 using BenchCollect.Infrastructure.Sources.Spec2026;
+using BenchCollect.Infrastructure.Sources.Spec;
 
 namespace BenchCollect.Tests;
 
 [Trait("Category", "IngestState")]
 [Collection("Database")]
-public sealed class Spec2026ResultLedgerTests
+public sealed class SpecResultLedgerTests
 {
     [Fact]
     public async Task Records_a_result_and_its_unit()
@@ -44,10 +45,10 @@ public sealed class Spec2026ResultLedgerTests
         Assert.Equal(1L, rows);
     }
 
-    private static Spec2026ResultLedger Ledger()
+    private static SpecResultLedger Ledger()
     {
         IngestTestDb.RequireDatabase();
-        return new Spec2026ResultLedger(IngestTestDb.ConnectionString!, new Spec2026Source());
+        return new SpecResultLedger(IngestTestDb.ConnectionString!, new Spec2026Source());
     }
 
     private sealed record LedgerRow(string Source, string Unit);

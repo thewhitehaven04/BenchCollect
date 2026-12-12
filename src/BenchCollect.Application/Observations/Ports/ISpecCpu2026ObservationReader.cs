@@ -4,7 +4,6 @@ namespace BenchCollect.Application.Observations.Ports;
 public interface ISpecCpu2026ObservationReader
 {
     Task<IReadOnlyList<SpecCpu2026Observation>> ListAsync(
-        string source,
         string? benchmarkCode,
         int take,
         CancellationToken cancellationToken = default);

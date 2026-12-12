@@ -17,7 +17,7 @@ public sealed class SpecCpu2026Controller(
     public async Task<ActionResult<IReadOnlyList<SpecCpu2026Observation>>> ListObservations(
         string? benchmarkCode, int? limit, CancellationToken cancellationToken) =>
         Ok(await observations.HandleAsync(
-            new ListSpecCpu2026ObservationsQuery("spec_cpu_2026", benchmarkCode, limit), cancellationToken));
+            new ListSpecCpu2026ObservationsQuery(benchmarkCode, limit), cancellationToken));
 
     [HttpGet("aggregates")]
     [EndpointName("listSpecCpu2026Aggregates")]

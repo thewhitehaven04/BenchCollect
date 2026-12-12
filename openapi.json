@@ -25,6 +25,94 @@
         }
       }
     },
+    "/api/spec-cpu-2017/observations": {
+      "get": {
+        "tags": [
+          "BenchCollect.Api"
+        ],
+        "operationId": "listSpecCpu2017Observations",
+        "parameters": [
+          {
+            "name": "benchmarkCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SpecCpu2017Observation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spec-cpu-2017/aggregates": {
+      "get": {
+        "tags": [
+          "BenchCollect.Api"
+        ],
+        "operationId": "listSpecCpu2017Aggregates",
+        "parameters": [
+          {
+            "name": "benchmarkCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReplicateAggregate"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/spec-cpu-2026/observations": {
       "get": {
         "tags": [
@@ -268,6 +356,21 @@
           },
           "statistics": {
             "$ref": "#/components/schemas/Statistics"
+          }
+        }
+      },
+      "SpecCpu2017Observation": {
+        "required": [
+          "observation",
+          "spec"
+        ],
+        "type": "object",
+        "properties": {
+          "observation": {
+            "$ref": "#/components/schemas/Observation"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/SpecObservation"
           }
         }
       },

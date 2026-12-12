@@ -1,4 +1,4 @@
-using BenchCollect.Infrastructure.Sources.Spec2026;
+using BenchCollect.Infrastructure.Sources.Spec;
 
 namespace BenchCollect.Tests;
 
@@ -12,10 +12,10 @@ public sealed class IndexParserTests
     [InlineData("quarter-index-res2026q4.html", "2026q4", 302)]
     public void Reads_every_result_link_in_a_captured_quarter_index(string file, string quarter, int expected)
     {
-        var path = Path.Combine(Fixtures, file);
+        var path = Path.Combine(Fixtures(), file);
         var html = File.ReadAllText(path);
 
-        var keys = IndexParser.ParseResultKeys(html);
+        var keys = IndexParser.ParseResultKeys(html, "cpu2026-");
 
         Assert.Equal(expected, keys.Count);
         Assert.Equal(expected, keys.Distinct(StringComparer.Ordinal).Count());
@@ -32,20 +32,51 @@ public sealed class IndexParserTests
             <a href="/other.csv">skip</a>
             """;
 
-        Assert.Equal(["cpu2026-20260721-00001"], IndexParser.ParseResultKeys(html));
+        Assert.Equal(["cpu2026-20260721-00001"], IndexParser.ParseResultKeys(html, "cpu2026-"));
     }
 
-    private static string Fixtures
+    [Fact]
+    public void Filters_by_the_suite_file_prefix()
     {
-        get
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "tests", "fixtures", "spec2026")))
-            {
-                directory = directory.Parent;
-            }
+        var html = File.ReadAllText(Path.Combine(Fixtures(), "quarter-index-res2026q3.html"));
+        var mixed = html +
+            """<a href="cpu2026-20260721-00001.csv">2026</a><a href="cpu2017-20260721-00001.csv">2017</a>""";
 
-            return Path.Combine(directory!.FullName, "tests", "fixtures", "spec2026");
+        Assert.Equal(210, IndexParser.ParseResultKeys(html, "cpu2026-").Count);
+        Assert.Empty(IndexParser.ParseResultKeys(html, "cpu2017-"));
+        var mixed2026 = IndexParser.ParseResultKeys(mixed, "cpu2026-");
+        Assert.Equal(211, mixed2026.Count);
+        Assert.Contains("cpu2026-20260721-00001", mixed2026);
+        Assert.Equal(["cpu2017-20260721-00001"], IndexParser.ParseResultKeys(mixed, "cpu2017-"));
+    }
+
+    [Fact]
+    public void Reads_the_captured_2017_quarter_index_with_its_own_prefix()
+    {
+        var path = Path.Combine(Fixtures2017(), "quarter-index-res2026q3.html");
+        var html = File.ReadAllText(path);
+
+        var keys = IndexParser.ParseResultKeys(html, "cpu2017-");
+
+        Assert.Equal(213, keys.Count);
+        Assert.Equal(keys.Count, keys.Distinct(StringComparer.Ordinal).Count());
+        Assert.All(keys, key => Assert.StartsWith("cpu2017-", key));
+        Assert.Empty(IndexParser.ParseResultKeys(html, "cpu2026-"));
+        Assert.Equal("2026q3", IndexParser.ParseQuarter(html));
+    }
+
+    private static string Fixtures() => FixtureDirectory("spec2026");
+
+    private static string Fixtures2017() => FixtureDirectory("spec2017");
+
+    private static string FixtureDirectory(string name)
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "tests", "fixtures", name)))
+        {
+            directory = directory.Parent;
         }
+
+        return Path.Combine(directory!.FullName, "tests", "fixtures", name);
     }
 }

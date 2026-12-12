@@ -1,5 +1,5 @@
 using BenchCollect.Domain.Fetching;
-using BenchCollect.Infrastructure.Sources.Spec2026;
+using BenchCollect.Infrastructure.Sources.Spec;
 
 namespace BenchCollect.Ingest;
 
@@ -17,7 +17,7 @@ public static class Audit
     private const int IndexRequestsPerQuarter = 1;
     private const int ResultRequestsPerResult = 1;
 
-    public static int Run(string fixturesDirectory, TimeSpan floor)
+    public static int Run(string fixturesDirectory, TimeSpan floor, string filePrefix)
     {
         var indexes = Directory.GetFiles(fixturesDirectory, "quarter-index-res*.html")
             .OrderBy(path => path, StringComparer.Ordinal)
@@ -34,7 +34,7 @@ public static class Audit
         {
             var html = File.ReadAllText(path);
             var quarter = IndexParser.ParseQuarter(html) ?? Path.GetFileNameWithoutExtension(path);
-            var keys = IndexParser.ParseResultKeys(html);
+            var keys = IndexParser.ParseResultKeys(html, filePrefix);
 
             var duplicates = keys.Count - keys.Distinct(StringComparer.Ordinal).Count();
             if (duplicates > 0)

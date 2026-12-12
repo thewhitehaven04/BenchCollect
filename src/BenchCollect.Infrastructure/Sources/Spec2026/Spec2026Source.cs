@@ -1,4 +1,5 @@
 using BenchCollect.Application.Sources.Ports;
+using BenchCollect.Infrastructure.Sources.Spec;
 
 namespace BenchCollect.Infrastructure.Sources.Spec2026;
 
@@ -19,5 +20,6 @@ public sealed class Spec2026Source : IFrontierSource
 
     public string ResultSortKey(string unit, string resultKey) => $"result:{unit}:{resultKey}";
 
-    public IReadOnlyList<string> ReadResultKeys(string indexHtml) => IndexParser.ParseResultKeys(indexHtml);
+    public IReadOnlyList<string> ReadResultKeys(string indexHtml) =>
+        IndexParser.ParseResultKeys(indexHtml, "cpu2026-");
 }

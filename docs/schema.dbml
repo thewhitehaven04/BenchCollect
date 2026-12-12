@@ -228,11 +228,17 @@ Table compiler_release {
   }
 }
 
-Table spec_cpu_2026_subtest {
-  id       uuid [pk, default: `gen_random_uuid()`]
-  code     text [not null, unique]
-  name     text [not null]
-  language compiler_language
+Table spec_subtest {
+  id        uuid [pk, default: `gen_random_uuid()`]
+  code      text [not null]
+  name      text [not null]
+  language  compiler_language
+  component spec_component [not null]
+  suite     text [not null]
+
+  indexes {
+    (suite, code) [unique]
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -453,9 +459,9 @@ Table spec_benchmark {
   level          text [not null, note: 'check: level in (base, peak)']
 }
 
-Table spec_cpu_2026_subtest_measurement {
+Table spec_subtest_measurement {
   measurement_id uuid [ref: > measurement.id]
-  subtest_id     uuid [ref: > spec_cpu_2026_subtest.id]
+  subtest_id     uuid [ref: > spec_subtest.id]
   value          numeric [note: 'check: value is null or value >= 0']
   value_raw      text
   status         measurement_status [not null]
@@ -519,7 +525,7 @@ TableGroup Vocabulary {
   compiler_family
   compiler_family_alias
   compiler_release
-  spec_cpu_2026_subtest
+  spec_subtest
 }
 
 TableGroup Product {
@@ -547,7 +553,7 @@ TableGroup Observation {
   measurement
   spec_measurement
   spec_benchmark
-  spec_cpu_2026_subtest_measurement
+  spec_subtest_measurement
 }
 
 TableGroup Operational {

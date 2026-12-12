@@ -1,4 +1,4 @@
-namespace BenchCollect.Application.Sources.Spec2026.Ports;
+namespace BenchCollect.Application.Sources.Ports;
 
 public sealed record RecordedResult(string ResultKey, Guid ResultId);
 

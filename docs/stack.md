@@ -22,12 +22,12 @@ not here; this document records the choice and the reason so a later change is d
 
 Schema: twenty-eight tables in `0001_init.sql` plus `derived_value` deferred to phase 3.
 Nine vocabularies (`vendor`, `isa`, `isa_alias`, `power_kind`, `benchmark`,
-`compiler_family`, `compiler_family_alias`, `compiler_release`, `spec_cpu_2026_subtest`),
+`compiler_family`, `compiler_family_alias`, `compiler_release`, `spec_subtest`),
 five product tables (`cpu`, `cpu_alias`, `cpu_power`, `platform`, `platform_alias`), two
 component tables (`dram`, `configuration_dram`), three publication tables (`result`,
 `spec_result`, `fetch_target`), six observation tables (`configuration`,
 `spec_configuration_language`, `measurement`, `spec_measurement`, `spec_benchmark`,
-`spec_cpu_2026_subtest_measurement`), three operational (`host_state`, `ingest_job`,
+`spec_subtest_measurement`), three operational (`host_state`, `ingest_job`,
 `unmatched_name`). Eighteen enum types for closed vocabularies. Rules in D22–D34.
 
 Solution layout:

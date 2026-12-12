@@ -1,15 +1,14 @@
 using BenchCollect.Application.Sources.Ports;
-using BenchCollect.Application.Sources.Spec2026.Ports;
 using Dapper;
 using Npgsql;
 
-namespace BenchCollect.Infrastructure.Sources.Spec2026;
+namespace BenchCollect.Infrastructure.Sources.Spec;
 
 /// <summary>
 /// The publication identity a queued fetch target points at: one `result` row and its
 /// `spec_result` unit, written once and idempotent through the unique key.
 /// </summary>
-public sealed class Spec2026ResultLedger(string connectionString, IFrontierSource source) : IResultLedger
+public sealed class SpecResultLedger(string connectionString, IFrontierSource source) : IResultLedger
 {
     public async Task<IReadOnlyList<RecordedResult>> RecordAsync(
         IReadOnlyList<string> resultKeys,

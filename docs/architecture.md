@@ -1,13 +1,11 @@
-# Hexagonal architecture refactor: ports and adapters
+# BenchCollect architecture: ports and adapters
 
-Learning exercise: move BenchCollect onto hexagonal layering without changing behaviour.
-The dependency rule is onion's; the boundary vocabulary and the file layout are hexagonal's.
-Branch `onion-architecture`. Baseline before any change: `dotnet build` clean, 30 tests
-pass, 0 skipped, with `BENCHCOLLECT_TEST_DB` pointed at `benchcollect_test`.
+BenchCollect is layered by ports and adapters: the dependency rule is onion's, and the
+boundary vocabulary and file layout are hexagonal's.
 
-Status: slices 0-4 are implemented and committed (`f749824`, `71b0b39`); the robots
-single-read fix and this document are uncommitted. Slices 5 (the source seam) and 6
-(product kind) are planned and not started.
+Status: slices 0–6 have landed (D41–D43, D47). Slice 7 — the second SPEC suite and the
+source-bound readers — is this work. The timeline lives in git; the rules live in
+`decisions.md`.
 
 ## Shape
 
@@ -18,33 +16,37 @@ flowchart LR
 
     subgraph core["inside the hexagon"]
         direction TB
-        H1["ListObservationsHandler"]
+        H1["ListSpecCpu2026ObservationsHandler"]
+        H1B["ListSpecCpu2017ObservationsHandler"]
         H2["FetchFrontierHandler"]
         H3["PlanFrontierHandler"]
         H4["LoadFixturesHandler"]
         H5["ApplyCuration / ExportCuration"]
         DOM["Domain: value objects, pure functions"]
         H1 --> DOM
+        H1B --> DOM
         H2 --> DOM
         H3 --> DOM
         H4 --> DOM
         H5 --> DOM
     end
 
-    A1["NpgsqlObservationReader"]
+    A1["NpgsqlSpecObservationQuery + NpgsqlSpecCpu{2026,2017}ObservationReader"]
     A2["PostgresFrontierQueue"]
     A3["HttpArtefactFetcher"]
     A4["FileArtefactStore"]
-    A5["Spec2026Source"]
-    A6["Spec2026ResultLedger"]
+    A5["Spec2026Source / Spec2017Source"]
+    A6["SpecResultLedger"]
 
     API -->|"driving port"| H1
+    API -->|"driving port"| H1B
     CLI -->|"driving port"| H2
     CLI -->|"driving port"| H3
     CLI -->|"driving port"| H4
     CLI -->|"driving port"| H5
 
-    H1 -.->|"IObservationReader"| A1
+    H1 -.->|"ISpecCpu2026ObservationReader"| A1
+    H1B -.->|"ISpecCpu2017ObservationReader"| A1
     H2 -.->|"IFrontierQueue"| A2
     H2 -.->|"IArtefactFetcher"| A3
     H2 -.->|"IArtefactStore"| A4
@@ -56,8 +58,8 @@ Rules:
 
 1. **The core owns the ports.** A driven port is an interface declared in `Application` and
    implemented by an adapter in `Infrastructure`. Nothing in the core references an adapter.
-2. **A driving port is a concrete handler, not an interface.** `ListObservationsHandler` and
-   its siblings are called directly by their adapter. An `IHandler` interface would have one
+2. **A driving port is a concrete handler, not an interface.** `ListSpecCpu2026ObservationsHandler`,
+   its 2017 twin and their siblings are called directly by their adapter. An `IHandler` interface would have one
    implementation and no test double: ceremony, not a seam.
 3. **A driven port is an interface, one adapter, one real I/O edge.** Postgres, HTTP, the
    file system, HTML, CSV. A port with no second implementation and no boundary crossing
@@ -152,8 +154,8 @@ Ingest builds a `ServiceCollection` per run. No other file names a concrete adap
 
 | Root | Container | Registrations |
 |---|---|---|
-| Api | host `builder.Services` | `IObservationReader` -> `NpgsqlObservationReader`, `ListObservationsHandler` |
-| Ingest | `new ServiceCollection()` ... `BuildServiceProvider()`, disposed at exit | per verb: `IFrontierQueue` -> `PostgresFrontierQueue`, `IArtefactFetcher` -> `HttpArtefactFetcher`, `IArtefactStore` -> `FileArtefactStore`, `IRobotsProvider` -> `CachedRobotsProvider`, plus `IFrontierSource` -> `Spec2026Source` and `IResultLedger` -> `Spec2026ResultLedger` for `plan`, then the handler |
+| Api | host `builder.Services` | `NpgsqlSpecObservationQuery`, `ISpecCpu2026ObservationReader` -> `NpgsqlSpecCpu2026ObservationReader`, `ISpecCpu2017ObservationReader` -> `NpgsqlSpecCpu2017ObservationReader`, both observation handlers and `ListAggregatesHandler` |
+| Ingest | `new ServiceCollection()` ... `BuildServiceProvider()`, disposed at exit | per verb: `IFrontierQueue` -> `PostgresFrontierQueue`, `IArtefactFetcher` -> `HttpArtefactFetcher`, `IArtefactStore` -> `FileArtefactStore`, `IRobotsProvider` -> `CachedRobotsProvider`, plus `IFrontierSource` -> `Spec2026Source` or `Spec2017Source` and `IResultLedger` -> `SpecResultLedger` for `plan`, then the handler |
 
 Lifetimes:
 
@@ -320,6 +322,10 @@ jobs are the same problem.
 
 These move into the core, and the architecture cannot decide them:
 
+SPEC CPU 2017 already occupies the second-suite slot: its folder and profile exist, and the
+third SPEC suite is the same shape — a sibling adapter folder plus a `SpecSuiteProfile`, no
+new shared port.
+
 1. **Provenance and trust.** A screenshot-OCR value is not the same claim as a
    server-published CSV value. `docs/plan.md` already designs the answer:
    `provenance_kind` (`attested`, `vendor_published`, `third_party_attested`, `editorial`,
@@ -345,7 +351,7 @@ These move into the core, and the architecture cannot decide them:
 |---|---|
 | First OCR source | `IExtractor`, confidence, review routing |
 | Second acquisition method | `ClaimDueAsync(kind)`, ledger renaming decision |
-| Second source, same method | a module implementing `IFrontierSource` and `IResultLedger`, a sibling `Infrastructure/Sources/<Source>/` folder, and a shared translation port |
+| Second source, same method | a sibling `Infrastructure/Sources/<Source>/` folder plus a `SpecSuiteProfile`; the shared machinery already lives in `Sources/Spec/` |
 | Second non-HTTP artefact | Source-neutral `ArtefactId` replacing the URL key |
 | First screenshot source | `provenance_kind` and `parse_method` migrations |
 
@@ -751,6 +757,71 @@ reads the view; the second `migrate` run is a no-op, as always.
 Recorded as **D43** when it lands. Independent of slice 5; either order works, numbering
 follows the order actually taken.
 
+## Slice 7: a second SPEC suite on the same machinery
+
+SPEC CPU 2017 publishes the same CSV shape as 2026 from the same host, behind a different
+root, with a 39-quarter history, its own test vocabulary and its own per-language compiler
+clauses. The point is not to generalise ahead of the second consumer: the suite proves what
+is shared, and only that moves into `Sources/Spec/`. Per-suite facts stay in
+`Sources/Spec2026/` and `Sources/Spec2017/`.
+
+The suite exposed two collisions. Both suites publish a directory called `res2026q3` on the
+same host, so `fetch_target`'s `unique (host, sort_key)` needs suite-qualified sort keys, and
+the raw cache key needs the full URL path: a directory URL and its first child cannot share
+a key. 2017 also declares compilers per language clause and shares the `5xx` band between
+int and fp, so the subtest vocabulary becomes one table keyed `(suite, code)` with an
+explicit `component`. The read path binds the source in the reader that owns it rather than
+passing it from the caller.
+
+```
+Infrastructure/Sources/Spec/SpecSuiteProfile.cs      SourceCode, SuiteLabel, Year, CsvFilePrefix
+Infrastructure/Sources/Spec/{IndexParser,SpecCsvParser,SpecResultLedger,
+                             SpecSubmissionLoader,FixtureArtefacts}.cs
+Infrastructure/Sources/Spec2026/Spec2026Profile.cs   the 2026 constants
+Infrastructure/Sources/Spec2017/{Spec2017Layout,Spec2017Profile,Spec2017Source}.cs
+db/migrations/0004_spec_subtest_suite.sql            suite-scoped vocabulary, copied rows
+db/migrations/0005_seed_spec_cpu_2017.sql            four benchmarks and 23 subtests
+Api/Controllers/SpecCpu2017Controller.cs             observations and aggregates routes
+Infrastructure/Observations/NpgsqlSpecObservationQuery.cs    the one SQL and row mapping
+Infrastructure/Observations/NpgsqlSpecCpu{2026,2017}ObservationReader.cs
+Application/Observations/ListSpecCpu2017Observations.cs, SpecCpu2017Observation.cs
+Ingest/Program.cs                                    --source, per-suite wiring
+```
+
+Logic:
+
+- `SpecSuiteProfile` carries only source facts. The loader takes the profile, refuses one
+  whose source code differs from its `IFrontierSource`, and uses `Year` for the benchmark
+  code, metric label and parser regex, and `SuiteLabel` for the subtest lookup.
+- The compiler disclosure is parsed per `;` clause. Each clause owns its languages, release
+  and build; an unknown family keeps a null release. A single-clause 2026 string reproduces
+  the previous stored values exactly.
+- Sort keys stay `index:{unit}` / `result:{unit}:{key}` for 2026 and become
+  `index:cpu2017:{unit}` / `result:cpu2017:{unit}:{key}` for 2017.
+- The observation query takes the source as an argument; the reader implementing a
+  source-named port passes its own constant. The aggregate seam keeps `Source`, because its
+  name states no corpus.
+- A raw key is host plus full URL path, with `index.html` appended for a directory URL, so a
+  quarter index and its first result coexist.
+
+Proof:
+
+```
+dotnet build
+dotnet test (BENCHCOLLECT_TEST_DB)                                  all green, 0 skipped
+dotnet run --project src/BenchCollect.Ingest -- audit --source spec_cpu_2017
+                                                                    213 results, one quarter
+dotnet run --project src/BenchCollect.Ingest -- load --source spec_cpu_2017
+                                                                    4 loaded, 0 unmatched
+git diff --exit-code openapi.json                                   additive 2017 routes only
+```
+
+What is not done: only `res2026q3` of 2017 is captured offline; speed subtests are seeded but
+no speed CSV exists yet; the live crawl stays an operator-run step.
+
+Recorded as **D48**. The vocabulary change revises D31, the source-bound reader amends D47,
+and the key rule belongs to the storage seam.
+
 ## CSV reader and writer: measured, kept
 
 Candidates probed against the corpus on 2026-12-01, with the repository's own reader
@@ -811,7 +882,10 @@ section with its trigger and arrives with its first consumer.
 | `product_kind` is a literal | The view reports `cpu` regardless of row; the product table replaces the literal with a join when a non-CPU source lands, and the backfill cost is recorded in slice 6 |
 | `plan` writes two transactions | Publication identity first, fetch target second; a crash between them leaves a result with no target, recovered by re-running `plan`. One transaction would put `spec_result` back in the neutral queue |
 | Live SPEC run not performed | `plan` and `work` are proven against fixtures and stubs only. A live run was deliberately skipped on 2026-12-06 and stays an operational step with the operator present |
-| Submission loader is per source | `ISubmissionLoader` is source-scoped until a second source exists; the shared translation port is a trigger in the future section, not built ahead |
+| Speed subtest vocabulary unseeded | 2017 speed results stay on the int/fp rate vocabulary until a speed CSV is captured; unknown subtest codes are skipped silently, so a speed load would look thin |
+| Unknown compiler family | A clause whose family is not in the map keeps a null release; the language row exists without a release and no fetch fails |
+| Hard-coded quarter list | `Spec2017Layout.Quarters` and `Spec2026Layout.Quarters` are source facts in code; a new quarter is invisible until the list is edited |
+| Raw cache key carries the full URL path | A change to the key scheme moves the committed `raw/` cache; there is no migration for artefact keys |
 | Local test database is a throwaway container | `benchcollect-pg` (postgres:17, port 55432) is kept running so the 44 tests can run without setup; it holds no data worth preserving |
 
 ## Proof commands
@@ -820,7 +894,9 @@ section with its trigger and arrives with its first consumer.
 dotnet build
 
 BENCHCOLLECT_TEST_DB="Host=localhost;Port=55432;Database=benchcollect_test;Username=benchcollect;Password=benchcollect" \
-  dotnet test -v q
+  dotnet test
+
+cd web && npm run api:check
 
 git diff --exit-code openapi.json
 ```
@@ -837,6 +913,9 @@ git diff --exit-code openapi.json
    `Spec2026Source` and `Spec2026ResultLedger` in Infrastructure, the queue loses the
    SPEC writes, `FetchOrder` retires into the source module.
 7. Slice 6: `product_kind` in the observation view and read model. Independent of slice 5.
+8. Slice 7: second SPEC suite. Shared machinery moves to `Sources/Spec/` behind a
+   `SpecSuiteProfile`, 2017 gets its own adapter folder and controller, and the observation
+   source moves into the reader that owns it.
 
 Each slice ends green before the next begins. One commit at the end of the refactor, on
 request only.

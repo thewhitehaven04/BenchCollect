@@ -1,14 +1,17 @@
 using BenchCollect.Application.Observations;
-using BenchCollect.Application.Observations.Ports;
 using BenchCollect.Application.Products;
 using Dapper;
 using Npgsql;
 
 namespace BenchCollect.Infrastructure.Observations;
 
-public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2026ObservationReader
+/// <summary>
+/// The one observation projection, bound to a source by the reader that owns it. The SQL
+/// and the row mapping live here so every suite serves the same shape.
+/// </summary>
+public sealed class NpgsqlSpecObservationQuery(string connectionString)
 {
-    public async Task<IReadOnlyList<SpecCpu2026Observation>> ListAsync(
+    internal async Task<IReadOnlyList<SpecObservationRow>> ListAsync(
         string source,
         string? benchmarkCode,
         int take,
@@ -41,7 +44,7 @@ public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2
             new { source, benchmarkCode, limit = take });
 
         return rows
-            .Select(row => new SpecCpu2026Observation(
+            .Select(row => new SpecObservationRow(
                 new Observation(
                     row.BenchmarkCode,
                     new Product(row.ProductKind, row.ProductModel, row.VendorTerm, row.IsaCode),
@@ -69,3 +72,5 @@ public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2
         string? Mode,
         string? Quarter);
 }
+
+internal sealed record SpecObservationRow(Observation Observation, SpecObservation Spec);

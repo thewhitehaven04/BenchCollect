@@ -31,7 +31,7 @@ Reasoning in `decisions.md` D22–D34.
 | | `compiler_family` | `gcc`, `aocc`, `clang`, `icx`, `xlc`, `nvhpc` — code plus displayed term |
 | | `compiler_family_alias` | Normalised published string → family |
 | | `compiler_release` | `(family, major, minor)`. Identity excludes the build number on purpose |
-| | `spec_cpu_2026_subtest` | The `int` and `fp` test sets: code, name, language. One table per suite |
+| | `spec_subtest` | The `int` and `fp` test sets: code, name, language, component, suite. One shared table keyed `(suite, code)` |
 | Product | `cpu` | Processor product: vendor, model, family, codename, segment, ISA, cores, threads, clocks, socket, part number, launch, source |
 | | `cpu_alias` | Normalised source string → `cpu` |
 | | `cpu_power` | Wattage claim per CPU: kind, variant, watts, note, source |
@@ -47,7 +47,7 @@ Reasoning in `decisions.md` D22–D34.
 | | `measurement` | One published value: value, raw text, status, workers, artifact. Append-only |
 | | `spec_measurement` | 1:1: the SPEC metric label, copies, threads |
 | | `spec_benchmark` | 1:1: component, mode, level — `int`/`fp`, `rate`/`speed`, `base`/`peak` |
-| | `spec_cpu_2026_subtest_measurement` | Per-test ratio behind an aggregate, keyed by measurement and subtest |
+| | `spec_subtest_measurement` | Per-test ratio behind an aggregate, keyed by measurement and subtest |
 | Operational | `host_state` | Per host: crawl delay, last request, blocked until |
 | | `ingest_job` | Counters, status, app version |
 | | `unmatched_name` | Strings that resolved to nothing: kind, occurrences, sample, status |

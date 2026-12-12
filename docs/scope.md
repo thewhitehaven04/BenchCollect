@@ -14,7 +14,7 @@ comparison and analysis.
 | Area | Coverage | Notes |
 |---|---|---|
 | CPU benchmark suites | SPEC CPU 2026 | Primary source. All published systems. Vendor-submitted, compiler flags recorded. |
-| | SPEC CPU 2017 | Deferred. Same adapter shape, separate benchmark identity. Never merged into one series with 2026. |
+| | SPEC CPU 2017 | **Implemented** as a second source: adapter present, its own benchmarks, vocabulary and routes, and a separate identity. Never merged into one series with 2026. |
 | | Geekbench 7 | **Parked.** Bot-protected, not circumvented; see `decisions.md` D3. Adapter slot kept |
 | | Geekbench 6 | Parked with v7. Same adapter if either is unblocked |
 | Deliverable | SPA dashboard + HTTP JSON API | Local first; deployment platform undecided. |
@@ -81,8 +81,6 @@ comparison and analysis.
   Read as no prohibition, so the adapter proceeds. Mitigations stay: conservative rate,
   identifiable user agent, no redistribution of bulk raw results, self-reported and noisy
   data labelled as such. Re-check terms before any change in crawl volume.
-- **SPEC CPU 2017 inclusion date.** Adapter shares code with 2026; adding it is cheap
-  once the parser exists, but it is not phase 1 work.
 - **CPU identity source.** The schema needs a `cpu` row per distinct chip, with a
   `source_url`. Whether those rows are hand-seeded or derived from `.cfg` with
   normalisation rules is deferred to phase 1; a few hundred systems are expected.

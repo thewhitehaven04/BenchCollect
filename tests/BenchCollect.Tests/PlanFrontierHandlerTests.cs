@@ -3,11 +3,11 @@ using System.Text;
 using BenchCollect.Application.Frontier;
 using BenchCollect.Application.Frontier.Ports;
 using BenchCollect.Application.Sources.Ports;
-using BenchCollect.Application.Sources.Spec2026.Ports;
 using BenchCollect.Domain;
 using BenchCollect.Domain.Fetching;
 using BenchCollect.Infrastructure.Fetching;
 using BenchCollect.Infrastructure.Http;
+using BenchCollect.Infrastructure.Sources.Spec;
 using BenchCollect.Infrastructure.Sources.Spec2026;
 
 namespace BenchCollect.Tests;
@@ -205,7 +205,7 @@ public sealed class PlanFrontierHandlerTests
             new HttpArtefactFetcher(http),
             new CachedRobotsProvider(queue, artefacts),
             source,
-            new Spec2026ResultLedger(IngestTestDb.ConnectionString!, source),
+            new SpecResultLedger(IngestTestDb.ConnectionString!, source),
             gatePoll: TimeSpan.FromMilliseconds(5),
             floor: TimeSpan.FromMilliseconds(1));
     }
