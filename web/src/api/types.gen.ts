@@ -34,7 +34,6 @@ export type Provenance = {
     resultKey: null | string;
     source: string;
     sourceUrl: string;
-    contentHash: null | string;
 };
 
 export type ReplicateAggregate = {

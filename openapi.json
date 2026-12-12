@@ -216,8 +216,7 @@
         "required": [
           "resultKey",
           "source",
-          "sourceUrl",
-          "contentHash"
+          "sourceUrl"
         ],
         "type": "object",
         "properties": {
@@ -232,12 +231,6 @@
           },
           "sourceUrl": {
             "type": "string"
-          },
-          "contentHash": {
-            "type": [
-              "null",
-              "string"
-            ]
           }
         }
       },

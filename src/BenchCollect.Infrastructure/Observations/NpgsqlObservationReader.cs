@@ -29,7 +29,6 @@ public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2
                    result_key as ResultKey,
                    source as Source,
                    source_url as SourceUrl,
-                   content_hash as ContentHash,
                    level as Level,
                    mode as Mode,
                    quarter as Quarter
@@ -49,7 +48,7 @@ public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2
                     row.PlatformModel,
                     row.Value,
                     row.Workers,
-                    new Provenance(row.ResultKey, row.Source, row.SourceUrl, row.ContentHash)),
+                    new Provenance(row.ResultKey, row.Source, row.SourceUrl)),
                 new SpecObservation(row.Level, row.Mode, row.Quarter)))
             .ToArray();
     }
@@ -66,7 +65,6 @@ public sealed class NpgsqlObservationReader(string connectionString) : ISpecCpu2
         string? ResultKey,
         string Source,
         string SourceUrl,
-        string? ContentHash,
         string? Level,
         string? Mode,
         string? Quarter);

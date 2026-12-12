@@ -332,3 +332,6 @@ A viewer can follow any charted value back to its source record.
   `Statistics`; the observations port and handler are source-named, `isaCode` is now served
   on observations, and `cpuModel` became `product.model`. 53 tests, 23 skipped
   (`BENCHCOLLECT_TEST_DB` unset, none reached the database); no assertion weakened.
+- 2026-12-12 — Dropped the content hash from the served `Provenance` block: it is a fetch
+  fact (D33), and nothing on the client can act on it. No schema, view or ingest change.
+  53 tests, 0 skipped.

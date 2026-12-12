@@ -1159,7 +1159,7 @@ document is the contract, and the check fails when the committed client drifts f
 **Decided.** Served rows are composed, not flat, and a block exists where one component
 receives two or more fields together. `Observation` holds the corpus-neutral facts:
 `benchmarkCode`, `platformModel`, `value` and `workers` flat, with `Product` (kind, model,
-vendor term, isa code) and `Provenance` (result key, source, source URL, content hash) as
+vendor term, isa code) and `Provenance` (result key, source, source URL) as
 blocks. `SpecObservation` holds what a SPEC submission publishes beside it: nullable `level`,
 `mode` and `quarter`. `SpecCpu2026Observation(Observation Observation, SpecObservation Spec)`
 is the row `GET /api/spec-cpu-2026/observations` serves. `ReplicateAggregate` follows the same
@@ -1177,7 +1177,8 @@ row; `Benchmark` and `Statistics` head and summarise the aggregate. `benchmarkCo
 observation's own label and stays flat, while the aggregate's header block also needs `unit`
 and `direction` to label a chart axis. `platformModel` is one field and the machine is not the
 product (D26). `workers` is a group key on the aggregate, so a block of that name in both rows
-would carry two meanings.
+would carry two meanings. Provenance carries what a client can act on — the publication key it
+can quote and the URL it can open — while the content hash stays a fetch fact (D33).
 
 **Why the SPEC block sits outside the neutral record.** `level` and `mode` come from
 `spec_benchmark`, `quarter` from `spec_result`; no other served field is read from a `spec_*`

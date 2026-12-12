@@ -65,7 +65,6 @@ public sealed class ObservationEndpointTests
             Assert.Equal("spec_cpu_2026", row.Observation.Provenance.Source);
             Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.ResultKey));
             Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.SourceUrl));
-            Assert.False(string.IsNullOrEmpty(row.Observation.Provenance.ContentHash));
             Assert.Contains(row.Spec.Level, new[] { "base", "peak" });
             Assert.False(string.IsNullOrEmpty(row.Spec.Quarter));
         });
@@ -105,7 +104,7 @@ public sealed class ObservationEndpointTests
         var viewRow = (await IngestTestDb.QueryAsync<ObservationViewRow>(
             """
             select value as Value, workers as Workers, result_key as ResultKey,
-                   source_url as SourceUrl, content_hash as ContentHash
+                   source_url as SourceUrl
               from v_observation
              where source = 'spec_cpu_2026'
                and result_key = @resultKey
@@ -116,7 +115,6 @@ public sealed class ObservationEndpointTests
         Assert.Equal(viewRow.Workers, sample.Observation.Workers);
         Assert.Equal(viewRow.ResultKey, sample.Observation.Provenance.ResultKey);
         Assert.Equal(viewRow.SourceUrl, sample.Observation.Provenance.SourceUrl);
-        Assert.Equal(viewRow.ContentHash, sample.Observation.Provenance.ContentHash);
 
         var clamped = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
@@ -148,5 +146,4 @@ internal sealed record ObservationViewRow(
     decimal? Value,
     int? Workers,
     string? ResultKey,
-    string? SourceUrl,
-    string? ContentHash);
+    string? SourceUrl);
