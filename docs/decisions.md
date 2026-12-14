@@ -1134,12 +1134,18 @@ declared `ActionResult<T>` return type rather than `IActionResult`, because the 
 reads the response schema from `T` instead of from per-action annotations;
 `[Produces("application/json")]` so each response stays single-content-typed.
 
-**One accepted deviation.** A malformed `?limit=abc` gets 400 with a `ProblemDetails` JSON
-body where the minimal API returned 400 with an empty one; the status is unchanged.
-`MvcOptions.ReturnHttpNotAcceptable` keeps its default `false`, so an `Accept` header that
-excludes JSON falls back to the JSON formatter rather than answering 406, and the
-single-content-typed document holds at runtime as well as in `openapi.json`. Both paths are
-outside the documented contract, which stays one 200 per path.
+**The list routes document two outcomes; the health route one.** Each list action declares
+its 200 payload (`Page<T>`) and a 400 with `ValidationProblemDetails`: declaring any response
+type stops the generator inferring the success schema, so the success payload is declared
+explicitly and its schema still comes from `T`. A malformed `?limit=abc` and a negative
+`?offset=-1` are rejected by model binding before the handler; `[Range(0, int.MaxValue)]`
+states the offset bound in the document as well as in code. The 400 body is
+`ValidationProblemDetails` served as `application/json` — measured on a probe with the same
+attributes, not assumed from the framework's `application/problem+json` default.
+`/api/health` documents 200 only. `MvcOptions.ReturnHttpNotAcceptable` keeps its default
+`false`, so an `Accept` header that excludes JSON falls back to the JSON formatter rather than
+answering 406, and the single-content-typed document holds at runtime as well as in
+`openapi.json`.
 
 **Constraint recorded.** Build-time generation launches the app entry point against a mock
 server, so `Program.cs` runs during `dotnet build`. Nothing may connect to the database at
@@ -1150,9 +1156,12 @@ Migrations stay an explicit command.
 default in .NET 11), supports trimming, and needs no second schema pipeline;
 `@hey-api/openapi-ts` 0.99.0 reads 3.1. `dotnet build` followed by
 `git diff --exit-code -- openapi.json` is the gate. `ObservationEndpointTests` and
-`AggregateEndpointTests` cover the two list routes, the `limit=0` clamp, the aggregate
-statistics and the two 404s. Exercised under `dotnet run`, `/api/health` answers 200
-`application/json` for `Accept: text/plain`, and `/api/observations` and
+`AggregateEndpointTests` cover the list routes, the envelope's total, the `limit=0` clamp, an
+offset past the end, the aggregate statistics and the two 404s; `PaginationEndpointTests`
+walks tied rows across pages and proves no row repeats or goes missing; `NegativeOffsetTests`
+proves the four routes answer a negative offset with the documented 400 without a database.
+Exercised under `dotnet run`, `/api/health` answers 200 `application/json` for
+`Accept: text/plain`, and `/api/observations` and
 `/api/spec-cpu-9999/observations` answer 404.
 
 **Rejected.** Endpoint declarations in the composition root. A `{source}` route parameter: it

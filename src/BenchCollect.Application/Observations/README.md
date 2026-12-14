@@ -11,7 +11,8 @@ Surface: `ListSpecCpu2026ObservationsQuery`, `ListSpecCpu2026ObservationsHandler
 Invariants:
 
 - Read-only; the API owns no writes.
-- The limit is clamped to 1–5000, defaulting to 500.
+- The limit is clamped to 1–100, defaulting to 10; the offset defaults to 0.
+- Each read returns `Page<T>`: the rows plus the filtered total and the served window.
 - One row is the neutral `Observation` composed with its `SpecObservation` block.
 - Neither the query nor the source-named port carries a source: the reader that implements
   the port binds its own corpus.

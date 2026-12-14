@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
-using BenchCollect.Application.Observations;
 using BenchCollect.Application.Curation;
 using BenchCollect.Application.LoadFixtures;
+using BenchCollect.Application.Observations;
+using BenchCollect.Application.Paging;
 using BenchCollect.Infrastructure.Curation;
 using BenchCollect.Infrastructure.Sources.Spec;
 using BenchCollect.Infrastructure.Sources.Spec2026;
@@ -38,24 +39,27 @@ public sealed class ObservationEndpointTests
                 .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
         using var client = factory.CreateClient();
 
-        var rows = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
+        var page = await client.GetFromJsonAsync<Page<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base", cancellationToken);
 
-        Assert.NotNull(rows);
-        Assert.NotEmpty(rows);
+        Assert.NotNull(page);
+        Assert.NotEmpty(page.Items);
 
-        // Serves every view row for the source and benchmark, capped at the default limit.
-        var expectedCount = await IngestTestDb.ScalarAsync<int>(
+        // Reports the filtered total while serving only the default window.
+        var total = await IngestTestDb.ScalarAsync<int>(
             """
-            select least(count(*), 500)
+            select count(*)
               from v_observation
              where source = 'spec_cpu_2026'
                and benchmark_code = '2026_int_base'
             """,
             new { });
-        Assert.Equal(expectedCount, rows.Count);
+        Assert.Equal(total, page.Total);
+        Assert.Equal(Math.Min(total, 10), page.Items.Count);
+        Assert.Equal(10, page.Limit);
+        Assert.Equal(0, page.Offset);
 
-        Assert.All(rows, row =>
+        Assert.All(page.Items, row =>
         {
             Assert.Equal("2026_int_base", row.Observation.BenchmarkCode);
             Assert.Equal("cpu", row.Observation.Product.Kind);
@@ -72,7 +76,7 @@ public sealed class ObservationEndpointTests
         });
 
         // Cross-checks the served product and machine identity against the reference tables.
-        var sample = rows[0];
+        var sample = page.Items[0];
         var cpu = (await IngestTestDb.QueryAsync<CpuReference>(
             """
             select cpu.id as Id, cpu.model as Model, v.term as VendorTerm, i.code as IsaCode
@@ -118,10 +122,22 @@ public sealed class ObservationEndpointTests
         Assert.Equal(viewRow.ResultKey, sample.Observation.Provenance.ResultKey);
         Assert.Equal(viewRow.SourceUrl, sample.Observation.Provenance.SourceUrl);
 
-        var clamped = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
+        var clamped = await client.GetFromJsonAsync<Page<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&limit=0", cancellationToken);
 
-        Assert.Single(clamped!);
+        Assert.NotNull(clamped);
+        Assert.Single(clamped.Items);
+        Assert.Equal(1, clamped.Limit);
+        Assert.Equal(total, clamped.Total);
+
+        // A window past the end is empty, never a 404, and still reports the real total.
+        var pastEnd = await client.GetFromJsonAsync<Page<SpecCpu2026Observation>>(
+            $"/api/spec-cpu-2026/observations?benchmarkCode=2026_int_base&offset={total}", cancellationToken);
+
+        Assert.NotNull(pastEnd);
+        Assert.Empty(pastEnd.Items);
+        Assert.Equal(total, pastEnd.Total);
+        Assert.Equal(total, pastEnd.Offset);
     }
 
     [Fact]

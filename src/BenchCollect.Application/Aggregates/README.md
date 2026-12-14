@@ -7,7 +7,8 @@ Surface: `ListAggregatesQuery`, `ListAggregatesHandler`, `ReplicateAggregate`, `
 
 Invariants:
 
-- The caller's limit is clamped to 1–5000, defaulting to 500.
+- The caller's limit is clamped to 1–100, defaulting to 10; the offset defaults to 0.
+- Each read returns `Page<T>`: the rows plus the filtered total and the served window.
 - One row per `(benchmark, configuration, workers)`.
 - The statistics are computed per request; nothing is stored.
 

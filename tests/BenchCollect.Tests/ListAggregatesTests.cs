@@ -1,37 +1,63 @@
 using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Aggregates.Ports;
+using BenchCollect.Application.Paging;
 
 namespace BenchCollect.Tests;
 
 public sealed class ListAggregatesTests
 {
     [Theory]
-    [InlineData(null, 500)]
-    [InlineData(0, 1)]
-    [InlineData(7000, 5000)]
-    public async Task Clamps_the_requested_limit_so_the_reader_is_never_unbounded(int? requested, int expected)
+    [InlineData(null, null, 10, 0)]
+    [InlineData(0, 0, 1, 0)]
+    [InlineData(99999, 25, 100, 25)]
+    public async Task Clamps_the_limit_and_forwards_the_offset(
+        int? limit,
+        int? offset,
+        int expectedLimit,
+        int expectedOffset)
     {
         var reader = new RecordingReader();
 
         await new ListAggregatesHandler(reader).HandleAsync(
-            new ListAggregatesQuery("spec_cpu_2026", "2026_int_base", requested),
+            new ListAggregatesQuery("spec_cpu_2026", "2026_int_base", limit, offset),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(expected, reader.Take);
+        Assert.Equal(expectedLimit, reader.Limit);
+        Assert.Equal(expectedOffset, reader.Offset);
+    }
+
+    [Fact]
+    public async Task Rejects_a_negative_offset_without_reaching_the_reader()
+    {
+        var reader = new RecordingReader();
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new ListAggregatesHandler(reader).HandleAsync(
+                new ListAggregatesQuery("spec_cpu_2026", "2026_int_base", null, -1),
+                TestContext.Current.CancellationToken));
+
+        Assert.Equal(0, reader.Calls);
     }
 
     private sealed class RecordingReader : IAggregateReader
     {
-        public int Take { get; private set; }
+        public int Limit { get; private set; }
 
-        public Task<IReadOnlyList<ReplicateAggregate>> ListAsync(
+        public int Offset { get; private set; }
+
+        public int Calls { get; private set; }
+
+        public Task<Page<ReplicateAggregate>> ListAsync(
             string source,
             string? benchmarkCode,
-            int take,
+            int limit,
+            int offset,
             CancellationToken cancellationToken = default)
         {
-            Take = take;
-            return Task.FromResult<IReadOnlyList<ReplicateAggregate>>([]);
+            Limit = limit;
+            Offset = offset;
+            Calls++;
+            return Task.FromResult(new Page<ReplicateAggregate>([], 0, limit, offset));
         }
     }
 }

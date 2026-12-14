@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Curation;
+using BenchCollect.Application.Paging;
 using BenchCollect.Infrastructure.Curation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -105,10 +106,26 @@ public sealed class AggregateEndpointTests
                     .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
             using var client = factory.CreateClient();
 
-            var rows = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
-                "/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base", cancellationToken);
+            var first = await client.GetFromJsonAsync<Page<ReplicateAggregate>>(
+                "/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base&limit=100", cancellationToken);
 
-            Assert.NotNull(rows);
+            Assert.NotNull(first);
+
+            // Walks the corpus at the maximum window; the total must survive every page.
+            var rows = first.Items.ToList();
+            for (var offset = 100; offset < first.Total; offset += 100)
+            {
+                var next = await client.GetFromJsonAsync<Page<ReplicateAggregate>>(
+                    $"/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base&limit=100&offset={offset}",
+                    cancellationToken);
+
+                Assert.NotNull(next);
+                Assert.Equal(first.Total, next.Total);
+                Assert.Equal(offset, next.Offset);
+                rows.AddRange(next.Items);
+            }
+
+            Assert.Equal(first.Total, rows.Count);
             var filtered = rows.Where(row => row.ConfigHash == configHash).ToList();
 
             // Serves one group per workers value: workers is in the key, and a null worker is its own group.
@@ -164,11 +181,31 @@ public sealed class AggregateEndpointTests
                     $"row {index - 1} sorts after row {index}");
             }
 
-            // Returns empty when no benchmark matches.
-            var empty = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
+            // Pages join without repeating or dropping a row: the same order as one wider window.
+            var walked = new List<ReplicateAggregate>();
+            var walkLength = Math.Min(first.Items.Count, 12);
+            for (var offset = 0; offset < walkLength; offset += 2)
+            {
+                var page = await client.GetFromJsonAsync<Page<ReplicateAggregate>>(
+                    $"/api/spec-cpu-2026/aggregates?benchmarkCode=2026_int_base&limit=2&offset={offset}",
+                    cancellationToken);
+
+                Assert.NotNull(page);
+                Assert.Equal(first.Total, page.Total);
+                Assert.Equal(offset, page.Offset);
+                walked.AddRange(page.Items);
+            }
+
+            Assert.Equal(
+                first.Items.Take(walked.Count).Select(row => (row.ConfigHash, row.Workers)).ToArray(),
+                walked.Select(row => (row.ConfigHash, row.Workers)).ToArray());
+
+            // Returns an empty page with a zero total when no benchmark matches.
+            var empty = await client.GetFromJsonAsync<Page<ReplicateAggregate>>(
                 "/api/spec-cpu-2026/aggregates?benchmarkCode=no-such-benchmark", cancellationToken);
             Assert.NotNull(empty);
-            Assert.Empty(empty);
+            Assert.Empty(empty.Items);
+            Assert.Equal(0, empty.Total);
         }
         finally
         {

@@ -3,6 +3,7 @@ using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Curation;
 using BenchCollect.Application.LoadFixtures;
 using BenchCollect.Application.Observations;
+using BenchCollect.Application.Paging;
 using BenchCollect.Infrastructure.Curation;
 using BenchCollect.Infrastructure.Sources.Spec;
 using BenchCollect.Infrastructure.Sources.Spec2017;
@@ -40,32 +41,33 @@ public sealed class SpecCpu2017EndpointTests
                 .UseSetting("ConnectionStrings:BenchCollect", IngestTestDb.ConnectionString!));
         using var client = factory.CreateClient();
 
-        var rows = await client.GetFromJsonAsync<List<SpecCpu2017Observation>>(
+        var page = await client.GetFromJsonAsync<Page<SpecCpu2017Observation>>(
             "/api/spec-cpu-2017/observations?benchmarkCode=2017_fp_base", cancellationToken);
 
-        Assert.NotNull(rows);
-        Assert.NotEmpty(rows);
-        var expectedCount = await IngestTestDb.ScalarAsync<int>(
+        Assert.NotNull(page);
+        Assert.NotEmpty(page.Items);
+        var total = await IngestTestDb.ScalarAsync<int>(
             """
-            select least(count(*), 500)
+            select count(*)
               from v_observation
              where source = 'spec_cpu_2017'
                and benchmark_code = '2017_fp_base'
             """,
             new { });
-        Assert.Equal(expectedCount, rows.Count);
-        Assert.All(rows, row =>
+        Assert.Equal(total, page.Total);
+        Assert.Equal(Math.Min(total, 10), page.Items.Count);
+        Assert.All(page.Items, row =>
         {
             Assert.Equal("spec_cpu_2017", row.Observation.Provenance.Source);
             Assert.Equal("2017_fp_base", row.Observation.BenchmarkCode);
         });
 
-        var aggregates = await client.GetFromJsonAsync<List<ReplicateAggregate>>(
+        var aggregates = await client.GetFromJsonAsync<Page<ReplicateAggregate>>(
             "/api/spec-cpu-2017/aggregates?benchmarkCode=2017_fp_base", cancellationToken);
 
         Assert.NotNull(aggregates);
-        Assert.NotEmpty(aggregates);
-        Assert.All(aggregates, row =>
+        Assert.NotEmpty(aggregates.Items);
+        Assert.All(aggregates.Items, row =>
         {
             Assert.Equal("2017_fp_base", row.Benchmark.Code);
             Assert.False(string.IsNullOrEmpty(row.Product.Model));
@@ -75,10 +77,11 @@ public sealed class SpecCpu2017EndpointTests
             Assert.True(row.Statistics.RunCount > 0);
         });
 
-        var disjoint = await client.GetFromJsonAsync<List<SpecCpu2026Observation>>(
+        var disjoint = await client.GetFromJsonAsync<Page<SpecCpu2026Observation>>(
             "/api/spec-cpu-2026/observations?benchmarkCode=2017_fp_base", cancellationToken);
 
         Assert.NotNull(disjoint);
-        Assert.Empty(disjoint);
+        Assert.Empty(disjoint.Items);
+        Assert.Equal(0, disjoint.Total);
     }
 }

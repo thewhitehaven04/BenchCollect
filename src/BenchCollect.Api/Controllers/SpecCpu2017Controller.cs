@@ -1,5 +1,7 @@
+using System.ComponentModel.DataAnnotations;
 using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Observations;
+using BenchCollect.Application.Paging;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BenchCollect.Api.Controllers;
@@ -14,16 +16,26 @@ public sealed class SpecCpu2017Controller(
     [HttpGet("observations")]
     [EndpointName("listSpecCpu2017Observations")]
     [Produces("application/json")]
-    public async Task<ActionResult<IReadOnlyList<SpecCpu2017Observation>>> ListObservations(
-        string? benchmarkCode, int? limit, CancellationToken cancellationToken) =>
+    [ProducesResponseType(typeof(Page<SpecCpu2017Observation>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Page<SpecCpu2017Observation>>> ListObservations(
+        string? benchmarkCode,
+        int? limit,
+        [Range(0, int.MaxValue)] int? offset,
+        CancellationToken cancellationToken) =>
         Ok(await observations.HandleAsync(
-            new ListSpecCpu2017ObservationsQuery(benchmarkCode, limit), cancellationToken));
+            new ListSpecCpu2017ObservationsQuery(benchmarkCode, limit, offset), cancellationToken));
 
     [HttpGet("aggregates")]
     [EndpointName("listSpecCpu2017Aggregates")]
     [Produces("application/json")]
-    public async Task<ActionResult<IReadOnlyList<ReplicateAggregate>>> ListAggregates(
-        string? benchmarkCode, int? limit, CancellationToken cancellationToken) =>
+    [ProducesResponseType(typeof(Page<ReplicateAggregate>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<Page<ReplicateAggregate>>> ListAggregates(
+        string? benchmarkCode,
+        int? limit,
+        [Range(0, int.MaxValue)] int? offset,
+        CancellationToken cancellationToken) =>
         Ok(await aggregates.HandleAsync(
-            new ListAggregatesQuery("spec_cpu_2017", benchmarkCode, limit), cancellationToken));
+            new ListAggregatesQuery("spec_cpu_2017", benchmarkCode, limit, offset), cancellationToken));
 }

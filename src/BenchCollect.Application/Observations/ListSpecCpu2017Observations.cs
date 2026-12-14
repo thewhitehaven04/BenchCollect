@@ -1,20 +1,18 @@
 using BenchCollect.Application.Observations.Ports;
+using BenchCollect.Application.Paging;
 
 namespace BenchCollect.Application.Observations;
 
-public sealed record ListSpecCpu2017ObservationsQuery(string? BenchmarkCode, int? Limit);
+public sealed record ListSpecCpu2017ObservationsQuery(string? BenchmarkCode, int? Limit, int? Offset);
 
-/// <summary>One read of the observation projection, bounded by the caller's limit.</summary>
+/// <summary>One read of the observation projection, bounded by the caller's window.</summary>
 public sealed class ListSpecCpu2017ObservationsHandler(ISpecCpu2017ObservationReader reader)
 {
-    private const int DefaultLimit = 500;
-    private const int MaxLimit = 5000;
-
-    public Task<IReadOnlyList<SpecCpu2017Observation>> HandleAsync(
+    public Task<Page<SpecCpu2017Observation>> HandleAsync(
         ListSpecCpu2017ObservationsQuery query,
         CancellationToken cancellationToken = default)
     {
-        var take = Math.Clamp(query.Limit ?? DefaultLimit, 1, MaxLimit);
-        return reader.ListAsync(query.BenchmarkCode, take, cancellationToken);
+        var (limit, offset) = PagingWindow.Resolve(query.Limit, query.Offset);
+        return reader.ListAsync(query.BenchmarkCode, limit, offset, cancellationToken);
     }
 }

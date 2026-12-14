@@ -1,5 +1,6 @@
 using BenchCollect.Application.Observations;
 using BenchCollect.Application.Observations.Ports;
+using BenchCollect.Application.Paging;
 
 namespace BenchCollect.Infrastructure.Observations;
 
@@ -9,14 +10,19 @@ public sealed class NpgsqlSpecCpu2017ObservationReader(NpgsqlSpecObservationQuer
 {
     private const string SourceCode = "spec_cpu_2017";
 
-    public async Task<IReadOnlyList<SpecCpu2017Observation>> ListAsync(
+    public async Task<Page<SpecCpu2017Observation>> ListAsync(
         string? benchmarkCode,
-        int take,
+        int limit,
+        int offset,
         CancellationToken cancellationToken = default)
     {
-        var rows = await query.ListAsync(SourceCode, benchmarkCode, take, cancellationToken);
-        return rows
-            .Select(row => new SpecCpu2017Observation(row.Observation, row.Spec))
-            .ToArray();
+        var page = await query.ListAsync(SourceCode, benchmarkCode, limit, offset, cancellationToken);
+        return new Page<SpecCpu2017Observation>(
+            page.Items
+                .Select(row => new SpecCpu2017Observation(row.Observation, row.Spec))
+                .ToArray(),
+            page.Total,
+            page.Limit,
+            page.Offset);
     }
 }

@@ -1,36 +1,64 @@
 using BenchCollect.Application.Observations;
 using BenchCollect.Application.Observations.Ports;
+using BenchCollect.Application.Paging;
 
 namespace BenchCollect.Tests;
 
 public sealed class ListSpecCpu2026ObservationsTests
 {
     [Theory]
-    [InlineData(null, 500)]
-    [InlineData(0, 1)]
-    [InlineData(99999, 5000)]
-    public async Task Clamps_the_requested_limit(int? requested, int expected)
+    [InlineData(null, null, 10, 0)]
+    [InlineData(0, 0, 1, 0)]
+    [InlineData(99999, 25, 100, 25)]
+    public async Task Clamps_the_limit_and_forwards_the_offset(
+        int? limit,
+        int? offset,
+        int expectedLimit,
+        int expectedOffset)
     {
         var reader = new RecordingReader();
 
         await new ListSpecCpu2026ObservationsHandler(reader).HandleAsync(
-            new ListSpecCpu2026ObservationsQuery(BenchmarkCode: "2026_int_base", Limit: requested),
+            new ListSpecCpu2026ObservationsQuery(
+                BenchmarkCode: "2026_int_base", Limit: limit, Offset: offset),
             TestContext.Current.CancellationToken);
 
-        Assert.Equal(expected, reader.Take);
+        Assert.Equal(expectedLimit, reader.Limit);
+        Assert.Equal(expectedOffset, reader.Offset);
+    }
+
+    [Fact]
+    public async Task Rejects_a_negative_offset_without_reaching_the_reader()
+    {
+        var reader = new RecordingReader();
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new ListSpecCpu2026ObservationsHandler(reader).HandleAsync(
+                new ListSpecCpu2026ObservationsQuery(
+                    BenchmarkCode: "2026_int_base", Limit: null, Offset: -1),
+                TestContext.Current.CancellationToken));
+
+        Assert.Equal(0, reader.Calls);
     }
 
     private sealed class RecordingReader : ISpecCpu2026ObservationReader
     {
-        public int Take { get; private set; }
+        public int Limit { get; private set; }
 
-        public Task<IReadOnlyList<SpecCpu2026Observation>> ListAsync(
+        public int Offset { get; private set; }
+
+        public int Calls { get; private set; }
+
+        public Task<Page<SpecCpu2026Observation>> ListAsync(
             string? benchmarkCode,
-            int take,
+            int limit,
+            int offset,
             CancellationToken cancellationToken = default)
         {
-            Take = take;
-            return Task.FromResult<IReadOnlyList<SpecCpu2026Observation>>([]);
+            Limit = limit;
+            Offset = offset;
+            Calls++;
+            return Task.FromResult(new Page<SpecCpu2026Observation>([], 0, limit, offset));
         }
     }
 }

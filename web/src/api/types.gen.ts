@@ -23,6 +23,27 @@ export type Observation = {
     provenance: Provenance;
 };
 
+export type PageOfReplicateAggregate = {
+    items: Array<ReplicateAggregate>;
+    total: number | string;
+    limit: number | string;
+    offset: number | string;
+};
+
+export type PageOfSpecCpu2017Observation = {
+    items: Array<SpecCpu2017Observation>;
+    total: number | string;
+    limit: number | string;
+    offset: number | string;
+};
+
+export type PageOfSpecCpu2026Observation = {
+    items: Array<SpecCpu2026Observation>;
+    total: number | string;
+    limit: number | string;
+    offset: number | string;
+};
+
 export type Product = {
     kind: string;
     model: string;
@@ -69,6 +90,17 @@ export type Statistics = {
     median: number | string;
 };
 
+export type ValidationProblemDetails = {
+    type?: null | string;
+    title?: null | string;
+    status?: null | number | string;
+    detail?: null | string;
+    instance?: null | string;
+    errors?: {
+        [key: string]: Array<string>;
+    };
+};
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -91,15 +123,25 @@ export type ListSpecCpu2017ObservationsData = {
     query?: {
         benchmarkCode?: string;
         limit?: number | string;
+        offset?: number | string;
     };
     url: '/api/spec-cpu-2017/observations';
 };
+
+export type ListSpecCpu2017ObservationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+};
+
+export type ListSpecCpu2017ObservationsError = ListSpecCpu2017ObservationsErrors[keyof ListSpecCpu2017ObservationsErrors];
 
 export type ListSpecCpu2017ObservationsResponses = {
     /**
      * OK
      */
-    200: Array<SpecCpu2017Observation>;
+    200: PageOfSpecCpu2017Observation;
 };
 
 export type ListSpecCpu2017ObservationsResponse = ListSpecCpu2017ObservationsResponses[keyof ListSpecCpu2017ObservationsResponses];
@@ -110,15 +152,25 @@ export type ListSpecCpu2017AggregatesData = {
     query?: {
         benchmarkCode?: string;
         limit?: number | string;
+        offset?: number | string;
     };
     url: '/api/spec-cpu-2017/aggregates';
 };
+
+export type ListSpecCpu2017AggregatesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+};
+
+export type ListSpecCpu2017AggregatesError = ListSpecCpu2017AggregatesErrors[keyof ListSpecCpu2017AggregatesErrors];
 
 export type ListSpecCpu2017AggregatesResponses = {
     /**
      * OK
      */
-    200: Array<ReplicateAggregate>;
+    200: PageOfReplicateAggregate;
 };
 
 export type ListSpecCpu2017AggregatesResponse = ListSpecCpu2017AggregatesResponses[keyof ListSpecCpu2017AggregatesResponses];
@@ -129,15 +181,25 @@ export type ListSpecCpu2026ObservationsData = {
     query?: {
         benchmarkCode?: string;
         limit?: number | string;
+        offset?: number | string;
     };
     url: '/api/spec-cpu-2026/observations';
 };
+
+export type ListSpecCpu2026ObservationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+};
+
+export type ListSpecCpu2026ObservationsError = ListSpecCpu2026ObservationsErrors[keyof ListSpecCpu2026ObservationsErrors];
 
 export type ListSpecCpu2026ObservationsResponses = {
     /**
      * OK
      */
-    200: Array<SpecCpu2026Observation>;
+    200: PageOfSpecCpu2026Observation;
 };
 
 export type ListSpecCpu2026ObservationsResponse = ListSpecCpu2026ObservationsResponses[keyof ListSpecCpu2026ObservationsResponses];
@@ -148,15 +210,25 @@ export type ListSpecCpu2026AggregatesData = {
     query?: {
         benchmarkCode?: string;
         limit?: number | string;
+        offset?: number | string;
     };
     url: '/api/spec-cpu-2026/aggregates';
 };
+
+export type ListSpecCpu2026AggregatesErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+};
+
+export type ListSpecCpu2026AggregatesError = ListSpecCpu2026AggregatesErrors[keyof ListSpecCpu2026AggregatesErrors];
 
 export type ListSpecCpu2026AggregatesResponses = {
     /**
      * OK
      */
-    200: Array<ReplicateAggregate>;
+    200: PageOfReplicateAggregate;
 };
 
 export type ListSpecCpu2026AggregatesResponse = ListSpecCpu2026AggregatesResponses[keyof ListSpecCpu2026AggregatesResponses];
