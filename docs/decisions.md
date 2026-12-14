@@ -1273,6 +1273,117 @@ except for the constants the profile carries.
 
 ---
 
+## D49 — The collection screen: layers, projection, and the URL as state
+
+**Decided.** The frontend is split into a library and a business layer, and everything a
+screen shows is projected before it renders:
+
+- The library — `lib/` (`utils.ts` re-exporting `cn`, and `use-pagination` for the page
+  mechanics every list shares), `components/ui/` (CLI-vendored
+  primitives plus hand-written `table`, `card`, `badge`, `skeleton`) and
+  `components/shared/` (`ValueText`, `StatePanel`, `TableSkeleton`) — owns data-agnostic
+  presentation conventions: the absent-value dash, alignment, skeleton shapes, pagination
+  keep-previous. It holds no
+  business vocabulary, and `components/architecture.spec.ts` checks that lexically.
+- Business knowledge lives in `domain/`, grouped like `data/`. `domain/shared/` carries
+  what every screen reads: `suites/suites.ts` (vocabulary tables and the six slug↔code lookups),
+  `blocks.ts` (projection blocks) and `format/format.ts` (value meaning,
+  returning `string | null` and never a dash). `domain/collections/` holds the collection's
+  own rules: `models.ts` view models, `list-params/list-params.ts` bounds and canonical
+  query, and `navigation/navigation.ts` pure semantic switch targets — suite, collection type, benchmark slug to
+  keep or none, limit to preserve; no URL string and no query object. A new domain gets a
+  sibling folder in both trees.
+- `data/` is the transport layer, grouped by domain: `data/collections/` holds `endpoints`
+  and `view-models`, one folder each. `endpoints/endpoints.ts` owns the page fetch and the reduced error wording
+  (`collectionErrorMessage`). Wire field names live in the transport layer: `endpoints` names
+  the envelope, and `view-models/view-models.ts` maps DTO fields to
+  `domain/collections/models` view models (renames
+  `source`/`sourceUrl` to `label`/`href`, drops `Product.kind`, merges the observation and
+  spec groups, maps the direction enum exhaustively, synthesises the row key) and guards
+  the envelope numbers. DTOs never leave `data/`, and components construct view models.
+- The URL speaks user-facing slugs (`spec-cpu-2017`, `results`, `integer-base`); the API and
+  the code speak codes (`spec_cpu_2017`, `observations`, `2017_int_base`).
+  `domain/shared/suites/suites.ts` is the single mapping. `routes/paths/paths.ts` owns the URL shape —
+  `defaultPath`, the route path pattern and the renderer from a semantic switch target to
+  `{ path, query }` — all derived from the vocabulary tables; that pattern is the validation,
+  so an invalid slug pair never matches the collection record and falls through to the
+  catch-all not-found view, keeping the typed URL shareable and refresh-safe.
+  `routes/collection-params.ts` holds the one props resolver the props function calls — non-nullable, because
+  the pattern makes an invalid pair unmatchable — and `domain/collections/navigation/navigation.ts` is
+  the only builder of switch targets.
+- A test that only asserts a component renders the props it was handed is not written: tests
+  pin behaviour, a convention, a boundary or a failure path. A component owns its folder and
+  a spec sits beside it only when it has one of those to pin — `ProvenanceLink.spec.ts` was
+  deleted under this rule, while `ValueText.spec.ts` stays because the dash is a convention.
+  The same layout holds for every abstraction: a module with a same-named spec beside it
+  moves into a folder of its own (`domain/shared/format/format.ts` beside `format.spec.ts`),
+  and never sits flat alongside unrelated modules; a module with no spec stays flat. Two
+  exceptions: `index` is a folder's entry, not an abstraction of its own, so `routes/index.ts`
+  and `routes/index.spec.ts` stay beside their folder; and a suite-level spec with no subject
+  module, `components/architecture.spec.ts`, stays at the layer root.
+- `web/src/api/` is split: `generated/` is committed `openapi-ts` output, and `client.ts` is
+  hand-written and linted, so the single `setConfig` call sits outside the directory codegen
+  clears. `api:check` proves the generated tree matches a fresh generation.
+- The router and the screens are colocated in one `routes/` layer: `index.ts` creates the
+  router and composes `[{ path: '/', redirect: defaultPath }, collectionRoute, notFoundRoute]`;
+  `collection-params.ts` resolves slugs; a folder is one screen with its record (`collection/route.ts`,
+  `not-found/route.ts`); `main.ts` is the only importer of `@/routes`, and `vue-router`
+  appears only in `main.ts`, `App.vue` and `routes/`.
+- `TableSkeleton` has one call site today, in `CollectionView`. Its named second consumer is
+  the phase-4 comparison view, which is why it exists in `components/shared/` before that
+  screen does.
+
+**Why the split.** The library can only own a dash if it does not know what a value means;
+`ValueText` renders an absent value once, and `domain/shared/format/format.ts` never mentions it.
+Business knowledge is then testable without mounting a component, and a presentation
+convention is reusable without pulling a suite table in behind it. The nine rules in
+`architecture.spec.ts` make the boundary mechanical rather than a review habit.
+
+**Why the projection.** The generated client describes the wire, not the screen. A mapper
+per domain gives the components one shape to render, keeps a server field rename to one
+file, and lets the client diverge deliberately from the wire (the merged observation/spec
+group, the dropped `Product.kind`). Constructing view models in tests keeps DTO fixtures in
+`data/**/*.spec.ts`.
+
+**Why slugs.** The address bar is read and typed by a person; `results` says what the page
+is, `observations` names the route. One table owns both vocabularies, exhaustively typed so
+a new suite or type is a compile error in the tables, and `null` rather than a throw for an
+unknown slug, so a typo in a path segment is a 404 while a typo in a filter is dropped.
+
+**Why the API split.** `@hey-api/openapi-ts` clears its output directory before writing, so
+a hand-written `client.ts` inside it would be deleted on the next `api:gen` and reported as
+drift by `api:check`. Nesting the generated tree under `api/generated/` makes the
+boundary explicit: the vendored tree is regenerated and lint-excluded, the hand-written
+`client.ts` is linted and owns the single `setConfig`.
+
+**Rejected.** DTO-shaped props: the wire shape would leak into every component and the
+generated types would sit under `components/`, so a server field rename becomes a component
+edit. Bare-scalar flattening (`vendor`, `model`, `isa` as separate props): it repeats the
+same group at every call site and loses the block the server already composed in D47.
+Business constants in `lib/` (page bounds, vocabulary tables, units): the library would
+become business-aware and the lexical rule would be false on arrival. Codes in the URL: it
+exposes wire names, breaks every link on a server rename, and no user links to
+`observations`. A route-level ad-hoc slug map: a second mapping beside `suites.ts` drifts as
+soon as one side changes. A flat `domain/`: it contradicts the grouping already applied to
+transport, and it would put the future comparison's rules beside the collection's.
+Everything under `collections/`: it would force the future `comparison/` folder to import a
+sibling, which rule 9 forbids. Keeping `router/` and `views/` apart: the route record cannot
+see the screen contract, and the slug resolution exists twice and drifts; the
+colocated record changes pattern, name, props and component together with the screen. A
+navigation guard on an unconstrained `:suite/:type` path that redirects to the not-found
+name when resolution fails: it re-decides what the pattern now rejects, and the redirect
+discards the typed URL that the fall-through keeps. File-based
+routing via `unplugin-vue-router`: a new dependency and a codegen step the docs never
+locked, for records small enough to write by hand.
+
+**Consequence.** `routes/**` is the composition root: it may know the URL, the data layer
+and `vue-router`; `components/**` may not. A screen that starts importing `data/` past the
+projected hook (`endpoints`, `view-models`), or a component importing `@/data` or
+`vue-router` at all, is the tell-tale of a missing extraction — rule 3 catches the component
+half mechanically, and the screen half is review's job.
+
+---
+
 ## Method, and its failure modes
 
 Library measurements: production build, framework externalised, `gzip -9`, entry importing

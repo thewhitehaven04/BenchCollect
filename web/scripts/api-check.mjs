@@ -8,7 +8,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const expectedDir = path.join(webDir, 'src', 'api')
+const expectedRelativeDir = path.join('src', 'api', 'generated')
+const expectedDir = path.join(webDir, expectedRelativeDir)
 
 function run(command, args, options) {
     return new Promise((resolve) => {
@@ -56,7 +57,7 @@ try {
 
         for (const file of expectedFiles) {
             if (!actualSet.has(file)) {
-                problems.push(`missing: ${path.join('src/api', file)}`)
+                problems.push(`missing: ${path.join(expectedRelativeDir, file)}`)
                 continue
             }
             const [expected, actual] = await Promise.all([
@@ -64,12 +65,12 @@ try {
                 readFile(path.join(tmpApiDir, file)),
             ])
             if (!expected.equals(actual)) {
-                problems.push(`differs: ${path.join('src/api', file)}`)
+                problems.push(`differs: ${path.join(expectedRelativeDir, file)}`)
             }
         }
         for (const file of actualFiles) {
             if (!expectedSet.has(file)) {
-                problems.push(`extra: ${path.join('src/api', file)}`)
+                problems.push(`extra: ${path.join(expectedRelativeDir, file)}`)
             }
         }
 

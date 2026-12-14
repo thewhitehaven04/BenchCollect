@@ -1,0 +1,6 @@
+export { default as Table } from './Table.vue'
+export { default as TBody } from './TBody.vue'
+export { default as TD } from './TD.vue'
+export { default as TH } from './TH.vue'
+export { default as THead } from './THead.vue'
+export { default as TR } from './TR.vue'
