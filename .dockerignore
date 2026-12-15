@@ -1,0 +1,14 @@
+.git
+.githooks
+.worktrees
+TestResults
+docs
+tests
+dev.sh
+raw
+**/bin
+**/obj
+web/node_modules
+web/dist
+.env
+*.md
