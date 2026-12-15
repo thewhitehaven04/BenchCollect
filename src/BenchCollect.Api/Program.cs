@@ -1,9 +1,11 @@
+using System.IO.Compression;
 using BenchCollect.Application.Aggregates;
 using BenchCollect.Application.Aggregates.Ports;
 using BenchCollect.Application.Observations;
 using BenchCollect.Application.Observations.Ports;
 using BenchCollect.Infrastructure.Aggregates;
 using BenchCollect.Infrastructure.Observations;
+using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,10 +20,23 @@ builder.Services.AddSingleton<ListSpecCpu2026ObservationsHandler>();
 builder.Services.AddSingleton<ListSpecCpu2017ObservationsHandler>();
 builder.Services.AddSingleton<IAggregateReader>(new NpgsqlAggregateReader(connectionString));
 builder.Services.AddSingleton<ListAggregatesHandler>();
+builder.Services.AddResponseCompression(options =>
+{
+    // Every response is public benchmark data or a static asset; there is no
+    // per-user secret to protect from a BREACH-style attack.
+    options.EnableForHttps = true;
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Append("text/javascript");
+});
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Optimal);
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+    options.Level = CompressionLevel.Optimal);
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
 var app = builder.Build();
+
+app.UseResponseCompression();
 
 app.MapOpenApi();
 app.MapControllers();
