@@ -20,6 +20,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="SpaFallbackFixture\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\BenchCollect.Application\BenchCollect.Application.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Domain\BenchCollect.Domain.csproj" />
     <ProjectReference Include="..\..\src\BenchCollect.Infrastructure\BenchCollect.Infrastructure.csproj" />
