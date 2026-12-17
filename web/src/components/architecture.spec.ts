@@ -16,7 +16,13 @@ function walk(dir: string): string[] {
         }
         if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.vue')) continue
         const path = relative(srcRoot, full).split(sep).join('/')
-        if (path.endsWith('.spec.ts') || path === ownFile || path.startsWith('api/generated/')) continue
+        if (
+            path.endsWith('.spec.ts') ||
+            path === ownFile ||
+            path.startsWith('api/generated/') ||
+            path === 'lib/cn-tables.ts'
+        )
+            continue
         paths.push(path)
     }
     return paths
@@ -173,11 +179,12 @@ describe('architecture rules', () => {
         expect(found).toEqual([])
     })
 
-    it('rule 5 — lib imports nothing of ours except lib/utils.ts re-exporting cn', () => {
+    it('rule 5 — lib imports nothing of ours except lib/utils.ts building cn from its generated tables', () => {
         const found = offenders(
             (edge) =>
                 under(edge.file, 'lib') &&
-                (isInternal(edge.target) || (edge.target === 'cn' && edge.file !== 'lib/utils.ts')),
+                ((isInternal(edge.target) && !(edge.file === 'lib/utils.ts' && edge.target === 'src/lib/cn-tables')) ||
+                    (isPrefix(edge.target, 'cn') && edge.file !== 'lib/utils.ts')),
         )
         expect(found).toEqual([])
     })

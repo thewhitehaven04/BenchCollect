@@ -227,6 +227,36 @@ shared axes and ticks. Estimated ~a week including tests.
 
 **Rejected.** Rolling our own components on `reka-ui` (53.3 KB for the seven primitives plus 2–3 days of work): cheaper, still accessible, but the project prefers shipped components. Full suites (Naive UI, Vuetify, PrimeVue): 20–30 KB for the first component and a global theme layer. shadcn-svelte and bits-ui are inapplicable under Vue; their costs are the comparison above.
 
+**Further step.** `cn` 0.5.2 also ships a build-time mode — `cn build`, the `cn/vite`
+plugin and `cn/engine` (`createCn(tables)`). It regenerates the conflict tables from
+the classes the project's sources actually contain and drops every group none matches.
+The package documents its default entry at ~10.5 KB min+gz, about 5.4 KB of compiled
+tables for the ~380 Tailwind class groups and 5.1 KB of engine, consistent with the
+10.2 KB gz measured above. The engine stays and only the tables subset, so the saving
+is bounded by the groups unused. The contract is Tailwind's own content scan: classes
+that occur in our sources merge as before, classes that occur nowhere pass through
+unmerged (harmless — Tailwind emits no CSS for them), and runtime-concatenated class
+names are not detected and belong in `--safelist`. It reads `@theme` scales from CSS,
+so custom tokens register without runtime config. `cva`, `reka-ui`, the components and
+the CSS output are untouched.
+
+**Taken.** — the shipped merge layer: `web/vite.config.ts` adds
+`cn({ content: ['src/**/*.{vue,ts}'], out: 'src/lib/cn-tables.ts' })` beside
+`tailwindcss()`; `web/src/lib/utils.ts` is `createCn(tables)` from `cn/engine`; the
+`@/lib/utils` imports are unchanged and no dependency was added. The tables module is
+gitignored and regenerated at `buildStart` (`vite dev`, `vite build` and Vitest all run
+it before modules load; `pretypecheck` covers `vue-tsc --noEmit`, the one tool that does
+not). It is excluded from Biome and from the architecture walk; no safelist is needed
+because every class name in `web/src` is static.
+
+**Measured.** — production build (`npm run build`, Vite 8.4.2, oxc minify, entry
+chunk, `gzip -9`, nothing externalised): 101,542 B gz / 305,268 B raw JS against
+104,525 / 312,781 before; CSS unchanged at 5,219 / 24,636. `cn build` scanned 104 files
+and 4,235 tokens, kept 62/384 class groups (117 compiled table group ids: the 62 kept
+plus 55 referenced only as conflict targets); the tables module is 6,604 B of source,
+2,654 B gz (`gzip -9`, unminified). The 66.0 KB dependency-set figure above was
+measured with `cn`'s default entry and predates this switch.
+
 ---
 
 ## D12 — Component scope
@@ -1278,8 +1308,9 @@ except for the constants the profile carries.
 **Decided.** The frontend is split into a library and a business layer, and everything a
 screen shows is projected before it renders:
 
-- The library — `lib/` (`utils.ts` re-exporting `cn`, and `use-pagination` for the page
-  mechanics every list shares), `components/ui/` (CLI-vendored
+- The library — `lib/` (`utils.ts` exporting `cn`, built from the compiled tables via
+  `createCn(tables)` from `cn/engine`, and `use-pagination` for the page mechanics every
+  list shares), `components/ui/` (CLI-vendored
   primitives plus hand-written `table`, `card`, `badge`, `skeleton`) and
   `components/shared/` (`ValueText`, `StatePanel`, `TableSkeleton`) — owns data-agnostic
   presentation conventions: the absent-value dash, alignment, skeleton shapes, pagination

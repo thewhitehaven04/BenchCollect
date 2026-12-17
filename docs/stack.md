@@ -62,7 +62,7 @@ reference them, so the fetch delay, the parse and the normalisation exist once.
 | Charting | **D3 submodules**, manually integrated | Decided 2026-11-16 for flexibility and size: `d3-scale`, `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format` (16.8 KB gz measured). The chart layer is ours: box plot, parallel coordinates, zoomable scatter, brush-to-filter, shared axes |
 | Chart ownership | D3 for maths and layout, Vue for DOM | No `selectAll` inside a `v-for` block; charts render from props, and interaction state lives in a composable |
 | Styling | **shadcn-vue**, copy-in components over `reka-ui`, Tailwind 4, CSS custom properties, `cva`, `cn`, `@lucide/vue` icons | Decided 2026-11-16. No remote font: the Google Fonts import is removed and the font family is a system stack |
-| Class merging | **`cn`** (npm package, 10.2 KB gz), as shadcn emits it. Replaces `clsx` + `tailwind-merge` (9.0 KB gz together) | Kept because conflicting utilities must resolve, and forking the generated components is worse. Correctness over bytes |
+| Class merging | **`cn`** (npm package, 10.2 KB gz default entry), shipped as `cn build` compiled tables: `createCn(tables)` from `cn/engine`, tables fitted to this project's sources at `buildStart` (D11). Entry chunk 101.5 KB gz, production build, oxc minify, `gzip -9` | Kept because conflicting utilities must resolve, and forking the generated components is worse. Correctness over bytes |
 | Component scope | Behavioural primitives + basics only | Take dialog, dropdown-menu, select, popover, tooltip, tabs, slider, button, input, label, separator. Write table, card, badge, skeleton by hand: they are markup wrappers with no behaviour |
 
 ## Explicitly not used
@@ -127,7 +127,7 @@ measurements. Reproduce before quoting: externalise the framework by pattern
 | `@tanstack/vue-query` | 11.1 KB |
 | `@tanstack/svelte-query` | 9.9 KB (v6) |
 | Vue Router 5 production build | 9.2 KB |
-| `cn` | 10.2 KB |
+| `cn` | 10.2 KB (package default entry, full runtime) |
 | `class-variance-authority` | 0.6 KB |
 | `tailwind-variants` | 17.4 KB |
 | `clsx` + `tailwind-merge` | 9.0 KB |

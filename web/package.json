@@ -9,6 +9,8 @@
         "dev": "vite",
         "build": "vite build",
         "preview": "vite preview",
+        "cn:gen": "cn build --content \"src/**/*.{vue,ts}\" -o src/lib/cn-tables.ts",
+        "pretypecheck": "npm run cn:gen",
         "typecheck": "vue-tsc --noEmit",
         "api:gen": "openapi-ts",
         "api:check": "node scripts/api-check.mjs",

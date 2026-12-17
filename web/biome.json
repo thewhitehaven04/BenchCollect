@@ -1,7 +1,7 @@
 {
     "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
     "files": {
-        "includes": ["**", "!dist", "!src/api/generated", "!package-lock.json"]
+        "includes": ["**", "!dist", "!src/api/generated", "!src/lib/cn-tables.ts", "!package-lock.json"]
     },
     "formatter": {
         "enabled": true,
