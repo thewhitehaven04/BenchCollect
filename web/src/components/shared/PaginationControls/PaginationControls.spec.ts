@@ -2,8 +2,14 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import PaginationControls from './PaginationControls.vue'
 
-function mountControls(props: { total: number; limit: number; offset: number; pending?: boolean }) {
-    return mount(PaginationControls, { props: { pending: false, ...props } })
+function mountControls(props: {
+    total: number
+    limit: number
+    offset: number
+    refetching?: boolean
+    pageSizes?: number[]
+}) {
+    return mount(PaginationControls, { props: { refetching: false, pageSizes: [10, 25, 50, 100], ...props } })
 }
 
 function button(wrapper: VueWrapper, label: string) {

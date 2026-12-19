@@ -25,20 +25,25 @@ only importer of the generated client instance.
 
 ## Layers
 
-| Folder               | Role                                                                                                                                      | May import                                                                                            | Imported by                                        |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `lib/`               | Generic utilities and composables — `utils.ts` exporting `cn` via `createCn(tables)` (`cn/engine`), `use-pagination` for page mechanics   | the `cn` package, `vue`, `@tanstack/vue-query`                                                        | everything                                         |
-| `components/ui/`     | Library primitives: CLI-vendored `button`, `select`, `tabs`, `separator`, `label`, plus hand-written `table`, `card`, `badge`, `skeleton` | `vue`, `reka-ui`, `class-variance-authority`, `@vueuse/core`, `@lucide/vue`, `@/lib/utils`, own files | `components/shared`, `components/domain`, `routes` |
-| `components/shared/` | Data-agnostic presentation: `ValueText`, `StatePanel`, `TableSkeleton`, one folder each                                                   | `components/ui/`, `lib/`                                                                              | `components/domain`, `routes`                      |
-| `domain/shared/`     | Business vocabulary every screen reads: `suites` (slugs, codes, tables), `blocks`, `format`                                               | `lib/`, own files                                                                                     | every domain folder, `data/`, `routes`             |
-| `domain/<domain>/`   | One business domain (`collections`: view models, list params, switch builders)                                                            | `domain/shared/`, `lib/`, own files                                                                   | `data/<same domain>`, `routes`                     |
-| `data/<domain>/`     | Transport grouped by domain (`collections`: endpoints, view-models)                                                                       | `domain/shared/`, `domain/<same domain>/`, `lib/`, `@/api/generated`                                  | `routes`                                           |
-| `components/domain/` | Business-aware presentation, one folder each                                                                                              | `domain/shared/`, `domain/collections/`, `components/shared/`, `components/ui/`, `lib/`               | `routes`                                           |
-| `routes/`            | Composition root: the router and the screens, one folder per screen with its route record                                                 | any layer below plus `vue-router`                                                                     | `main.ts` only                                     |
+| Folder               | Role                                                                                                                                                                                                                                                                                                                                                        | May import                                                                                            | Imported by                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `lib/`               | Generic utilities and composables — `utils.ts` exporting `cn` via `createCn(tables)` (`cn/engine`), `key/`, and `use-collection-query`: view-state types `TViewState`/`IViewStateProps`, `toViewState`, `useCollectionQuery`; one module because rule 5 forbids lib→lib imports, and the old `use-pagination` and `pagination-flags` are folded in and gone | the `cn` package, `vue`, `@tanstack/vue-query`                                                        | everything                                         |
+| `components/ui/`     | Library primitives: CLI-vendored `button`, `select`, `tabs`, `separator`, `label`, plus hand-written `table`, `card`, `badge`, `skeleton`                                                                                                                                                                                                                   | `vue`, `reka-ui`, `class-variance-authority`, `@vueuse/core`, `@lucide/vue`, `@/lib/utils`, own files | `components/shared`, `components/domain`, `routes` |
+| `components/shared/` | Data-agnostic presentation: `ValueText`, `StatePanel`, `TableSkeleton`, `Select`, `TabBar`, `ListState`, `ExternalLink`, `PaginationControls`, one folder each                                                                                                                                                                                              | `components/ui/`, `lib/`, `vue`, `@lucide/vue`, own layer                                             | `components/domain`, `routes`                      |
+| `domain/shared/`     | Business vocabulary every screen reads: `suites` (slugs, codes, tables), `blocks`, `format`                                                                                                                                                                                                                                                                 | `lib/`, own files                                                                                     | every domain folder, `data/`, `routes`             |
+| `domain/<domain>/`   | One business domain (`collections`: view models, list params, switch builders)                                                                                                                                                                                                                                                                              | `domain/shared/`, `lib/`, own files                                                                   | `data/<same domain>`, `routes`                     |
+| `data/<domain>/`     | Transport grouped by domain (`collections`: endpoints, view-models)                                                                                                                                                                                                                                                                                         | `domain/shared/`, `domain/<same domain>/`, `lib/`, `@/api/generated`                                  | `routes`                                           |
+| `components/domain/` | Business-aware presentation, one folder each                                                                                                                                                                                                                                                                                                                | `domain/shared/`, `domain/collections/`, `components/shared/`, `components/ui/`, `lib/`               | `routes`                                           |
+| `routes/`            | Composition root: the router and the screens, one folder per screen with its route record                                                                                                                                                                                                                                                                   | any layer below plus `vue-router`                                                                     | `main.ts` only                                     |
 
 Downward only: components never import `@/data`, `@/routes`, `@/api` or `vue-router`, the
 library layer never imports business layers, and the edges are enforced by
 `src/components/architecture.spec.ts`.
+
+The layer boundaries, owned conventions and promotion backlog are in `docs/ui-kit.md` and
+`docs/shared-components.md`. Business-aware presentation lives in `components/domain/`, never
+in `routes/`; a view keeps only view-specific chrome with no business logic in it (D50;
+`docs/shared-components.md`, What a view keeps).
 
 A component owns its folder (`components/shared/ValueText/ValueText.vue`) and a spec sits
 beside it only when there is something to pin. The same holds for every abstraction: a
@@ -47,8 +52,17 @@ module with a same-named spec beside it lives in a folder of its own
 modules, while a module without a spec stays flat. `index` is a folder's entry, not an
 abstraction of its own, so `routes/index.ts` and `routes/index.spec.ts` stay beside their
 folder; a suite-level spec with no subject module, `components/architecture.spec.ts`, stays
-at the layer root. A test that only asserts a component renders the props it was handed is
-not written: tests pin behaviour, a convention, a boundary or a failure path.
+at the layer root. A module that exists only for the component beside it lives in that
+component's folder rather than at the layer root: `components/domain/CollectionTable/columns.ts`
+is the column descriptor shared by that table and the view that passes it on to `TableSkeleton`.
+A test that only asserts a component renders the props it was handed is not written: tests pin
+behaviour, a convention, a boundary or a failure path.
+
+Naming: hand-written type aliases carry a `T` prefix and hand-written interfaces an `I` prefix —
+`TViewState`, `IViewStateProps`, `TPage` — across `src`, specs included. The generated tree
+(`src/api/generated/**`, `src/lib/cn-tables.ts`) and names vendored from packages (`reka-ui`,
+`@lucide/vue`) are excluded; classes, functions, constants, components and files keep their
+plain names.
 
 ## URL contract
 

@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { Badge } from '@/components/ui/badge'
-import type { ProductView } from '@/domain/shared/blocks'
+import type { TProductView } from '@/domain/shared/blocks'
 
-const props = defineProps<{ product: ProductView }>()
-
-const title = computed(() => [props.product.vendor, props.product.model, props.product.isa].filter(Boolean).join(' · '))
+const props = defineProps<{ product: TProductView }>()
 </script>
 
 <template>
-    <Badge variant="secondary" :title="title">{{ props.product.model }}</Badge>
+    <div class="flex flex-wrap items-center gap-1">
+        <span v-if="props.product.vendor" class="text-muted-foreground text-xs">{{ props.product.vendor }}</span>
+        <Badge variant="secondary">{{ props.product.model }}</Badge>
+        <span v-if="props.product.isa" class="text-muted-foreground text-xs">{{ props.product.isa }}</span>
+    </div>
 </template>

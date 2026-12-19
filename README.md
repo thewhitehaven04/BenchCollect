@@ -6,7 +6,8 @@ comparison and analysis.
 
 Current state: schema migrations, curated vocabulary, the SPEC CPU 2026 and SPEC CPU 2017
 fixture corpora, the frontier queue with its planner and worker, and read-only API
-endpoints for both suites with the generated TypeScript client. No dashboard yet.
+endpoints for both suites with the generated TypeScript client. The collection screen
+exists; the comparison view does not.
 
 ## Documents
 
@@ -19,6 +20,10 @@ endpoints for both suites with the generated TypeScript client. No dashboard yet
 - [`docs/sources.md`](docs/sources.md) — per-source access notes, robots.txt findings,
   request budget.
 - [`docs/plan.md`](docs/plan.md) — remaining phases, canonical model, risks.
+- [`docs/ui-kit.md`](docs/ui-kit.md) — the primitives: tokens, copied and hand-written
+  components, the enforced import rules and the known gaps.
+- [`docs/shared-components.md`](docs/shared-components.md) — the data-agnostic layer above
+  them: conventions, the promotion backlog, and what a view keeps.
 - [`docs/decisions.md`](docs/decisions.md) — every decision with its rejected alternatives
   and the measurements behind it, plus the measurement method and its failure modes.
 
@@ -27,7 +32,7 @@ endpoints for both suites with the generated TypeScript client. No dashboard yet
 ```
 BenchCollect.sln
 .githooks/                       pre-commit gate: Biome on staged frontend files
-docs/                            scope, architecture, stack, decisions, plan, sources
+docs/                            scope, architecture, stack, decisions, plan, sources, ui-kit, shared-components
 db/migrations/                   plain SQL, applied by DbUp, zero-padded names
 src/BenchCollect.Domain/         value objects and pure rules, no dependencies
 src/BenchCollect.Application/    use cases: read path, frontier drain, planner, loader, curation

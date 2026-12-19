@@ -42,7 +42,7 @@ src/BenchCollect.Ingest         cli: migrate | discover | fetch | parse | derive
 db/migrations/                  0001_*.sql, applied by DbUp, zero-padded names
 tests/BenchCollect.Tests        xUnit v3
 tests/fixtures/                 captured source files, the offline corpus
-web/                            Vue 3 + Vite SPA; typed client generated from OpenAPI (bootstrap only)
+web/                            Vue 3 + Vite SPA: component layers, domain/data/routes modules, generated client
 ```
 
 `Domain`, `Application` and `Infrastructure` hold every rule, and both `Api` and `Ingest`
@@ -63,7 +63,8 @@ reference them, so the fetch delay, the parse and the normalisation exist once.
 | Chart ownership | D3 for maths and layout, Vue for DOM | No `selectAll` inside a `v-for` block; charts render from props, and interaction state lives in a composable |
 | Styling | **shadcn-vue**, copy-in components over `reka-ui`, Tailwind 4, CSS custom properties, `cva`, `cn`, `@lucide/vue` icons | Decided 2026-11-16. No remote font: the Google Fonts import is removed and the font family is a system stack |
 | Class merging | **`cn`** (npm package, 10.2 KB gz default entry), shipped as `cn build` compiled tables: `createCn(tables)` from `cn/engine`, tables fitted to this project's sources at `buildStart` (D11). Entry chunk 101.5 KB gz, production build, oxc minify, `gzip -9` | Kept because conflicting utilities must resolve, and forking the generated components is worse. Correctness over bytes |
-| Component scope | Behavioural primitives + basics only | Take dialog, dropdown-menu, select, popover, tooltip, tabs, slider, button, input, label, separator. Write table, card, badge, skeleton by hand: they are markup wrappers with no behaviour |
+| Component scope | Behavioural primitives + basics only | Take dialog, dropdown-menu, select, popover, tooltip, tabs, slider, button, input, label, separator. Write table, card, badge, skeleton by hand: they are markup wrappers with no behaviour. A component is copied the first time a screen needs it, not in one batch (D12); see `docs/ui-kit.md` |
+| Component layers | `components/ui/` primitives, `components/shared/` data-agnostic presentation, `components/domain/` business-aware presentation | Boundaries, owned conventions and the promotion backlog are recorded in `docs/ui-kit.md` and `docs/shared-components.md`, with the rulings in D50 |
 
 ## Explicitly not used
 

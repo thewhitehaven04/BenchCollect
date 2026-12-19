@@ -10,8 +10,8 @@ import type {
     SpecCpu2026Observation,
     ValidationProblemDetails,
 } from '@/api/generated/types.gen'
-import type { AggregateRowView, ObservationRowView } from '@/domain/collections/models'
-import type { BenchmarkView, Direction, ProductView, ProvenanceView } from '@/domain/shared/blocks'
+import type { TAggregateRowView, TObservationRowView } from '@/domain/collections/models'
+import type { TBenchmarkView, TDirection, TProductView, TProvenanceView } from '@/domain/shared/blocks'
 import { buildKey } from '@/lib/key/key'
 
 /**
@@ -19,15 +19,15 @@ import { buildKey } from '@/lib/key/key'
  * `endpoints` names the envelope. Nothing outside `data/`, and no component, may name them.
  */
 
-export type ObservationItem = SpecCpu2017Observation | SpecCpu2026Observation
-export type ObservationPage = PageOfSpecCpu2017Observation | PageOfSpecCpu2026Observation
-export type AggregatePage = PageOfReplicateAggregate
+export type TObservationItem = SpecCpu2017Observation | SpecCpu2026Observation
+export type TObservationPage = PageOfSpecCpu2017Observation | PageOfSpecCpu2026Observation
+export type TAggregatePage = PageOfReplicateAggregate
 
 const wireDirections = ['higher_better', 'lower_better', 'neutral'] as const
 
-type WireDirection = (typeof wireDirections)[number]
+type TWireDirection = (typeof wireDirections)[number]
 
-function isWireDirection(value: string): value is WireDirection {
+function isWireDirection(value: string): value is TWireDirection {
     return wireDirections.some((direction) => direction === value)
 }
 
@@ -35,7 +35,7 @@ function assertNever(value: never): never {
     throw new Error(`Unhandled benchmark direction: ${String(value)}`)
 }
 
-function toDirection(wire: string): Direction | undefined {
+function toDirection(wire: string): TDirection | undefined {
     if (!isWireDirection(wire)) return undefined
 
     switch (wire) {
@@ -50,20 +50,20 @@ function toDirection(wire: string): Direction | undefined {
     }
 }
 
-function toProduct(product: ProductDto): ProductView {
-    const view: ProductView = { vendor: product.vendorTerm, model: product.model }
+function toProduct(product: ProductDto): TProductView {
+    const view: TProductView = { vendor: product.vendorTerm, model: product.model }
     if (product.isaCode !== '') view.isa = product.isaCode
     return view
 }
 
-function toProvenance(provenance: ProvenanceDto): ProvenanceView {
-    const view: ProvenanceView = { label: provenance.source, href: provenance.sourceUrl }
+function toProvenance(provenance: ProvenanceDto): TProvenanceView {
+    const view: TProvenanceView = { label: provenance.source, href: provenance.sourceUrl }
     if (provenance.resultKey !== null) view.note = provenance.resultKey
     return view
 }
 
-function toBenchmark(benchmark: BenchmarkDto): BenchmarkView {
-    const view: BenchmarkView = { code: benchmark.code, unit: benchmark.unit }
+function toBenchmark(benchmark: BenchmarkDto): TBenchmarkView {
+    const view: TBenchmarkView = { code: benchmark.code, unit: benchmark.unit }
     const direction = toDirection(benchmark.direction)
     if (direction !== undefined) view.direction = direction
     return view
@@ -74,7 +74,7 @@ function toBenchmark(benchmark: BenchmarkDto): BenchmarkView {
  * as a Vue duplicate-key warning, and rows are stateless read-only cells, so even a collision cannot corrupt anything.
  * Pre-agreed fallback: `:key="index"`.
  */
-export function toObservationRow(item: ObservationItem): ObservationRowView {
+export function toObservationRow(item: TObservationItem): TObservationRowView {
     const { observation, spec } = item
     const key = buildKey([
         observation.benchmarkCode,
@@ -101,7 +101,7 @@ export function toObservationRow(item: ObservationItem): ObservationRowView {
 }
 
 /** Aggregates get their key from benchmark code, config hash and worker count — also not provably unique. */
-export function toAggregateRow(item: ReplicateAggregate): AggregateRowView {
+export function toAggregateRow(item: ReplicateAggregate): TAggregateRowView {
     return {
         kind: 'aggregate',
         key: buildKey([item.benchmark.code, item.configHash, item.workers]),

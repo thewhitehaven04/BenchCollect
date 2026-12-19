@@ -2,47 +2,48 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
+import CollectionTable from '@/components/domain/CollectionTable/CollectionTable.vue'
+import PaginationControls from '@/components/shared/PaginationControls/PaginationControls.vue'
 import StatePanel from '@/components/shared/StatePanel/StatePanel.vue'
 import TableSkeleton from '@/components/shared/TableSkeleton/TableSkeleton.vue'
 import { CollectionApiError } from '@/data/collections/endpoints/endpoints'
-import type { CollectionRow } from '@/domain/collections/models'
-import type { CollectionType, Suite } from '@/domain/shared/suites/suites'
+import type { TCollectionRow } from '@/domain/collections/models'
+import type { TCollectionType, TSuite } from '@/domain/shared/suites/suites'
+import type { IViewStateProps } from '@/lib/use-collection-query/use-collection-query'
 import { collectionRoute } from '@/routes/collection/route'
 import { notFoundRoute } from '@/routes/not-found/route'
-import CollectionTable from '../CollectionTable.vue'
-import PaginationControls from '../PaginationControls/PaginationControls.vue'
 import CollectionView from './CollectionView.vue'
 
-const holder = vi.hoisted(() => ({ page: null as unknown }))
-
-vi.mock('@/lib/use-pagination/use-pagination', () => ({
-    usePagination: () => holder.page,
+const holder = vi.hoisted(() => ({
+    page: null as unknown,
+    message: null as ((error: unknown) => string | null) | null,
+    calls: 0,
 }))
 
-type PageInput = {
-    rows?: CollectionRow[]
+vi.mock('@/lib/use-collection-query/use-collection-query', () => ({
+    useCollectionQuery: (options: { message?: (error: unknown) => string | null }) => {
+        holder.calls += 1
+        holder.message = options.message ?? null
+        return holder.page
+    },
+}))
+
+type TPageInput = {
+    rows?: TCollectionRow[]
     total?: number
-    isPending?: boolean
-    isFetching?: boolean
-    isError?: boolean
-    error?: unknown
+    view?: IViewStateProps
 }
 
-function fakePage(input: PageInput = {}) {
+function fakePage(input: TPageInput = {}) {
     return {
-        rows: ref<CollectionRow[]>(input.rows ?? []),
+        rows: ref<TCollectionRow[]>(input.rows ?? []),
         total: ref(input.total ?? 0),
-        limit: ref(10),
-        offset: ref(0),
-        isPending: ref(input.isPending ?? false),
-        isFetching: ref(input.isFetching ?? false),
-        isError: ref(input.isError ?? false),
-        error: ref<unknown>(input.error ?? null),
+        view: ref<IViewStateProps>(input.view ?? { state: { status: 'ready' }, refetching: false }),
         refetch: vi.fn(),
     }
 }
 
-function observationRow(): CollectionRow {
+function observationRow(): TCollectionRow {
     return {
         kind: 'observation',
         key: '2017_int_base:RK-1:Dell R760:4',
@@ -58,7 +59,7 @@ function observationRow(): CollectionRow {
 
 async function mountView(
     url = '/benchmarks/spec-cpu-2017/results',
-    props: { suite?: Suite; collectionType?: CollectionType } = {},
+    props: { suite?: TSuite; collectionType?: TCollectionType } = {},
 ) {
     const router = createRouter({
         history: createMemoryHistory(),
@@ -81,7 +82,7 @@ async function mountView(
     return { wrapper, router }
 }
 
-async function mountRouted(url: string, page: PageInput = {}) {
+async function mountRouted(url: string, page: TPageInput = {}) {
     holder.page = fakePage(page)
     const router = createRouter({
         history: createMemoryHistory(),
@@ -106,41 +107,49 @@ async function mountRouted(url: string, page: PageInput = {}) {
 
 beforeEach(() => {
     holder.page = fakePage()
+    holder.message = null
+    holder.calls = 0
 })
 
 describe('CollectionView', () => {
-    it('renders the skeleton while the first page is pending', async () => {
-        holder.page = fakePage({ isPending: true })
+    it('renders the skeleton while the first page is loading', async () => {
+        holder.page = fakePage({ view: { state: { status: 'loading' }, refetching: false } })
 
         const { wrapper } = await mountView()
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(TableSkeleton).exists()).toBe(true)
         expect(wrapper.findComponent(CollectionTable).exists()).toBe(false)
         expect(wrapper.findComponent(StatePanel).exists()).toBe(false)
+        expect(wrapper.findComponent(PaginationControls).exists()).toBe(false)
     })
 
     it('replaces the table with the error panel and keeps pagination mounted', async () => {
         holder.page = fakePage({
-            isError: true,
-            error: new CollectionApiError({ detail: 'The backend is not answering.' }),
+            view: { state: { status: 'refetch-error', message: 'The backend is not answering.' }, refetching: false },
             rows: [observationRow()],
             total: 37,
         })
 
         const { wrapper } = await mountView()
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(StatePanel).exists()).toBe(true)
         expect(wrapper.text()).toContain('The backend is not answering.')
         expect(wrapper.findComponent(CollectionTable).exists()).toBe(false)
         expect(wrapper.findComponent(TableSkeleton).exists()).toBe(false)
         expect(wrapper.findComponent(PaginationControls).exists()).toBe(true)
+        expect(holder.message?.(new CollectionApiError({ detail: 'The backend is not answering.' }))).toBe(
+            'The backend is not answering.',
+        )
     })
 
     it('shows the out-of-range panel with the true total', async () => {
-        holder.page = fakePage({ rows: [], total: 37 })
+        holder.page = fakePage({ rows: [], total: 37, view: { state: { status: 'out-of-range' } } })
 
         const { wrapper } = await mountView('/benchmarks/spec-cpu-2017/results?offset=100')
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(StatePanel).exists()).toBe(true)
         expect(wrapper.text()).toContain('37')
         expect(wrapper.findAll('button').some((button) => button.text() === 'Back to the first page')).toBe(true)
@@ -148,20 +157,22 @@ describe('CollectionView', () => {
     })
 
     it('shows the empty panel when the collection is empty', async () => {
-        holder.page = fakePage({ rows: [], total: 0 })
+        holder.page = fakePage({ rows: [], total: 0, view: { state: { status: 'empty' } } })
 
         const { wrapper } = await mountView()
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(StatePanel).exists()).toBe(true)
         expect(wrapper.text()).toContain('No rows to show')
         expect(wrapper.findComponent(CollectionTable).exists()).toBe(false)
     })
 
     it('shows the empty panel, not out-of-range, for an empty collection at a later offset', async () => {
-        holder.page = fakePage({ rows: [], total: 0 })
+        holder.page = fakePage({ rows: [], total: 0, view: { state: { status: 'empty' } } })
 
         const { wrapper } = await mountView('/benchmarks/spec-cpu-2017/results?offset=100')
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.text()).toContain('No rows to show')
         expect(wrapper.findAll('button').some((button) => button.text() === 'Back to the first page')).toBe(false)
     })
@@ -171,6 +182,7 @@ describe('CollectionView', () => {
 
         const { wrapper } = await mountView()
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(CollectionTable).exists()).toBe(true)
         expect(wrapper.findComponent(PaginationControls).exists()).toBe(true)
         expect(wrapper.findComponent(StatePanel).exists()).toBe(false)
@@ -178,10 +190,15 @@ describe('CollectionView', () => {
     })
 
     it('keeps the rows rendered while the next page is fetching', async () => {
-        holder.page = fakePage({ rows: [observationRow()], total: 37, isFetching: true })
+        holder.page = fakePage({
+            rows: [observationRow()],
+            total: 37,
+            view: { state: { status: 'ready' }, refetching: true },
+        })
 
         const { wrapper } = await mountView()
 
+        expect(holder.calls).toBe(1)
         expect(wrapper.findComponent(CollectionTable).exists()).toBe(true)
         expect(wrapper.findComponent(TableSkeleton).exists()).toBe(false)
         expect(wrapper.findComponent(PaginationControls).exists()).toBe(true)
@@ -190,6 +207,7 @@ describe('CollectionView', () => {
         expect(region.exists()).toBe(true)
         expect(region.classes()).toContain('opacity-60')
         expect(region.findComponent(CollectionTable).exists()).toBe(true)
+        expect(wrapper.findComponent(PaginationControls).attributes('aria-busy')).toBe('true')
     })
 
     it('replaces a non-canonical query with the canonical address', async () => {
@@ -198,6 +216,7 @@ describe('CollectionView', () => {
             { rows: [observationRow()], total: 1 },
         )
 
+        expect(holder.calls).toBe(1)
         expect(router.currentRoute.value.fullPath).toBe('/benchmarks/spec-cpu-2017/results')
     })
 
@@ -210,6 +229,7 @@ describe('CollectionView', () => {
         wrapper.findComponent({ name: 'BenchmarkFilter' }).vm.$emit('update:modelValue', 'floating-point-base')
         await flushPromises()
 
+        expect(holder.calls).toBe(1)
         expect(router.currentRoute.value.fullPath).toBe(
             '/benchmarks/spec-cpu-2017/results?benchmark=floating-point-base&limit=25',
         )
@@ -224,6 +244,7 @@ describe('CollectionView', () => {
         wrapper.findComponent(PaginationControls).vm.$emit('update:limit', 50)
         await flushPromises()
 
+        expect(holder.calls).toBe(1)
         expect(router.currentRoute.value.fullPath).toBe(
             '/benchmarks/spec-cpu-2017/results?benchmark=integer-base&limit=50',
         )
@@ -233,6 +254,7 @@ describe('CollectionView', () => {
         const { wrapper, router } = await mountRouted('/benchmarks/spec-cpu-2017/results?offset=100', {
             rows: [],
             total: 37,
+            view: { state: { status: 'out-of-range' } },
         })
 
         const reset = wrapper.findAll('button').find((button) => button.text() === 'Back to the first page')
@@ -240,6 +262,7 @@ describe('CollectionView', () => {
         await reset.trigger('click')
         await flushPromises()
 
+        expect(holder.calls).toBe(1)
         expect(router.currentRoute.value.fullPath).toBe('/benchmarks/spec-cpu-2017/results')
         expect(router.currentRoute.value.query.offset).toBeUndefined()
     })

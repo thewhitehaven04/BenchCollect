@@ -16,15 +16,15 @@ import {
     toAggregateRow,
     toObservationRow,
 } from '@/data/collections/view-models/view-models'
-import type { CollectionRow, ListParams } from '@/domain/collections/models'
-import type { CollectionType, Suite } from '@/domain/shared/suites/suites'
+import type { TCollectionRow, TListParams } from '@/domain/collections/models'
+import type { TCollectionType, TSuite } from '@/domain/shared/suites/suites'
 
-type ListQuery = { benchmarkCode?: string; limit: number; offset: number }
-type EnvelopeFallbacks = { limit: number; offset: number }
-type CollectionPage = PageOfSpecCpu2017Observation | PageOfSpecCpu2026Observation | PageOfReplicateAggregate
+type TListQuery = { benchmarkCode?: string; limit: number; offset: number }
+type TEnvelopeFallbacks = { limit: number; offset: number }
+type TCollectionPage = PageOfSpecCpu2017Observation | PageOfSpecCpu2026Observation | PageOfReplicateAggregate
 
-export type CollectionPageView = {
-    rows: CollectionRow[]
+export type TCollectionPageView = {
+    rows: TCollectionRow[]
     total: number
     limit: number
     offset: number
@@ -50,11 +50,11 @@ function unwrap<TData>(result: { data: TData | undefined; error: ValidationProbl
     throw new CollectionApiError(result.error ?? null)
 }
 
-function projectPage<TPage extends CollectionPage>(
+function projectPage<TPage extends TCollectionPage>(
     page: TPage,
-    toRow: (item: TPage['items'][number]) => CollectionRow,
-    fallbacks: EnvelopeFallbacks,
-): CollectionPageView {
+    toRow: (item: TPage['items'][number]) => TCollectionRow,
+    fallbacks: TEnvelopeFallbacks,
+): TCollectionPageView {
     const items = page.items as TPage['items'][number][]
     return {
         rows: items.map((item) => toRow(item)),
@@ -64,9 +64,9 @@ function projectPage<TPage extends CollectionPage>(
     }
 }
 
-type CollectionRoute = (query: ListQuery, fallbacks: EnvelopeFallbacks) => Promise<CollectionPageView>
+type TCollectionRoute = (query: TListQuery, fallbacks: TEnvelopeFallbacks) => Promise<TCollectionPageView>
 
-const routes: Readonly<Record<Suite, Readonly<Record<CollectionType, CollectionRoute>>>> = {
+const routes: Readonly<Record<TSuite, Readonly<Record<TCollectionType, TCollectionRoute>>>> = {
     spec_cpu_2017: {
         observations: async (query, fallbacks) =>
             projectPage(unwrap(await listSpecCpu2017Observations({ query })), toObservationRow, fallbacks),
@@ -85,8 +85,8 @@ const routes: Readonly<Record<Suite, Readonly<Record<CollectionType, CollectionR
  * One request per collection page: the dispatch table picks the SDK function, the SDK call keeps `ThrowOnError` at its
  * default, and the `error` branch becomes a `CollectionApiError` so TanStack Query can see a rejection.
  */
-export async function fetchCollectionPage(params: ListParams): Promise<CollectionPageView> {
-    const query: ListQuery = { limit: params.limit, offset: params.offset }
+export async function fetchCollectionPage(params: TListParams): Promise<TCollectionPageView> {
+    const query: TListQuery = { limit: params.limit, offset: params.offset }
     if (params.benchmarkCode !== null) query.benchmarkCode = params.benchmarkCode
 
     return routes[params.suite][params.collectionType](query, { limit: params.limit, offset: params.offset })

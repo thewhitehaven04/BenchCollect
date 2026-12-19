@@ -1,14 +1,14 @@
-import type { ListParams } from '@/domain/collections/models'
-import { benchmarkFromSlug, type CollectionType, type Suite, slugOfBenchmark } from '@/domain/shared/suites/suites'
+import type { TListParams } from '@/domain/collections/models'
+import { benchmarkFromSlug, slugOfBenchmark, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
 
 export const LIMIT_MIN = 1
 export const LIMIT_MAX = 100
 export const DEFAULT_LIMIT = 10
 export const PAGE_SIZE_OPTIONS = [10, 25, 50, 100]
 
-export type CollectionQuery = Record<string, string | null | Array<string | null> | undefined>
+export type TCollectionQuery = Record<string, string | null | Array<string | null> | undefined>
 
-export type ParsedListQuery = { params: ListParams; canonicalQuery: Record<string, string> }
+export type TParsedListQuery = { params: TListParams; canonicalQuery: Record<string, string> }
 
 function firstValue(raw: string | null | Array<string | null> | undefined): string | null {
     if (Array.isArray(raw)) return raw[0] ?? null
@@ -33,7 +33,11 @@ function parseOffset(raw: string | null): number {
  * Canonicalises the route query into request parameters plus the query the URL should carry: only non-default values
  * survive, the benchmark filter is written back as a slug, and an unknown filter value is dropped rather than 404'd.
  */
-export function parseListQuery(suite: Suite, collectionType: CollectionType, query: CollectionQuery): ParsedListQuery {
+export function parseListQuery(
+    suite: TSuite,
+    collectionType: TCollectionType,
+    query: TCollectionQuery,
+): TParsedListQuery {
     const limit = parseLimit(firstValue(query.limit))
     const offset = parseOffset(firstValue(query.offset))
 

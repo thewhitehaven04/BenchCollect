@@ -4,15 +4,16 @@ import ProductBadge from '@/components/domain/ProductBadge/ProductBadge.vue'
 import ProvenanceLink from '@/components/domain/ProvenanceLink/ProvenanceLink.vue'
 import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import { TD, TR } from '@/components/ui/table'
-import type { ObservationRowView } from '@/domain/collections/models'
+import type { TObservationRowView } from '@/domain/collections/models'
 import { formatCount, formatValue } from '@/domain/shared/format/format'
 
-const props = defineProps<{ row: ObservationRowView }>()
+const props = defineProps<{ row: TObservationRowView }>()
 
-const spec = computed(() => {
-    const parts = [props.row.spec?.level, props.row.spec?.mode, props.row.spec?.quarter].filter(Boolean)
-    return parts.length > 0 ? parts.join(' · ') : null
-})
+const specParts = computed(() =>
+    [props.row.spec?.level, props.row.spec?.mode, props.row.spec?.quarter].filter((part): part is string =>
+        Boolean(part),
+    ),
+)
 </script>
 
 <template>
@@ -22,7 +23,12 @@ const spec = computed(() => {
         <TD>{{ props.row.platform }}</TD>
         <TD><ValueText :value="formatValue(props.row.value)" /></TD>
         <TD><ValueText :value="formatCount(props.row.workers)" /></TD>
-        <TD><ValueText :value="spec" /></TD>
+        <TD>
+            <span v-if="specParts.length > 0" class="flex flex-wrap items-center gap-1">
+                <span v-for="(part, index) in specParts" :key="index">{{ part }}</span>
+            </span>
+            <ValueText v-else :value="null" />
+        </TD>
         <TD><ProvenanceLink :provenance="props.row.provenance" /></TD>
     </TR>
 </template>

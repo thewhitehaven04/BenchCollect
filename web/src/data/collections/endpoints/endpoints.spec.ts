@@ -10,7 +10,7 @@ import type {
     PageOfSpecCpu2017Observation,
     ValidationProblemDetails,
 } from '@/api/generated/types.gen'
-import type { ListParams } from '@/domain/collections/models'
+import type { TListParams } from '@/domain/collections/models'
 import { CollectionApiError, fetchCollectionPage } from './endpoints'
 
 vi.mock('@/api/generated/sdk.gen', () => ({
@@ -55,7 +55,7 @@ const aggregatePage: PageOfReplicateAggregate = {
     offset: 0,
 }
 
-function params(overrides: Partial<ListParams> = {}): ListParams {
+function params(overrides: Partial<TListParams> = {}): TListParams {
     return {
         suite: 'spec_cpu_2017',
         collectionType: 'observations',

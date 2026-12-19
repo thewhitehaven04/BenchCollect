@@ -3,12 +3,12 @@ import type { PrimitiveProps } from 'reka-ui'
 import { Primitive } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import { cn } from '@/lib/utils'
-import type { ButtonVariants } from '.'
+import type { TButtonVariants } from '.'
 import { buttonVariants } from '.'
 
 interface Props extends PrimitiveProps {
-    variant?: ButtonVariants['variant']
-    size?: ButtonVariants['size']
+    variant?: TButtonVariants['variant']
+    size?: TButtonVariants['size']
     class?: HTMLAttributes['class']
 }
 

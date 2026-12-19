@@ -61,6 +61,13 @@ Two exceptions:
   with a `wip:` prefix and say so in the message; the boundary commit later squashes or
   supersedes it.
 
+## Type naming
+
+Hand-written type aliases carry a `T` prefix and hand-written interfaces an `I` prefix, across
+`web/src` including specs. Generated code (`web/src/api/generated/**`, `lib/cn-tables.ts`) and
+names vendored from packages are excluded; classes, functions, constants, components and files
+keep their plain names.
+
 ## Learnings
 
 A learnings entry is a **generic, reusable pattern**, not a project fact:

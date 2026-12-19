@@ -1,14 +1,14 @@
-import { type CollectionType, collectionTypeFromSlug, type Suite, suiteFromSlug } from '@/domain/shared/suites/suites'
+import { collectionTypeFromSlug, suiteFromSlug, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
 
-export type CollectionParams = { suite: Suite; collectionType: CollectionType }
+export type TCollectionParams = { suite: TSuite; collectionType: TCollectionType }
 
-type ParamsSource = { params: Record<string, string | string[]> }
+type TParamsSource = { params: Record<string, string | string[]> }
 
 /**
  * The single slug-resolution site: the route's props function calls this helper. The path pattern is the validation —
  * the collection record only matches slugs from the vocabulary tables — so an invalid pair is impossible here.
  */
-export function resolveCollectionParams(to: ParamsSource): CollectionParams {
+export function resolveCollectionParams(to: TParamsSource): TCollectionParams {
     const suiteSlug = to.params.suite
     const typeSlug = to.params.type
     if (typeof suiteSlug !== 'string' || typeof typeSlug !== 'string') {
