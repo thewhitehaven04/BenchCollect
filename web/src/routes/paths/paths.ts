@@ -1,5 +1,5 @@
 import { DEFAULT_LIMIT } from '@/domain/collections/list-params/list-params'
-import type { SwitchTarget } from '@/domain/collections/navigation/navigation'
+import type { TSwitchTarget } from '@/domain/collections/navigation/navigation'
 import { collectionTypes, slugOfCollectionType, slugOfSuite, suites } from '@/domain/shared/suites/suites'
 
 /** The default collection, built from the vocabulary tables so a slug rename cannot leave it stale. */
@@ -17,7 +17,7 @@ export const collectionPathPattern = `/benchmarks/:suite(${suites
  * The one renderer from a semantic switch target to a router location: the path segments come from the slug tables,
  * the filter is written as its slug, the offset is reset by omission, and a default page size stays out of the URL.
  */
-export function renderSwitchTarget(target: SwitchTarget): { path: string; query: Record<string, string> } {
+export function renderSwitchTarget(target: TSwitchTarget): { path: string; query: Record<string, string> } {
     const path = `/benchmarks/${slugOfSuite(target.suite)}/${slugOfCollectionType(target.collectionType)}`
     const query: Record<string, string> = {}
 

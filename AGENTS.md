@@ -61,7 +61,18 @@ Two exceptions:
   with a `wip:` prefix and say so in the message; the boundary commit later squashes or
   supersedes it.
 
+## Type naming
+
+Hand-written type aliases carry a `T` prefix and hand-written interfaces an `I` prefix, across
+`web/src` including specs. Generated code (`web/src/api/generated/**`, `lib/cn-tables.ts`) and
+names vendored from packages are excluded; classes, functions, constants, components and files
+keep their plain names.
+
 ## Learnings
+
+Learnings apply to backend tasks only. A frontend feature or MVP boundary needs no learnings
+question or entry; a reusable frontend pattern belongs in `web/README.md` or `docs/` if it
+is worth writing down at all.
 
 A learnings entry is a **generic, reusable pattern**, not a project fact:
 
@@ -80,7 +91,7 @@ learning is the assumption, and the project is the evidence.
 The file lives outside the repository, because it is personal:
 `~/Documents/notes/benchcollect-learnings.md`.
 
-At the end of every feature or MVP boundary, before calling it done:
+At the end of every backend feature or MVP boundary, before calling it done:
 
 1. Ask what we learned, in one question, and ask for a short description from the user.
 2. Restate it as a rule in one or two sentences and show what would be written.

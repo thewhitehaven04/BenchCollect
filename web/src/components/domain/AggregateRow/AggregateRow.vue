@@ -4,10 +4,10 @@ import ProductBadge from '@/components/domain/ProductBadge/ProductBadge.vue'
 import StatisticsBlock from '@/components/domain/StatisticsBlock/StatisticsBlock.vue'
 import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import { TD, TR } from '@/components/ui/table'
-import type { AggregateRowView } from '@/domain/collections/models'
+import type { TAggregateRowView } from '@/domain/collections/models'
 import { formatCount } from '@/domain/shared/format/format'
 
-const props = defineProps<{ row: AggregateRowView }>()
+const props = defineProps<{ row: TAggregateRowView }>()
 </script>
 
 <template>

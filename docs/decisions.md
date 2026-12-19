@@ -213,7 +213,7 @@ shared axes and ticks. Estimated ~a week including tests.
 
 ## D11 — Styling: shadcn-vue, Tailwind 4, `cva`, `cn`
 
-**Decided.** shadcn-vue components copied into the repo, over `reka-ui`, with Tailwind 4 utilities and CSS custom properties for tokens. `cva` for variants; the `cn` package (10.2 KB gz) merges classes; `@lucide/vue` icons are imported per icon (7 icons, 1.5 KB gz). Tokens and animations arrive as CSS from `shadcn-vue/tailwind.css` and `tw-animate-css`. The generated Google Fonts `@import` is removed and the font family is a system stack, so the app makes no third-party request.
+**Decided.** shadcn-vue components copied into the repo, over `reka-ui`, with Tailwind 4 utilities and CSS custom properties for tokens. `cva` for variants; the `cn` package (10.2 KB gz) merges classes; `@lucide/vue` icons are imported per icon (7 icons, 1.5 KB gz). Tokens live in `web/src/style.css` as light (`:root`) and dark (`.dark`) blocks, with the dark variant bound to the class (D50). No animation package is added: the animation utilities on the copied select content are pruned (D50). The generated Google Fonts `@import` is removed and the font family is a system stack, so the app makes no third-party request.
 
 **Measured.** The dependency set of the components the phase-4 screens use — the parts of dialog, dropdown-menu, select, popover, tooltip, tabs, slider, label and separator those components import, plus `cva`, `cn` and the icons — is **66.0 KB gz** with Vue externalised. The 70.3 KB recorded earlier included the copied component sources and used `clsx` + `tailwind-merge`. Dropping the merge layer today saves 8.6 KB (57.4 KB gz with `clsx` only) and still loses conflict resolution, so it stays. `cn` is what the tool emits and replaces the pair at +1.2 KB gz; forking the generated components to keep `clsx` + `tailwind-merge` is maintenance for no gain. `reka-ui` is the only package above the 20 KB line; this entry is its reason. Under the same styling choice a SvelteKit screen of this shape measures 110.7 KB gz initial against 93.7 for Vue; the same seven components cost 59.2 vs 45.4 KB gz, so the premium is the component library, not the framework.
 
@@ -1309,8 +1309,9 @@ except for the constants the profile carries.
 screen shows is projected before it renders:
 
 - The library — `lib/` (`utils.ts` exporting `cn`, built from the compiled tables via
-  `createCn(tables)` from `cn/engine`, and `use-pagination` for the page mechanics every
-  list shares), `components/ui/` (CLI-vendored
+  `createCn(tables)` from `cn/engine`, and `use-collection-query` for the page mechanics every
+  list shares — the view-state types `TViewState`/`IViewStateProps`, `toViewState` and
+  `useCollectionQuery`, D51), `components/ui/` (CLI-vendored
   primitives plus hand-written `table`, `card`, `badge`, `skeleton`) and
   `components/shared/` (`ValueText`, `StatePanel`, `TableSkeleton`) — owns data-agnostic
   presentation conventions: the absent-value dash, alignment, skeleton shapes, pagination
@@ -1363,11 +1364,16 @@ screen shows is projected before it renders:
 - `TableSkeleton` has one call site today, in `CollectionView`. Its named second consumer is
   the phase-4 comparison view, which is why it exists in `components/shared/` before that
   screen does.
+- The component layers have since grown: `components/shared/` now also holds `Select`,
+  `TabBar`, `ListState`, `ExternalLink` and `PaginationControls`, `TableSkeleton` takes the
+  column list, the page mechanics and flags are folded into `lib/use-collection-query` (D51),
+  and `CollectionTable` and `BenchmarkFilter` live in `components/domain/`. `docs/ui-kit.md`,
+  `docs/shared-components.md` and D50 are the record.
 
 **Why the split.** The library can only own a dash if it does not know what a value means;
 `ValueText` renders an absent value once, and `domain/shared/format/format.ts` never mentions it.
 Business knowledge is then testable without mounting a component, and a presentation
-convention is reusable without pulling a suite table in behind it. The nine rules in
+convention is reusable without pulling a suite table in behind it. The rules in
 `architecture.spec.ts` make the boundary mechanical rather than a review habit.
 
 **Why the projection.** The generated client describes the wire, not the screen. A mapper
@@ -1412,6 +1418,115 @@ and `vue-router`; `components/**` may not. A screen that starts importing `data/
 projected hook (`endpoints`, `view-models`), or a component importing `@/data` or
 `vue-router` at all, is the tell-tale of a missing extraction — rule 3 catches the component
 half mechanically, and the screen half is review's job.
+
+---
+
+## D50 — Component layers: themes, names, icons and where business components live
+
+**Decided.** The frontend has two library layers — `components/ui/` (the shadcn-vue copies
+and hand-written markup wrappers) and `components/shared/` (data-agnostic presentation above
+them) — and one business layer, `components/domain/`. Their boundaries, owned conventions and
+promotion backlog are recorded in `docs/ui-kit.md` and `docs/shared-components.md`; the
+rules in `web/src/components/architecture.spec.ts` stay the mechanical guard.
+
+- **Themes.** Light and dark are both supported. Light tokens live in `:root` of
+  `web/src/style.css`, dark tokens in a `.dark` block, and the `dark:` variant is bound to the
+  class with `@custom-variant dark`, not to the OS preference. The theme is selected by one
+  class on the root element. The control that sets it is app work and is not built.
+- **No animation package.** `tw-animate-css` is not added; D11's animation clause is
+  withdrawn. The animation utilities on the copied select content are pruned.
+- **Names.** A shared component is named for what it is, plainly: the shared select is
+  `Select`, with an optional `label` prop and no separate labelled wrapper. The `-Controlled`
+  suffix is reserved for components wired to a form-state library, so no plain shared
+  component carries it. Hand-written types follow the same plainness: a type alias carries a
+  `T` prefix and an interface an `I` prefix; generated code and names vendored from packages
+  are excluded (D51).
+- **Icons.** `@lucide/vue` is allowed in `components/shared/`, and the layer table in
+  `web/README.md` lists it. No architecture rule changes: rule 2 never inspected package
+  imports.
+- **Where business presentation lives.** Business-aware presentation belongs in
+  `components/domain/`, never in `routes/`. `CollectionTable` and `BenchmarkFilter` move
+  there; `SuiteTypeSwitch` splits — its tab bar becomes the shared tab component, the
+  `router.push(renderSwitchTarget(...))` wiring stays in the route. A view keeps view-specific
+  chrome with no business logic in it — markup, layout, headings, state copy, and the wiring of
+  composables and components. Anything with a rule in it — a code↔slug mapping, a page bound, a
+  format, a navigation target, a business column — lives in `domain/`, `data/` or
+  `components/domain/`.
+- **Page sizes.** `PAGE_SIZE_OPTIONS` stays in `domain/collections/list-params/list-params.ts`
+  and reaches the promoted pagination control as the `pageSizes` prop.
+- **Skeleton header.** Every table, `TableSkeleton` included, renders a `THead` for now; the
+  skeleton takes the column list (`readonly string[]`) and renders the labels, so the numeric
+  `columns` count disappears.
+- **Specs.** No specs are written for the shared components in the backlog or for the
+  page-mechanics helper: the proposed set pinned markup wiring and implementation shape
+  rather than behaviour. The existing `ValueText.spec.ts` (the dash) and
+  `PaginationControls.spec.ts` (the range label and the disable boundaries) stand and travel
+  with their components.
+
+**Why.** A copied primitive carrying `dark:` utilities against a light-only stylesheet styles
+the wrong theme on any machine whose OS prefers dark; the class-based variant is Tailwind's
+own mechanism and needs no runtime library. Naming a component for what it is keeps the shared
+layer's vocabulary flat and leaves `-Controlled` meaning exactly what it says. Business-aware
+presentation in `routes/` hides reusable UI inside one screen and invites a second screen to
+copy it; the layer table already put that presentation in the domain layer, and this takes
+the line literally.
+
+**Rejected.** Stripping the `dark:` classes from the copied primitives: the next vendoring
+pass would restore them, and the app still needs both themes. Binding dark to the OS
+preference: no token block fixes it and the user cannot choose. Naming components by a
+qualifier prefix (`LabeledSelect`). An icon slot instead of a lucide import in the shared
+layer. Sitting on the exception that let business components live in `routes/`. A lexical
+rule in `architecture.spec.ts` for the dot-join ban: the ban is a display convention held in
+review, not a boundary a regex should hold. Mounted specs for the shared controls: they
+asserted markup wiring and would freeze the implementation.
+
+**Consequence.** Implemented: the moves, the theme blocks, the pruned classes and the shared
+components are in the tree, the architecture spec and `web/biome.json` are unchanged, and
+`docs/ui-kit.md` and `docs/shared-components.md` record what landed. Views are not emptied:
+each keeps its own chrome — markup, layout, headings, copy and wiring — without the rules.
+
+## D51 — View state: one union, one mixin, one collection-query composable
+
+**Decided.** A paginated screen reads one state, not a set of query flags.
+`lib/use-collection-query` is a single module — rule 5 forbids lib→lib imports — holding the
+page mechanics, `toViewState` and `useCollectionQuery`. `TViewState` has six statuses:
+`loading`, `load-error`, `refetch-error`, `empty`, `out-of-range`, `ready`. `loading` and
+`load-error` describe the first attempt; the boolean `refetching` and `refetch-error`
+describe a subsequent one, with `hasData = query.data !== undefined` telling the two errors
+apart. `loading = isPending && !data` and `refetching = isFetching && !loading`, so the two
+are disjoint. An error wins whenever the query's `isError` is true, rows or not.
+
+`toViewState` takes the flat inputs (`loading`, `error`, `refetching?`, `empty?`,
+`outOfRange?`, `hasData?`, `message?`) and applies the precedence: error (→ `refetch-error`
+with data, else `load-error`), then `loading`, then `out-of-range`, then `empty`, else
+`ready`; `refetching` is normalised to false while loading. `useCollectionQuery` exposes a
+neutral surface — `key`, `fetchPage`, `limit`, `offset`, `message` in; `rows`, `total`,
+`limit`, `offset`, `view`, `refetch` out — and TanStack's `isPending`/`isFetching`/`isError`/
+`data` stay inside the module. Every argument may be a ref or a getter.
+
+`IViewStateProps` is the mixin `{ state: TViewState; refetching?: boolean }`. `ListState`
+takes it as its only props, one explicit branch per status, emits `retry` and
+`back-to-first`, and ignores `refetching` — `aria-busy` and the dim stay per call site (R2).
+Copy overrides are slot content named by state (`loading`, `error`, `outOfRange`, `empty`;
+action slots `errorAction`, `outOfRangeAction`) with shared defaults as fallbacks;
+`StatePanel` becomes a two-slot card with no props, and `TViewContent` is dropped. The status
+chain and the fallbacks are behaviour, so `ListState` gets its own spec (R25), amending R14
+for `ListState` only.
+
+**Why.** A renderer handed `isPending`, `isFetching`, `isError` and `error` re-derives the
+same precedence in every screen and drifts; one builder with one order of rules is testable
+in one place. The hand-written part is the page mechanics that already existed, not a
+replacement for TanStack's cache, retry and invalidation.
+
+**Rejected.** A naive `useQuery` per screen with query facts passed into a renderer. A second
+union or a `BusyProps` shape beside `IViewStateProps`. Widening rule 5 to let lib modules
+import each other. A composable in the route layer. Flag-shaped renderer props (`isPending`,
+`pending`, `busy`, `phase`). Title and description copy props and a `TViewContent` type.
+
+**Consequence.** A new status falls through `ListState`'s content slot instead of failing to
+render, so renderers are audited when a member is added. A by-id 404 is a route record or a
+new status, never a silent `empty`. A non-collection, single-item query wrapper is a later
+candidate beside `useCollectionQuery`, not part of this change.
 
 ---
 

@@ -84,11 +84,11 @@ comparison and analysis.
 - **CPU identity source.** The schema needs a `cpu` row per distinct chip, with a
   `source_url`. Whether those rows are hand-seeded or derived from `.cfg` with
   normalisation rules is deferred to phase 1; a few hundred systems are expected.
-- **Frontend component library.** shadcn-vue supplies the primitives (D11, D12), but the
-  app-level components above them are not designed yet: tabs, navigation, buttons, form
-  controls and, above all, charts, plus one filter bar, one provenance link and one set of
-  loading, empty and error states. The chart layer is the critical piece, because every
-  screen reads through it. The boundary and the component props are decided while the
+- **Frontend component library.** shadcn-vue supplies the primitives (D11, D12); the
+  boundaries, owned conventions and promotion backlog of the ui kit and the shared layer
+  above them are recorded in `docs/ui-kit.md` and `docs/shared-components.md`, with the
+  rulings in D50. The chart layer is what remains open: it is the critical piece, because
+  every screen reads through it, and its boundary and component props are decided while the
   first two screens are built, not before.
 
 ## Constraints

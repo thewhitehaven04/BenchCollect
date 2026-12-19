@@ -1,16 +1,16 @@
-import { benchmarkFromSlug, type CollectionType, type Suite, slugOfBenchmark } from '@/domain/shared/suites/suites'
+import { benchmarkFromSlug, slugOfBenchmark, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
 
-export type SwitchSource = {
-    suite: Suite
-    collectionType: CollectionType
+export type TSwitchSource = {
+    suite: TSuite
+    collectionType: TCollectionType
     benchmarkCode: string | null
     limit: number
 }
 
 /** The semantic target: the URL shape is `routes/paths.ts`'s business, not the domain's. */
-export type SwitchTarget = {
-    suite: Suite
-    collectionType: CollectionType
+export type TSwitchTarget = {
+    suite: TSuite
+    collectionType: TCollectionType
     benchmarkSlug: string | null
     limit: number
 }
@@ -19,7 +19,7 @@ export type SwitchTarget = {
  * The pure switch builder: the suite and type segments change, a benchmark whose slug resolves for the target suite is
  * kept and remapped, one that does not is dropped, the offset is always reset, and the page size is preserved.
  */
-export function targetForSwitch(source: SwitchSource, nextSuite: Suite, nextType: CollectionType): SwitchTarget {
+export function targetForSwitch(source: TSwitchSource, nextSuite: TSuite, nextType: TCollectionType): TSwitchTarget {
     let benchmarkSlug: string | null = null
 
     if (source.benchmarkCode !== null) {

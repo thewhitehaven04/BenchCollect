@@ -48,7 +48,7 @@ function specifiersOf(source: string): string[] {
     return [...found]
 }
 
-type Edge = { file: string; specifier: string; target: string }
+type TEdge = { file: string; specifier: string; target: string }
 
 /**
  * Every rule matches against the resolved target, so a relative import cannot slip past a boundary an `@/` import
@@ -64,7 +64,7 @@ function normalizeSpecifier(fromFile: string, specifier: string): string {
     return specifier
 }
 
-const edges: Edge[] = files.flatMap((file) =>
+const edges: TEdge[] = files.flatMap((file) =>
     specifiersOf(file.source).map((specifier) => ({
         file: file.path,
         specifier,
@@ -84,21 +84,21 @@ function isInternal(target: string): boolean {
     return target.startsWith('src/')
 }
 
-function describeEdge(edge: Edge): string {
+function describeEdge(edge: TEdge): string {
     return edge.target === edge.specifier
         ? `${edge.file} → ${edge.specifier}`
         : `${edge.file} → ${edge.specifier} [${edge.target}]`
 }
 
-function violations(list: readonly Edge[], condition: (edge: Edge) => boolean): string[] {
+function violations(list: readonly TEdge[], condition: (edge: TEdge) => boolean): string[] {
     return list.filter(condition).map(describeEdge)
 }
 
-function offenders(condition: (edge: Edge) => boolean): string[] {
+function offenders(condition: (edge: TEdge) => boolean): string[] {
     return violations(edges, condition)
 }
 
-function isComponentUpwardEdge(edge: Edge): boolean {
+function isComponentUpwardEdge(edge: TEdge): boolean {
     return (
         under(edge.file, 'components') &&
         (['src/data', 'src/routes', 'src/api'].some((prefix) => isPrefix(edge.target, prefix)) ||
@@ -116,7 +116,7 @@ function folderAfter(path: string, prefix: string): string | undefined {
     return rest.slice(0, slash)
 }
 
-function isSiblingJump(edge: Edge): boolean {
+function isSiblingJump(edge: TEdge): boolean {
     const dataFolder = /^data\/([^/]+)\//.exec(edge.file)?.[1]
     if (dataFolder !== undefined) {
         const target = /^src\/data\/([^/]+)/.exec(edge.target)?.[1]
@@ -129,14 +129,14 @@ function isSiblingJump(edge: Edge): boolean {
     return targetFolder !== domainFolder
 }
 
-function isDomainLayerEdge(edge: Edge): boolean {
+function isDomainLayerEdge(edge: TEdge): boolean {
     if (!under(edge.file, 'domain')) return false
     if (isPrefix(edge.target, 'src/lib') || isPrefix(edge.target, 'src/domain/shared')) return false
     const ownFolder = folderAfter(edge.file, 'domain/')
     return ownFolder === undefined || !isPrefix(edge.target, `src/domain/${ownFolder}`)
 }
 
-function isDataLayerEdge(edge: Edge): boolean {
+function isDataLayerEdge(edge: TEdge): boolean {
     if (!under(edge.file, 'data')) return false
     if (isPrefix(edge.target, 'src/api/generated')) return false
     if (isPrefix(edge.target, 'src/lib') || isPrefix(edge.target, 'src/domain/shared')) return false
@@ -264,7 +264,7 @@ describe('architecture rules', () => {
     })
 
     it('normalises relative specifiers before applying the rules', () => {
-        const synthetic: Edge[] = [
+        const synthetic: TEdge[] = [
             {
                 file: 'components/domain/Leaky.vue',
                 specifier: '../../data/collections/use-page',
@@ -287,7 +287,7 @@ describe('architecture rules', () => {
     })
 
     it('flags a flat domain module importing another domain folder', () => {
-        const synthetic: Edge[] = [
+        const synthetic: TEdge[] = [
             {
                 file: 'domain/flat.ts',
                 specifier: '@/domain/collections/models',
@@ -309,7 +309,7 @@ describe('architecture rules', () => {
     })
 
     it('allows data/<domain> to reach only domain/shared and its own domain folder', () => {
-        const synthetic: Edge[] = [
+        const synthetic: TEdge[] = [
             {
                 file: 'data/collections/endpoints/endpoints.ts',
                 specifier: '@/domain/shared/suites/suites',
@@ -333,7 +333,7 @@ describe('architecture rules', () => {
     })
 
     it('flags a data/<domain> module importing another data/<domain> folder', () => {
-        const synthetic: Edge[] = [
+        const synthetic: TEdge[] = [
             {
                 file: 'data/collections/use-page.ts',
                 specifier: '@/data/collections/models',

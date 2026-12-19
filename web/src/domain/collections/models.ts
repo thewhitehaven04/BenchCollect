@@ -1,23 +1,23 @@
-import type { BenchmarkView, ProductView, ProvenanceView } from '@/domain/shared/blocks'
-import type { CollectionType, Suite } from '@/domain/shared/suites/suites'
+import type { TBenchmarkView, TProductView, TProvenanceView } from '@/domain/shared/blocks'
+import type { TCollectionType, TSuite } from '@/domain/shared/suites/suites'
 
-export type ObservationRowView = {
+export type TObservationRowView = {
     kind: 'observation'
     key: string
     benchmark: string
-    product: ProductView
+    product: TProductView
     platform: string
     value: number | string | null
     workers: number | string | null
-    provenance: ProvenanceView
+    provenance: TProvenanceView
     spec?: { level?: string; mode?: string; quarter?: string }
 }
 
-export type AggregateRowView = {
+export type TAggregateRowView = {
     kind: 'aggregate'
     key: string
-    benchmark: BenchmarkView
-    product: ProductView
+    benchmark: TBenchmarkView
+    product: TProductView
     platform: string
     workers: number | string | null
     statistics: {
@@ -29,11 +29,11 @@ export type AggregateRowView = {
     }
 }
 
-export type CollectionRow = ObservationRowView | AggregateRowView
+export type TCollectionRow = TObservationRowView | TAggregateRowView
 
-export type ListParams = {
-    suite: Suite
-    collectionType: CollectionType
+export type TListParams = {
+    suite: TSuite
+    collectionType: TCollectionType
     benchmarkCode: string | null
     limit: number
     offset: number

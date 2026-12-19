@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_LIMIT } from '@/domain/collections/list-params/list-params'
-import type { SwitchTarget } from '@/domain/collections/navigation/navigation'
+import type { TSwitchTarget } from '@/domain/collections/navigation/navigation'
 import { defaultPath, renderSwitchTarget } from './paths'
 
-function target(overrides: Partial<SwitchTarget> = {}): SwitchTarget {
+function target(overrides: Partial<TSwitchTarget> = {}): TSwitchTarget {
     return {
         suite: 'spec_cpu_2017',
         collectionType: 'observations',

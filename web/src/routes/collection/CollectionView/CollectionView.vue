@@ -1,20 +1,20 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import StatePanel from '@/components/shared/StatePanel/StatePanel.vue'
+import BenchmarkFilter from '@/components/domain/BenchmarkFilter/BenchmarkFilter.vue'
+import CollectionTable from '@/components/domain/CollectionTable/CollectionTable.vue'
+import { collectionColumns } from '@/components/domain/CollectionTable/columns'
+import ListState from '@/components/shared/ListState/ListState.vue'
+import PaginationControls from '@/components/shared/PaginationControls/PaginationControls.vue'
 import TableSkeleton from '@/components/shared/TableSkeleton/TableSkeleton.vue'
-import { Button } from '@/components/ui/button'
 import { collectionErrorMessage, fetchCollectionPage } from '@/data/collections/endpoints/endpoints'
-import { parseListQuery } from '@/domain/collections/list-params/list-params'
-import type { CollectionRow } from '@/domain/collections/models'
-import { type CollectionType, type Suite, slugOfBenchmark } from '@/domain/shared/suites/suites'
-import { usePagination } from '@/lib/use-pagination/use-pagination'
-import BenchmarkFilter from '../BenchmarkFilter.vue'
-import CollectionTable from '../CollectionTable.vue'
-import PaginationControls from '../PaginationControls/PaginationControls.vue'
+import { PAGE_SIZE_OPTIONS, parseListQuery } from '@/domain/collections/list-params/list-params'
+import type { TCollectionRow } from '@/domain/collections/models'
+import { slugOfBenchmark, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
+import { useCollectionQuery } from '@/lib/use-collection-query/use-collection-query'
 import SuiteTypeSwitch from '../SuiteTypeSwitch.vue'
 
-const props = defineProps<{ suite: Suite; collectionType: CollectionType }>()
+const props = defineProps<{ suite: TSuite; collectionType: TCollectionType }>()
 
 const route = useRoute()
 const router = useRouter()
@@ -33,8 +33,8 @@ watch(
     { immediate: true },
 )
 
-const { rows, total, isPending, isFetching, isError, error, refetch } = usePagination<CollectionRow>({
-    queryKey: () => [
+const { rows, total, view, refetch } = useCollectionQuery<TCollectionRow>({
+    key: () => [
         'spec-collection',
         params.value.suite,
         params.value.collectionType,
@@ -45,12 +45,10 @@ const { rows, total, isPending, isFetching, isError, error, refetch } = usePagin
     fetchPage: () => fetchCollectionPage(params.value),
     limit: () => params.value.limit,
     offset: () => params.value.offset,
+    message: (error) => collectionErrorMessage(error),
 })
 
-const errorMessage = computed(() => (error.value ? collectionErrorMessage(error.value) : null))
-
-const isOutOfRange = computed(() => !isPending.value && total.value > 0 && params.value.offset >= total.value)
-const isEmpty = computed(() => !isPending.value && rows.value.length === 0 && !isOutOfRange.value)
+const columns = computed(() => collectionColumns(props.collectionType))
 
 const benchmarkSlug = computed(() => {
     const code = params.value.benchmarkCode
@@ -94,35 +92,25 @@ function onBackToFirst() {
             />
             <BenchmarkFilter :suite="props.suite" :model-value="benchmarkSlug" @update:model-value="onFilterChange" />
         </div>
-        <StatePanel v-if="isError" title="Could not load this page" :description="errorMessage ?? undefined">
-            <Button variant="outline" @click="refetch()">Retry</Button>
-        </StatePanel>
-        <TableSkeleton
-            v-else-if="isPending"
-            :rows="params.limit"
-            :columns="props.collectionType === 'observations' ? 7 : 5"
-        />
-        <StatePanel
-            v-else-if="isOutOfRange"
-            title="This page is past the end of the collection"
-            :description="`There are ${total} rows in total.`"
-        >
-            <Button variant="outline" @click="onBackToFirst">Back to the first page</Button>
-        </StatePanel>
-        <StatePanel
-            v-else-if="isEmpty"
-            title="No rows to show"
-            description="Nothing matches this collection and filter."
-        />
-        <div v-else :aria-busy="isFetching" :class="isFetching ? 'opacity-60 transition-opacity' : undefined">
-            <CollectionTable :rows="rows" :collection-type="props.collectionType" />
-        </div>
+        <ListState :state="view.state" @retry="refetch()" @back-to-first="onBackToFirst">
+            <template #loading>
+                <TableSkeleton :rows="params.limit" :columns="columns" />
+            </template>
+            <template #outOfRange>
+                <p class="font-semibold">This page is past the end of the collection</p>
+                <p class="text-muted-foreground">There are {{ total }} rows in total.</p>
+            </template>
+            <div :aria-busy="view.refetching" :class="view.refetching ? 'opacity-60 transition-opacity' : undefined">
+                <CollectionTable :rows="rows" :collection-type="props.collectionType" />
+            </div>
+        </ListState>
         <PaginationControls
-            v-if="!isPending"
+            v-if="view.state.status !== 'loading'"
             :total="total"
             :limit="params.limit"
             :offset="params.offset"
-            :pending="isFetching"
+            :refetching="view.refetching ?? false"
+            :page-sizes="PAGE_SIZE_OPTIONS"
             @update:offset="onOffsetChange"
             @update:limit="onLimitChange"
         />
