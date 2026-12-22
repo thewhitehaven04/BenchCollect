@@ -23,8 +23,9 @@ compression it was measured under (D13).
 | Tests | xUnit v3 4.0.3, `Microsoft.AspNetCore.Mvc.Testing` 10.0.15, `Microsoft.Extensions.TimeProvider.Testing` 11.0.1 | Unit, pipeline and ingest-state categories (D21) |
 | Ingest runtime | Console app in the same solution; `Microsoft.Extensions.DependencyInjection` 10.0.15 for its per-run container; DbUp 7.0.1 | Multi-hour, resumable, scheduled outside the web process (D41) |
 
-Assembly and project roles are in [`architecture.md`](architecture.md); registrations and
-commands in the [backend hub](backend/README.md).
+Assembly and project roles are in [`architecture.md`](architecture.md); local API
+composition is in [`src/BenchCollect.Api/README.md`](../src/BenchCollect.Api/README.md) and
+ingest commands in [`src/BenchCollect.Ingest/README.md`](../src/BenchCollect.Ingest/README.md).
 
 ## Frontend
 

@@ -3,7 +3,10 @@
 The HTTP composition root: a read-only ASP.NET Core MVC application over PostgreSQL that
 also serves the built SPA from `wwwroot` when that directory is present. Everything here is
 wiring and surface; the use cases live in `Application` and the SQL in `Infrastructure`.
-Area hub: [`docs/backend/README.md`](../../docs/backend/README.md).
+Area hub: [`docs/backend/README.md`](../../docs/backend/README.md). The HTTP surface is
+owned by the controllers in `Controllers/` together with the generated
+[`openapi.json`](../../openapi.json); this file covers only local composition, hosting,
+OpenAPI workflow and tests.
 
 ## Composition (`Program.cs`)
 
@@ -40,7 +43,7 @@ A new handler or reader is registered here by type (or as an instance only when 
 ```
 app.UseResponseCompression();
 app.MapOpenApi();                                  // /openapi/v1.json at runtime
-app.MapControllers();                              // the five API routes
+app.MapControllers();                              // controller routes
 app.Map("/api/{**path}", () => Results.NotFound()).ExcludeFromDescription();
 app.Map("/openapi/{**path}", () => Results.NotFound()).ExcludeFromDescription();
 app.UseStaticFiles();                              // wwwroot, no-op when absent
@@ -53,32 +56,17 @@ app.MapFallbackToFile("index.html");               // GET/HEAD, non-file paths o
 `https` profile `https://localhost:7126;http://localhost:5286`. `appsettings.json` holds
 logging levels and `AllowedHosts: "*"`. There is no CORS policy and no authentication.
 
-## Routes and controllers
+## HTTP surface
 
-All controllers are `[ApiController]` classes in `Controllers/`, tagged
-`[Tags("BenchCollect.Api")]`, returning `ActionResult<T>`; each action sets
-`[EndpointName]` (which becomes the OpenAPI `operationId`) and `[Produces("application/json")]`.
+Controllers plus the generated [`openapi.json`](../../openapi.json) are the authoritative
+HTTP surface: paths, operations, parameters, statuses and response shapes are defined
+there. This README does not keep a second copy of that contract. To see the surface, read
+the controllers in `Controllers/` or the generated document; `dotnet build` rewrites it.
 
-| Controller | Route | Actions |
-|---|---|---|
-| `HealthController` | `api/health` | `GET` → `getHealth`, `200` `HealthResponse("ok")` = `{"status":"ok"}` |
-| `SpecCpu2026Controller` | `api/spec-cpu-2026` | `GET observations` → `listSpecCpu2026Observations`; `GET aggregates` → `listSpecCpu2026Aggregates` |
-| `SpecCpu2017Controller` | `api/spec-cpu-2017` | `GET observations` → `listSpecCpu2017Observations`; `GET aggregates` → `listSpecCpu2017Aggregates` |
-
-- The two suite controllers are structurally identical. Each injects its own observation
-  handler plus the shared `ListAggregatesHandler`; aggregates pass the literal source
-  (`spec_cpu_2026` / `spec_cpu_2017`), observations rely on the source-named reader binding
-  its corpus. Routes are literal per source — no `{source}` parameter, no registry, no flat
-  `/api/observations`.
-- List actions take `benchmarkCode?`, `limit?`, `offset?` with `[Range(0, int.MaxValue)]` on
-  `offset`. Paging limits are clamped to 1–100 with default 10 in `Application/Paging`; a
-  non-numeric `limit` or negative `offset` is refused by model binding before the handler
-  with a `400` `ValidationProblemDetails` served as `application/json`. Each list action
-  declares `200` with `Page<T>` and `400`; health declares `200` only.
-- The API never writes. It does not migrate the database; `Ingest migrate` owns schema
-  deployment.
-- The response shapes are composed blocks documented in `Application/Observations`,
-  `Application/Aggregates` and `Application/Products` (D47, D48).
+The local ownership stays here: the API is read-only, never writes, and never migrates —
+`Ingest migrate` owns schema deployment. The controller attributes the generator reads
+(`[ApiController]`, `[EndpointName]`, `[Produces]`, declared `ActionResult<T>` and
+`[ProducesResponseType]`) live on the actions beside the routes they describe.
 
 ## OpenAPI generation and the client contract
 
@@ -111,9 +99,9 @@ All controllers are `[ApiController]` classes in `Controllers/`, tagged
   paths, query strings — receive the SPA index; a path containing a file extension such as
   `/assets/missing.js` does **not** match and answers 404 instead of HTML. When
   `wwwroot`/`index.html` is absent the fallback has nothing to serve.
-- **Guards.** The two catch-all routes are less specific than the real routes, so
-  `/api/health`, the four list routes, `/openapi/v1.json` and static assets still win.
-  Unmatched `/api/*` and `/openapi/*` return 404 instead of falling through to the SPA.
+- **Guards.** The two catch-all routes are less specific than the real endpoints, so
+  controller routes, `/openapi/v1.json` and static assets still win. Unmatched `/api/*` and
+  `/openapi/*` return 404 instead of falling through to the SPA.
 - **Compression.** `UseResponseCompression()` runs first and compresses API JSON, the SPA
   fallback and static JavaScript (gzip or brotli by `Accept-Encoding`, Optimal level), over
   HTTPS as well. `text/javascript` is appended to the default MIME list because it is not
@@ -132,17 +120,17 @@ redirects for unknown client routes.
 |---|---|
 | `SpaFallbackTests` | with the web root pointed at `SpaFallbackFixture/wwwroot`: `/` serves the index; a nested known route, an unknown nested route and query strings serve it; `/api/nope` returns 404 without the index; `/api/health` still answers first. No database |
 | `ResponseCompressionTests` | gzip on `/assets/app.js`, `/` and `/api/health` with `Accept-Encoding: gzip`; `Vary: Accept-Encoding`; no `Content-Encoding` without `Accept-Encoding`. No database |
-| `NegativeOffsetTests` (`PaginationEndpointTests.cs`) | the four list routes answer `offset=-1` with the documented `400` `application/json` problem before any handler. No database |
-| `ObservationEndpointTests`, `AggregateEndpointTests`, `SpecCpu2017EndpointTests` | the list routes end to end: envelope and total, limit clamp, offset past end, statistics, provenance, and 404 for `/api/spec-cpu-9999/observations` and `/api/observations`. Database-backed except the 404 facts; gated on `BENCHCOLLECT_TEST_DB` |
+| `NegativeOffsetTests` (`PaginationEndpointTests.cs`) | each list action answers `offset=-1` with the documented `400` `application/json` problem before any handler. No database |
+| `ObservationEndpointTests`, `AggregateEndpointTests`, `SpecCpu2017EndpointTests` | the list actions end to end: envelope and total, limit clamp, offset past end, statistics, provenance, and 404 for `/api/spec-cpu-9999/observations` and `/api/observations`. Database-backed except the 404 facts; gated on `BENCHCOLLECT_TEST_DB` |
 | `PaginationEndpointTests`, `QualityIssueViewTests` | tied rows page without repeats or gaps; quality-issue view. Gated on `BENCHCOLLECT_TEST_DB` |
 
 ## Where to add or change an endpoint
 
-1. **Contract surface.** Put the action on the existing suite controller when it belongs to
-   a suite's literal prefix; a new source gets its own controller with its own literal route,
-   two actions and two `[EndpointName]`s (D46). Return `ActionResult<T>` and declare
-   `[ProducesResponseType]` for each documented outcome. Do not add a route parameter that
-   can express an unknown source; 404 is a routing fact.
+1. **Controller surface.** Put the action on the controller that owns its route prefix, or
+   add a controller for a new source, following the attribute conventions the generator
+   reads. Keep routes literal per source; do not add a `{source}` route parameter that can
+   express an unknown source — 404 is a routing fact (D46). The authoritative result is the
+   controller plus the regenerated `openapi.json`, not a hand-written route table.
 2. **Use case and port.** Add or extend the handler in the matching `Application` module;
    if it needs new I/O, declare the port there and implement it in `Infrastructure`. A new
    observation corpus gets its own source-named port, handler, record and reader binding

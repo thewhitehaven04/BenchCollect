@@ -2,8 +2,9 @@
 
 The frontend area hub: a Vue 3 + Vite single-page application with a typed API client
 generated from the backend's OpenAPI document. It currently has one screen, the collection
-screen; the comparison view and charts are not built. Backend contract:
-[`docs/backend/README.md`](../docs/backend/README.md). Stack and reasons:
+screen; the comparison view and charts are not built. Backend area:
+[`docs/backend/README.md`](../docs/backend/README.md); HTTP wire contract:
+[`openapi.json`](../openapi.json). Stack and reasons:
 [`docs/stack.md`](../docs/stack.md).
 
 ## Stack and commands

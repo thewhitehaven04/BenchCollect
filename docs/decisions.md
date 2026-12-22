@@ -93,9 +93,8 @@ pursued. Nothing about Geekbench is on the critical path.
 **Decided.** One canonical model serves every source: seeded vocabularies, observed rows for
 CPU, platform, configuration and measurement, and operational tables for the frontier. The
 current table list is defined by the migrations under [`db/migrations/`](../db/migrations/),
-which are the schema source of truth (the [backend hub](backend/README.md) says where schema
-changes go). `measurement` is append-only, and provenance hangs off the fetch artefact
-through `fetch_id`, not off each row (D30).
+which are the schema source of truth. `measurement` is append-only, and provenance hangs off
+the fetch artefact through `fetch_id`, not off each row (D30).
 
 **Rejected.** A single cross-suite CPU score. Scores are normalised per benchmark and per
 cohort. Comparison happens on shared axes: single-thread, multi-thread, efficiency.
@@ -641,8 +640,7 @@ appear, the table is added with real columns.
 **Decided.** Closed vocabularies are Postgres enum types rather than `check` constraints. The
 count and the list are defined by the first migration,
 [`0001_init.sql`](../db/migrations/0001_init.sql) (eighteen enum types at present), and any
-change to the set is a later migration under [`db/migrations/`](../db/migrations/); the
-[backend hub](backend/README.md) says where schema changes go.
+change to the set is a later migration under [`db/migrations/`](../db/migrations/).
 
 **The rule, so the choice is not arbitrary.**
 
@@ -930,7 +928,7 @@ adapters (`Spec2026Source`, `Spec2017Source`), with the shared machinery in
 `Infrastructure/Sources/Spec/` and the shared `SpecResultLedger`; fetch order is the
 `sort_key` on `fetch_target`. The sort-key reasoning below survives as the origin of the
 suite-qualified keys; the fetcher-class design does not. Current source seam: D42, D48 and
-the [backend hub](backend/README.md).
+the [Sources module](../src/BenchCollect.Infrastructure/Sources/README.md).
 
 **Decided.** Each suite gets its own fetcher and its own cursor:
 `SpecCpu2026Fetcher` and a future `SpecCpu2017Fetcher`, both deriving `SpecFetcher`. The
@@ -1215,7 +1213,7 @@ client is generated into `web/src/api/generated` with the hand-written `web/src/
 outside it, and drift is checked by `npm run api:check` (not CI). `Program.cs` is still
 composition, and now also configures response compression and static SPA hosting with an
 `index.html` fallback and 404 guards for unmatched `/api/*` and `/openapi/*`; see the
-[API contract](../src/BenchCollect.Api/README.md). The contract rules below stand.
+[API module doc](../src/BenchCollect.Api/README.md). The contract rules below stand.
 
 **Decided.** Every HTTP endpoint in `BenchCollect.Api` is declared in an `[ApiController]`
 class derived from `ControllerBase`, with attribute routing and literal per-source route

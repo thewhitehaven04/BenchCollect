@@ -49,8 +49,13 @@ Or run them separately: `dotnet run --project src/BenchCollect.Api` and
 collection. The API alone is at `http://localhost:5286`, with health at `/api/health` and
 the generated document at `/openapi/v1.json`.
 
-Ingest rules, the exit-code catalogue, the command options and the request flow live in
-the backend hub: [`docs/backend/README.md`](docs/backend/README.md).
+Ingest commands, options and exit codes are owned by the
+[Ingest module doc](src/BenchCollect.Ingest/README.md); fetch rules and access notes by
+[`docs/sources.md`](docs/sources.md); the cross-area shape by
+[`docs/architecture.md`](docs/architecture.md); local API behaviour by the
+[Api module doc](src/BenchCollect.Api/README.md). The HTTP wire contract is the generated
+[`openapi.json`](openapi.json). The [backend hub](docs/backend/README.md) is the backend
+area entry and module index.
 
 ## Layout
 
@@ -89,8 +94,8 @@ Project docs:
 
 Area hubs:
 
-- **Backend:** [`docs/backend/README.md`](docs/backend/README.md) — assembly, project map,
-  build/test commands, API and ingest flows, where to change what, links to every backend
-  module README.
+- **Backend:** [`docs/backend/README.md`](docs/backend/README.md) — area entry: what the
+  backend is, project map, build/test entrypoints, and links to every backend module
+  README.
 - **Frontend:** [`web/README.md`](web/README.md) — stack and commands, API boundary, layer
   map, URL contract, naming, pre-commit, links to every frontend module README.

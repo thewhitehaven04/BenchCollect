@@ -108,8 +108,8 @@ records the choice and the reason so a later change is deliberate. There is no p
 
 Both roots use `Microsoft.Extensions.DependencyInjection`. No other file names a concrete
 adapter. The exact registrations per verb are in the
-[API contract](../src/BenchCollect.Api/README.md) and the
-[Ingest contract](../src/BenchCollect.Ingest/README.md).
+[API module doc](../src/BenchCollect.Api/README.md) and the
+[Ingest module doc](../src/BenchCollect.Ingest/README.md).
 
 | Root | Container | Shape |
 |---|---|---|
