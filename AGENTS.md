@@ -71,8 +71,9 @@ keep their plain names.
 ## Learnings
 
 Learnings apply to backend tasks only. A frontend feature or MVP boundary needs no learnings
-question or entry; a reusable frontend pattern belongs in `web/README.md` or `docs/` if it
-is worth writing down at all.
+question or entry; a reusable frontend pattern belongs in the owning web area or module
+README (`web/README.md` or a colocated README under `web/src/`) or the owning `docs/` page,
+if it is worth writing down at all.
 
 A learnings entry is a **generic, reusable pattern**, not a project fact:
 
@@ -84,7 +85,9 @@ A learnings entry is a **generic, reusable pattern**, not a project fact:
   database driver behaviour, test-runner configuration.
 
 Not learnings: what BenchCollect decided, what changed this week, schema notes, or anything
-already true in `docs/`. Project facts live in `docs/decisions.md`.
+already true in the owning docs. Project facts live in the owning project, area or module
+docs — the root `README.md`, `docs/backend/README.md`, `web/README.md` and the colocated
+module READMEs; `docs/decisions.md` owns rationale and status.
 The one exception is a project fact that contradicted a reusable assumption; then the
 learning is the assumption, and the project is the evidence.
 

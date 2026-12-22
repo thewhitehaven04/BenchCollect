@@ -1,131 +1,68 @@
 # Plan
 
-Work not yet started, in order. Scope lives in `scope.md`, technology in `stack.md`,
-source access in `sources.md`, current rules in `decisions.md`.
+Open and deferred work only, roughly in order. Scope is in [`scope.md`](scope.md),
+technology in [`stack.md`](stack.md), source access in [`sources.md`](sources.md), current
+rules and rationale in [`decisions.md`](decisions.md) and the owning module docs. Work
+already implemented is described where it lives — schema in `db/migrations/`, backend in
+[`backend/README.md`](backend/README.md), frontend in [`../web/README.md`](../web/README.md)
+— not repeated here.
 
-## Shape of the system
+What already exists, so the phases below are read against it: migrations and curated
+vocabulary, fixture corpora for both SPEC suites, the frontier planner/worker and loader,
+read-only observation and aggregate endpoints for 2026 and 2017, the generated TypeScript
+client, and the collection screen (results and summaries, benchmark filter, pagination)
+built on the `ui`, `shared`, `domain`, `data`, `lib` and `routes` layers. The API serves the
+built SPA when `wwwroot` is present.
 
-Three moving parts:
+## Phase 2 — Geekbench adapter (parked)
 
-1. **Ingest** — console app. Fetches published results under a conservative policy,
-   caches raw payloads, parses them into the canonical model, loads Postgres.
-2. **API** — read-only ASP.NET Core service over Postgres, publishing an OpenAPI document.
-3. **Dashboard** — Vue SPA, client-rendered, typed client generated from the OpenAPI
-   document.
+**Parked per D3.** Geekbench 7 and Geekbench 6 are not implemented and no adapter exists.
+The host (`browser.geekbench.com`) sits behind a Cloudflare managed challenge, the search
+endpoints are disallowed, and nothing is circumvented: no proxy rotation, no fingerprint
+or user-agent forgery, no challenge solving. Browser-driven collection at human pace was
+explicitly permitted and still failed; nothing about Geekbench is on the critical path.
+See [`sources.md`](sources.md) for the observed behaviour and D3 for the record.
 
-Ingest is the only writer. The API only reads, so a broken parser can never corrupt a
-serving path, and a slow crawl can never hold a web request.
+Exit criterion if it is ever unblocked: a documented, reproducible sampling frame and an
+adapter built the same way as a SPEC suite.
 
-## Canonical model
+## Phase 3 — Derived layer
 
-Twenty-eight tables in `0001_init.sql`, six groups, plus `derived_value` deferred to phase 3.
-Reasoning in `decisions.md` D22–D34.
-
-| Group | Table | Holds |
-|---|---|---|
-| Vocabulary | `vendor` | One curated list for CPU makers and platform makers |
-| | `isa` | Instruction set: `x86-64`, `aarch64`, `riscv64`, with family |
-| | `isa_alias` | Normalised token → ISA. `x86_64`, `AMD64`, `Intel 64`, `EM64T` → `x86-64` |
-| | `power_kind` | Code, displayed term, definition, scope, nature, cross-vendor comparability |
-| | `benchmark` | Suite, test name, aggregation kind, unit, direction |
-| | `compiler_family` | `gcc`, `aocc`, `clang`, `icx`, `xlc`, `nvhpc` — code plus displayed term |
-| | `compiler_family_alias` | Normalised published string → family |
-| | `compiler_release` | `(family, major, minor)`. Identity excludes the build number on purpose |
-| | `spec_subtest` | The `int` and `fp` test sets: code, name, language, component, suite. One shared table keyed `(suite, code)` |
-| Product | `cpu` | Processor product: vendor, model, family, codename, segment, ISA, cores, threads, clocks, socket, part number, launch, source |
-| | `cpu_alias` | Normalised source string → `cpu` |
-| | `cpu_power` | Wattage claim per CPU: kind, variant, watts, note, source |
-| | `platform` | Benchmark-neutral machine: vendor, model, kind. SPEC calls it the product |
-| | `platform_alias` | Normalised source string → `platform` |
-| Component | `dram` | Module type: generation, speed in MT/s, capacity, form, rank |
-| | `configuration_dram` | Population: configuration, module type, count |
-| Publication | `result` | One published submission: source plus the source-native key |
-| | `spec_result` | 1:1: publication quarter and test date. One home, not one per metric |
-| | `fetch_target` | Frontier and artifact ledger: host, kind, status, attempts, HTTP status, write-once hash, ETag, timestamps, error |
-| Observation | `configuration` | platform + cpu + sockets, channels, memory text, OS, and its artifact |
-| | `spec_configuration_language` | Per configuration and language: compiler release, flags, raw string, build |
-| | `measurement` | One published value: value, raw text, status, workers, artifact. Append-only |
-| | `spec_measurement` | 1:1: the SPEC metric label, copies, threads |
-| | `spec_benchmark` | 1:1: component, mode, level — `int`/`fp`, `rate`/`speed`, `base`/`peak` |
-| | `spec_subtest_measurement` | Per-test ratio behind an aggregate, keyed by measurement and subtest |
-| Operational | `host_state` | Per host: crawl delay, last request, blocked until |
-| | `ingest_job` | Counters, status, app version |
-| | `unmatched_name` | Strings that resolved to nothing: kind, occurrences, sample, status |
-
-Rules:
-
-- No cross-suite scalar. Comparison happens on shared axes: single-thread, multi-thread,
-  efficiency.
-- Cohort normalisation is per `benchmark`, per ISA and per segment, over a run window. The
-  maths lives in C#, unit-tested and versioned, never in the client and not in SQL.
-- Efficiency is valid only within one power kind. Measured power compares across vendors;
-  vendor-declared figures do not.
-- **Only `measurement` is append-only.** Current values come from `v_measurement_latest`,
-  keyed by benchmark, configuration and workers, so a withdrawn value can supersede a
-  published one. Curated vocabulary is mutable and versioned by the CSV in git; the
-  append-only rule was never about curation and does not apply to it.
-- Every displayed value and every displayed machine description carries a link to its
-  origin artifact, enforced by `fetch_target` foreign keys rather than by text URLs.
-- Three levels: a CPU is a product, a `platform` is a machine, and a `configuration` joins
-  them. The same platform legitimately appears with several processors, and `sockets` is not
-  implied by anything on the CPU.
-- Generic parent, source-shaped child. A source-shaped column lives in a child table, and
-  the split follows where a source *defines* the shape, not where it merely reports a
-  value — which is why `cpu` and `benchmark` stay flat.
-- A submission is an entity: `result` owns its identity, `spec_result` owns its quarter and
-  test date. Nothing repeats a submission attribute per metric.
-- Compiler identity is `(family, major, minor)`; the build number belongs to the usage row.
-- `configuration.config_hash` spans the configuration columns and its
-  `spec_configuration_language` rows, and a test recomputes it from the stored rows.
-- Parsed names resolve through the alias tables by exact match after normalisation.
-  Unresolvable names go to `unmatched_name` and are never invented.
-- Closed vocabularies are enum types, eighteen of them. A vocabulary that carries metadata
-  or changes often stays a table: `power_kind`, `isa`, `vendor`, `benchmark`,
-  `compiler_family`.
-- Hybrid processors store total cores only; the P/E split is a recorded limitation. CPU and
-  platform sockets share one enum, and a test asserts equality where both are present.
-- **Aggregate and per-test values may disagree.** A subtest whose component contradicts its
-  aggregate, and an aggregate whose value differs from the geomean of its subtests, are
-  stored as published. `v_quality_issue` reports both; nothing blocks the write.
-
-## Phases
-
-### Phase 2 — Geekbench adapter
-
-Parked per D3. The search endpoints are disallowed, the host sits behind a managed
-challenge, and nothing is circumvented; the phase waits for a human-cleared session or an
-allowed listing path.
-
-Exit criterion: a documented, reproducible sampling frame.
-
-### Phase 3 — Derived layer
-
-Cohort normalisation, perf per watt, perf per core. Formula versioning so a recompute
-is distinguishable from a remeasurement.
+Cohort normalisation, performance per watt, performance per core, with formula versioning
+so a recompute is distinguishable from a remeasurement. Nothing is stored or computed yet;
+`derived_value` is deferred.
 
 Exit criteria: every derived value reproducible from `measurement` rows plus a formula
-version.
+version. The rules the layer must keep are recorded in D4 and D22–D34: no cross-suite
+scalar; cohort normalisation per benchmark, per ISA and per segment over a run window,
+with the maths in C# and never in the client; efficiency valid only within one power kind.
 
-### Phase 4 — Dashboard
+## Phase 4 — Dashboard beyond the collection screen
 
-Comparison view, chip detail, filters, linked selection across charts. Charts are a
-hand-written D3 layer: scales and layout from D3 submodules, DOM from Vue.
+Built already: the collection screen at `/benchmarks/:suite/:type`, its filter and
+pagination, the shared presentation layers, and typed data access with a view-state
+model. Not built yet:
 
-A shared component layer sits above the shadcn primitives and the hand-written table,
-card, badge and skeleton. It covers tabs, navigation, buttons, form controls and charts —
-the chart layer is the load-bearing part — plus one filter bar, one provenance link and one
-set of loading, empty and error states. Screens compose that layer rather than repeating
-markup or styles. Which components belong in it, and their props, is settled while the
-first two screens are built, not in advance.
+- **Comparison view**, chip detail and additional filters.
+- **Charts:** a hand-written D3 layer — scales and layout from D3 submodules, DOM from Vue.
+  No `d3-*` package is installed. Box plot, parallel coordinates, zoomable scatter,
+  brush-to-filter, shared axes.
+- **Linked selection** across charts.
+- **Chart layer contract:** files, component props and chunk boundary are decided while
+  the first screens that need them are built, not before. It is not a `ui/` primitive and
+  it is lazy per view (D10, D13). The shared layer's boundary and conventions are already
+  settled in [`../web/src/components/shared/README.md`](../web/src/components/shared/README.md).
 
 Exit criteria: provenance is one click from any value; the shell renders a few thousand
 rows without blocking the main thread; each chart renders within its own view chunk; no
 screen-local markup duplicates a component from the shared layer.
 
-### Phase 5 — Operations
+## Phase 5 — Operations
 
-Scheduled ingest, request-count and yield dashboards, alarms when a nightly run exceeds
-its budget or parse yield drops more than ten percent against the previous run.
+Scheduled ingest, request-count and parse-yield dashboards, alarms when a nightly run
+exceeds its request budget or parse yield drops more than ten percent against the previous
+run. A container image exists in the [`Dockerfile`](../Dockerfile), but no scheduler,
+monitoring or hosting platform is chosen (see [`scope.md`](scope.md#open-decisions)).
 
 Exit criteria: a deliberately broken fixture set trips the alarm instead of publishing
 bad rows.
@@ -133,24 +70,26 @@ bad rows.
 ## Deferred, not scheduled: curation GUI
 
 **Status: designed, deliberately not on the critical path.** Recorded so the decision is
-not re-derived later, and explicitly not a happy path: nothing in phases 0–5 depends on it.
+not re-derived later, and explicitly not a happy path: nothing above depends on it.
 
-The mechanism of record is the CLI plus a committed file:
+The mechanism of record is already the CLI plus committed CSVs under `db/curation/`
+(`vendor.csv`, `cpu.csv`, `platform.csv`):
 
 ```
-ingest curate apply  --file db/curation/cpu.csv     # idempotent
-ingest curate export --file db/curation/cpu.csv     # vocabulary → git
-ingest parse --unresolved                           # reparse cached results, zero requests
+dotnet run --project src/BenchCollect.Ingest -- curate apply  [--dir <dir>]
+dotnet run --project src/BenchCollect.Ingest -- curate export [--dir <dir>]
 ```
 
-Round-trip test: export → apply → export is byte-identical. That test is what keeps git
-authoritative rather than a stale copy.
+`apply` is idempotent and `export` is deterministic; the round trip export → apply → export
+is byte-identical, pinned by `CurationRoundTripTests`. That test is what keeps git
+authoritative rather than a stale copy. There is no `parse` command and no unresolved-only
+reparse mode today.
 
 A GUI would replace only the `apply` step for the **ambiguous** residue: a browsable list
 sorted by `occurrences desc`, candidates side by side, and three verbs — map to an existing
 product, create a new one, or dismiss as `ambiguous` / `ignored`. Ambiguity is the one case
-where candidates must be seen rather than recalled, which is the whole argument for a
-screen instead of a CSV.
+where candidates must be seen rather than recalled, which is the argument for a screen
+instead of a CSV.
 
 Why deferred:
 
@@ -160,19 +99,19 @@ Why deferred:
 - The CLI produces the same decisions, so the UI is a convenience over a working mechanism,
   not the mechanism itself.
 
-If it is built, the shape is fixed by this note: one route `/curation`, four endpoints, a
-loopback bind, no authentication (stated, not implied), and **no ingest triggered from the
-API** — a decision writes an alias and reports how many cached results are affected.
+If it is built, the recorded shape is: one route `/curation`, four endpoints, a loopback
+bind, no authentication (stated, not implied), and **no ingest triggered from the API** —
+a decision writes an alias and reports how many cached results are affected.
 
 Trigger to build it: the pending queue routinely exceeds ~50 entries, or a new SPEC quarter
 makes re-curation a recurring chore, or the CSV round-trip starts producing mistakes.
-
-Cost estimate: one route, four endpoints, one form, roughly two to three days.
+Rough size: one route, four endpoints, one form.
 
 ## Deferred, not scheduled: weak sources and provenance tiers
 
 **Status: mechanism recorded, no source adopts it.** Cinebench and every other
-screenshot-only source stay out of scope until this is built.
+screenshot-only source stay out of scope until this is built. Nothing below exists in the
+schema or code.
 
 The idea: do not try to verify a screenshot; record that it *is* a screenshot, and change
 what the row claims.
@@ -185,14 +124,13 @@ what the row claims.
 Design, for when a weak source is adopted:
 
 - `provenance_kind(id, code, term, definition, trust_rank)` — a vocabulary table, because
-  every tier needs a displayed term and a definition, exactly like `power_kind`. Five seeds:
-  `attested` (server-issued ID), `vendor_published`, `third_party_attested`, `editorial`,
-  `screenshot`.
+  every tier needs a displayed term and a definition, exactly like `power_kind`. Five
+  seeds: `attested` (server-issued ID), `vendor_published`, `third_party_attested`,
+  `editorial`, `screenshot`.
 - `measurement.provenance_id` and `measurement.parse_method` (`'spec_csv@1'`,
-  `'cinebench24_screen@1'`).
-  `parse_method` is the transcription analogue of `formula_version`, so re-transcription is
-  distinguishable from remeasurement.
-- SPEC rows default to `vendor_published`; nothing else changes for the current source.
+  `'cinebench24_screen@1'`). `parse_method` is the transcription analogue of
+  `formula_version`, so re-transcription is distinguishable from remeasurement.
+- SPEC rows default to `vendor_published`; nothing else changes for the current sources.
 
 Rules that make the flag load-bearing:
 
@@ -204,19 +142,17 @@ Rules that make the flag load-bearing:
 
 Not bought by the flag: accuracy inside a tier. Plausibility checks (`MT > ST`, positive,
 digits only) still reject nonsense before a row exists, and the stored image plus hash keeps
-a disputed value re-readable instead of arguable.
-
-Cost if adopted, for one screenshot source: about two days (crop, label-anchored
-extraction, validation, ~20 hand-labelled images). Sourcing the images remains the expensive
+a disputed value re-readable instead of arguable. Sourcing the images remains the expensive
 part and is not solved by any of this.
 
-## Risks
+## Risks to the open work
 
 | Risk | Mitigation |
 |---|---|
-| Silent scrape break publishes stale or empty data | Minimum yield assertion per run, alarm on yield drop |
-| Geekbench offers no allowed enumeration frame | Fall back to listing depth, or request API access. Not circumvented |
+| Silent scrape break publishes stale or empty data | Minimum yield assertion per run, alarm on yield drop (Phase 5) |
+| Geekbench offers no allowed enumeration frame | Stay parked; fall back to listing depth or ask for API access. Never circumvent |
 | SPEC results dominated by compiler flags, not silicon | Flags and compiler release are recorded per configuration and language, and shown next to every value |
-| Sampling bias in Geekbench | Sampling frame documented; claims limited to trends, not population |
-| Source markup changes | Fixtures plus loud failures; cache permits offline repair |
+| Sampling bias in Geekbench | If ever unblocked, document the sampling frame; limit claims to trends |
+| Source markup changes | Fixtures plus loud failures; the raw cache permits offline repair |
 | Legal: redistribution of a compiled dataset | Derived views with links to origin, no bulk export |
+| Chart layer grows the entry bundle | Lazy per-view chunks under the D13 budgets; no chart package until the layer is built |

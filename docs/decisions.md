@@ -1,17 +1,25 @@
 # Decisions
 
-Decisions here state the current rules and the reasoning behind them, not a history: the
-timeline lives in git. Each entry explains how its rule came to be
-where that matters. Measurements are gzip -9 unless stated; library measurements were built
-with the framework externalised (see "Method" at the end).
+This is the decision record, not a current manual. Each entry records the rule that was
+decided and the rationale, rejected alternatives and evidence at the time it was decided;
+the chronology lives in git, not in prose here. Entries are annotated where the
+implementation has since moved: `Status:` lines and inline notes say what is superseded or
+historical. **Status annotations and the current area and module docs govern current
+behaviour** — where an entry's present-tense description disagrees with the code or a
+module contract (backend hub, frontend hub, per-module READMEs), the current docs win.
+Measurements are gzip -9 unless stated; library measurements were built with the framework
+externalised (see "Method" at the end).
 
-**Retired numbers.** D19, D39 and D40 are folded into D2 and D38; D20 and D44 into D46. Dated records
-(the per-slice plans in `docs/architecture.md`) may still cite
-retired numbers; this map resolves them.
+**Retired numbers.** D19, D39 and D40 are folded into D2 and D38; D20 and D44 into D46.
+Older notes may still cite retired numbers; this map resolves them.
 
 ---
 
 ## D1 — Sources: SPEC CPU 2026 primary, Geekbench parked
+
+**Status: accepted; partly superseded by D48.** SPEC CPU 2017 is no longer deferred: it is
+implemented as a second source with its own identity, vocabulary and routes. Geekbench
+remains parked (D3).
 
 **Decided.** SPEC CPU 2026 is the source of record. SPEC CPU 2017 is deferred but has an
 adapter slot; it shares code with 2026 and must remain a separate benchmark identity.
@@ -84,8 +92,9 @@ pursued. Nothing about Geekbench is on the critical path.
 
 **Decided.** One canonical model serves every source: seeded vocabularies, observed rows for
 CPU, platform, configuration and measurement, and operational tables for the frontier. The
-current table list is in `docs/plan.md`. `measurement` is append-only, and provenance hangs
-off the fetch artefact through `fetch_id`, not off each row (D30).
+current table list is defined by the migrations under [`db/migrations/`](../db/migrations/),
+which are the schema source of truth. `measurement` is append-only, and provenance hangs off
+the fetch artefact through `fetch_id`, not off each row (D30).
 
 **Rejected.** A single cross-suite CPU score. Scores are normalised per benchmark and per
 cohort. Comparison happens on shared axes: single-thread, multi-thread, efficiency.
@@ -114,7 +123,7 @@ runtime advantage, since normalisation is batch and every read is a SQL join. Ty
 backend: viable, but the fetch policy maps onto .NET primitives better and the crawl is a
 long-running batch job. PostgREST: least code, most SQL.
 
-**Consequence.** No schema-to-TypeScript type sharing; the OpenAPI document is the contract and `@hey-api/openapi-ts` generates the client into `web/src/api`, with a check that regenerates into a temporary directory and fails on any difference.
+**Consequence.** No schema-to-TypeScript type sharing; the OpenAPI document is the contract and `@hey-api/openapi-ts` generates the client into `web/src/api/generated` (the hand-written `web/src/api/client.ts` lives outside), with a check (`npm run api:check`) that regenerates into a temporary directory and fails on any difference.
 
 ---
 
@@ -143,6 +152,10 @@ long-running batch job. PostgREST: least code, most SQL.
 
 ## D7 — Rendering: SPA, not SSR
 
+**Status: accepted; hosting consequence partly superseded.** The SPA-not-SSR rationale
+below stands. The API now serves the built SPA when `wwwroot` is present, and the Vite
+dev server proxies `/api`; see the corrected consequence.
+
 **Decided.** Client-side rendering only.
 
 **Reasoning.** SSR's benefits are SEO, link previews, first paint with data, and fewer
@@ -155,7 +168,14 @@ users, prerendering 801 chip pages would do far more work than a handful of API 
 .NET API with an inlined `__DATA__` JSON block for the route, seed TanStack Query from it.
 No hydration, no Node host, ~1 KB of client code. Measure first.
 
-**Consequence.** The API serves neither static files nor CORS today. Development proxies `/api` from the Vite server to the API (`http://localhost:5286`), so one origin and no API change; the scaffold carries no proxy yet because nothing calls the API. Serving the built SPA from the API is `UseStaticFiles` over `wwwroot` plus a fallback to `index.html`; a split origin instead needs an explicit CORS policy.
+**Consequence (as decided; superseded in part).** At decision time the API served neither
+static files nor CORS and the Vite proxy was not yet present. Now `Program.cs` calls
+`UseStaticFiles()` over `wwwroot` and `MapFallbackToFile("index.html")` for non-file paths
+(a no-op when `wwwroot` is absent), with 404 guards for unmatched `/api/*` and
+`/openapi/*`; `vite.config.ts` proxies `/api` to `http://localhost:5286`; and the
+`Dockerfile` copies the built SPA into `wwwroot`. There is still no CORS policy and the
+split-origin option is unused. Current behaviour is owned by
+[`../src/BenchCollect.Api/README.md`](../src/BenchCollect.Api/README.md).
 
 ---
 
@@ -174,9 +194,19 @@ restoration and typed route records are exactly the features this dashboard uses
 
 ## D9 — Data layer: TanStack Query
 
+**Status: accepted; current-config claim superseded.** TanStack Query is installed and
+used. The `gcTime`/long-`staleTime` paragraph below records the original reasoning, not
+the current configuration: `web/src/main.ts` sets only `staleTime: 30_000`, `retry: 1` and
+`refetchOnWindowFocus: false`, and leaves `gcTime` at the library default. If cache
+retention is revisited, the original rationale still applies.
+
 **Decided.** `@tanstack/vue-query`, 11.1 KB gz (plugin, `useQuery`, `useMutation` and `QueryClient` imported, Vue externalised; measured 2026-12-12).
 
-**Cache retention is part of the decision.** `gcTime` is set above `staleTime`; with the library default of five minutes, back/forward after an idle period refetches and the stated benefit is gone.
+**Cache retention was part of the decision (historical).** The original text said `gcTime`
+is set above `staleTime`, because with the library default of five minutes back/forward
+after an idle period refetches and the stated benefit is gone. The current `QueryClient`
+does not set `gcTime`; the owning code is `web/src/main.ts` and the cache behaviour is
+described in the [frontend hub](../web/README.md).
 
 **Rejected.** SvelteKit `load` alone (would require SvelteKit; no staleness model, re-fetches
 per navigation). Hand-rolled cache (would reinvent the library).
@@ -187,6 +217,10 @@ background revalidation, invalidation by key. Daily-changing data suits `staleTi
 ---
 
 ## D10 — Charts: D3 submodules, hand-written chart layer
+
+**Status: accepted; planned, not installed.** No `d3-*` package is in `web/package.json`
+and no chart code exists. The package selection, sizes and required chart types below are
+the plan on record; the current baseline is [`stack.md`](stack.md).
 
 **Decided.** `d3-scale`, `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format`, 16.8 KB gz together for the scales, shapes, array helpers, quadtree and formatters these charts use (single bundle, realistic named imports, no externals; measured 2026-12-12). The earlier 25–35 KB estimate was high. Types come from `@types/d3-*`, dev dependencies that do not enter the bundle, because none of the five packages ships declarations.
 Charts are project code. D3 supplies maths and layout, Vue supplies DOM; no `selectAll`
@@ -261,6 +295,11 @@ measured with `cn`'s default entry and predates this switch.
 
 ## D12 — Component scope
 
+**Status: accepted; partly implemented.** Copied today: button, label, separator, select,
+tabs. Hand-written today: table, card, badge, skeleton. Dialog, dropdown-menu, input,
+popover, slider and tooltip are not copied yet and arrive on first need. Current inventory
+and rules: [UI kit](../web/src/components/ui/README.md).
+
 **Copy from shadcn-vue:** dialog, dropdown-menu, select, popover, tooltip, tabs, slider,
 button, input, label, separator. These carry behaviour: focus trap, positioning, typeahead,
 ARIA.
@@ -290,8 +329,13 @@ the same tokens, no `reka-ui` machinery.
 
 ## D14 — Runtime: .NET 10 LTS
 
-**Decided.** `net10.0`, SDK 10.0.404, pinned in `global.json` with
-`rollForward: latestFeature`.
+**Status: accepted; the SDK pin is historical.** The runtime decision stands. The original
+text pinned SDK 10.0.404 with `rollForward: latestFeature`; `global.json` now pins SDK
+**10.0.301** with `rollForward: latestPatch`, and [`stack.md`](stack.md) states the current
+baseline.
+
+**Decided.** `net10.0`, SDK pinned in `global.json`. As originally recorded: SDK 10.0.404
+with `rollForward: latestFeature`.
 
 **Evidence.** The machine carried only .NET 8 (`8.0.128`), which left support on
 **2026-11-10**, six days before the decision; final patch was 8.0.34. .NET 10 is the
@@ -379,6 +423,14 @@ Roundhouse (fine, less common), a hand-rolled 40-line runner (the honest runner-
 
 ## D18 — HTML parsing: AngleSharp, one job
 
+**Status: accepted; version and location historical.** The core choice below stands. The
+current dependency is AngleSharp **1.11.0** in
+`src/BenchCollect.Infrastructure/BenchCollect.Infrastructure.csproj`, and the parser now
+lives with the shared SPEC machinery at
+`src/BenchCollect.Infrastructure/Sources/Spec/IndexParser.cs`, serving both suites through
+`SpecSuiteProfile`. The original decision text named AngleSharp 1.10.4 in
+`Infrastructure/Sources/Spec2026/IndexParser.cs`; that location and version are history.
+
 **Decided.** AngleSharp 1.10.4, confined to `Infrastructure/Sources/Spec2026/IndexParser.cs`.
 
 **Why the scope is small.** Every SPEC result ships as `.csv`, `.txt`, `.cfg`, `.html`,
@@ -436,7 +488,8 @@ this project.
 
 **Decided.** Three kinds of table: vocabularies are seeded and unsourced, observations are
 sourced, and operational tables carry the frontier and its bookkeeping. The current table
-list is in `docs/plan.md`.
+list is defined by the migrations under [`db/migrations/`](../db/migrations/), which are
+the schema source of truth; the [backend hub](backend/README.md) maps the area.
 
 **Rules.**
 
@@ -585,8 +638,9 @@ appear, the table is added with real columns.
 ## D27 — Closed vocabularies as Postgres enum types
 
 **Decided.** Closed vocabularies are Postgres enum types rather than `check` constraints. The
-count and the list are defined by the first migration and enumerated in `docs/plan.md` and
-`docs/stack.md` (eighteen at present).
+count and the list are defined by the first migration,
+[`0001_init.sql`](../db/migrations/0001_init.sql) (eighteen enum types at present), and any
+change to the set is a later migration under [`db/migrations/`](../db/migrations/).
 
 **The rule, so the choice is not arbitrary.**
 
@@ -868,6 +922,14 @@ budget is a count, not a rate.
 
 ## D36 — One fetcher per SPEC suite, shared base class
 
+**Status: superseded by D48.** No per-suite fetcher classes and no `SpecFetcher` base exist.
+Planning is done by the shared `PlanFrontierHandler` over per-suite `IFrontierSource`
+adapters (`Spec2026Source`, `Spec2017Source`), with the shared machinery in
+`Infrastructure/Sources/Spec/` and the shared `SpecResultLedger`; fetch order is the
+`sort_key` on `fetch_target`. The sort-key reasoning below survives as the origin of the
+suite-qualified keys; the fetcher-class design does not. Current source seam: D42, D48 and
+the [Sources module](../src/BenchCollect.Infrastructure/Sources/README.md).
+
 **Decided.** Each suite gets its own fetcher and its own cursor:
 `SpecCpu2026Fetcher` and a future `SpecCpu2017Fetcher`, both deriving `SpecFetcher`. The
 base owns behaviour that is identical between them: conditional GET on quarter indexes,
@@ -924,6 +986,11 @@ mechanism (they end at commit and cannot express crash recovery).
 
 ## D38 — Frontier: `fetch_target` is the queue
 
+**Status: accepted; one command line in the table is historical.** The requeue verb is
+currently `requeue [--kind <kind>]` (see the
+[Ingest contract](../src/BenchCollect.Ingest/README.md)); the earlier `requeue --failed`
+spelling is superseded. The queue design below stands.
+
 **Decided.** The frontier is the existing `fetch_target` table, drained with
 `for update skip locked`. A separate queue table and a message broker were both rejected:
 the queue element and the artefact ledger are the same row, and a broker would move dedupe
@@ -944,7 +1011,7 @@ out of the database and add a second source of truth for 805 rows.
 | Effective floor | `max(15 s, ceil(1.5 × crawl_delay_ms))` |
 | Blocked host | checked after claiming and before the gate; the row returns to `pending` and the worker stops on that host |
 | `429` | releasing the row refunds the attempt, so a blocked host cannot exhaust the cap without a request |
-| Robots | robots.txt is parsed (`RobotsPolicy`), conditionally refreshed by the planner, and checked by every worker before each request. A disallowed path fails the row without a request |
+| Robots | robots.txt is parsed (`RobotsPolicy`), conditionally refreshed by the planner, and checked by every worker once per claimed row before its first request (a retried request is the same URL). A disallowed path fails the row without a request |
 | Index and robots fetches | performed by the planner directly; `fetch_target` rows are written for provenance, not queued |
 | Write-once hash | `before update` trigger rejects a change to a non-null `content_hash`; `fetched` and `parsed` require it. Scoped to `kind = 'result_csv'`: robots and quarter indexes legitimately change, and their hash tracks the last fetch |
 | Raw storage | object-store key behind a storage interface; a local implementation is the first backend, and one key function is shared by loader and worker |
@@ -959,7 +1026,8 @@ only. The unreachable in-worker hash check is dropped, because the trigger and t
 protect the bytes.
 
 Tests that cover the frontier: `429` sets `blocked_until` and leaves the row pending; a
-disallowed path is never fetched; `304` leaves the frontier and ledger unchanged.
+disallowed path is never fetched; a `304` to the planner's conditional fetch leaves the
+frontier and ledger unchanged.
 
 Schema changes, edited into `0001_init.sql` because no database has been seeded:
 
@@ -1016,6 +1084,12 @@ convention (one place to read the graph beats one place to guess it).
 ---
 
 ## D42 — The source seam: frontier identity is a port, publication identity is a ledger
+
+**Status: accepted; names partly superseded by D48.** The two ports and the
+two-transaction rationale stand. The ledger is now the shared `SpecResultLedger` in
+`Infrastructure/Sources/Spec/` (not `Spec2026ResultLedger`); both `Spec2026Source` and
+`Spec2017Source` implement `IFrontierSource`; the ports live in
+`Application/Sources/Ports/`. Per-suite names below are the original 2026-only naming.
 
 **Decided.** The planner no longer knows what SPEC publishes. Two ports carry the
 source facts:
@@ -1134,6 +1208,13 @@ D15 stands: the query is exercised by a pipeline test against the real database.
 
 ## D46 — The API: endpoints in controllers, a generated committed document
 
+**Status: accepted; generated-client path and `Program.cs` scope superseded in part.** The
+client is generated into `web/src/api/generated` with the hand-written `web/src/api/client.ts`
+outside it, and drift is checked by `npm run api:check` (not CI). `Program.cs` is still
+composition, and now also configures response compression and static SPA hosting with an
+`index.html` fallback and 404 guards for unmatched `/api/*` and `/openapi/*`; see the
+[API module doc](../src/BenchCollect.Api/README.md). The contract rules below stand.
+
 **Decided.** Every HTTP endpoint in `BenchCollect.Api` is declared in an `[ApiController]`
 class derived from `ControllerBase`, with attribute routing and literal per-source route
 templates. Each action pins its operationId with `[EndpointName]`, its tag with
@@ -1141,7 +1222,7 @@ templates. Each action pins its operationId with `[EndpointName]`, its tag with
 `Program.cs` is composition only: service registrations, `AddControllers`,
 `MapControllers`, `MapOpenApi`, and the `Program` partial the tests anchor on.
 
-The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x runs in the app, `Microsoft.Extensions.ApiDescription.Server` generates the document at build time, the document is `openapi.json` in the repository root, `@hey-api/openapi-ts` writes `web/src/api`, and CI regenerates the client into a temporary directory and fails when it differs from the committed one.
+The contract is generated and committed. `Microsoft.AspNetCore.OpenApi` 10.0.x runs in the app, `Microsoft.Extensions.ApiDescription.Server` generates the document at build time, the document is `openapi.json` in the repository root, `@hey-api/openapi-ts` writes `web/src/api/generated`, and `npm run api:check` regenerates the client into a temporary directory and fails when it differs from the committed one.
 
 **Routing is per source, and literal.** Each source owns one literal route prefix inside its
 controller: `GET /api/spec-cpu-2026/observations` and `GET /api/spec-cpu-2026/aggregates`
@@ -1210,6 +1291,11 @@ document is the contract, and the check fails when the committed client drifts f
 ---
 
 ## D47 — The read model is composed: blocks follow what renders them
+
+**Status: accepted; extended by D48.** Both suites now have their source-named reader,
+port, composed record and controller: `SpecCpu2026Observation` on the 2026 side and
+`SpecCpu2017Observation` on the 2017 side; the aggregate seam stays neutral and unchanged.
+The blocks rationale below stands.
 
 **Decided.** Served rows are composed, not flat, and a block exists where one component
 receives two or more fields together. `Observation` holds the corpus-neutral facts:
@@ -1305,6 +1391,18 @@ except for the constants the profile carries.
 
 ## D49 — The collection screen: layers, projection, and the URL as state
 
+**Status: accepted; component inventory partly superseded.** This entry was patched after it
+was first written, so its component lists are not the current inventory. The current rules
+and inventories are owned by the [frontend hub](../web/README.md), the
+[UI kit](../web/src/components/ui/README.md), the
+[shared components contract](../web/src/components/shared/README.md), the
+[domain components contract](../web/src/components/domain/README.md), the
+[routes](../web/src/routes/README.md), [domain collections](../web/src/domain/collections/README.md),
+[data collections](../web/src/data/collections/README.md) and
+[use-collection-query](../web/src/lib/use-collection-query/README.md) module docs. Where a
+list here differs from those docs or from `web/src/components/architecture.spec.ts`, the
+module docs and the spec govern. The layering, projection and URL rationale below stands.
+
 **Decided.** The frontend is split into a library and a business layer, and everything a
 screen shows is projected before it renders:
 
@@ -1367,8 +1465,10 @@ screen shows is projected before it renders:
 - The component layers have since grown: `components/shared/` now also holds `Select`,
   `TabBar`, `ListState`, `ExternalLink` and `PaginationControls`, `TableSkeleton` takes the
   column list, the page mechanics and flags are folded into `lib/use-collection-query` (D51),
-  and `CollectionTable` and `BenchmarkFilter` live in `components/domain/`. `docs/ui-kit.md`,
-  `docs/shared-components.md` and D50 are the record.
+  and `CollectionTable` and `BenchmarkFilter` live in `components/domain/`. The
+  [UI kit](../web/src/components/ui/README.md) and
+  [shared components](../web/src/components/shared/README.md) module docs and D50 are the
+  record; this list is a patched historical snapshot.
 
 **Why the split.** The library can only own a dash if it does not know what a value means;
 `ValueText` renders an absent value once, and `domain/shared/format/format.ts` never mentions it.
@@ -1423,11 +1523,18 @@ half mechanically, and the screen half is review's job.
 
 ## D50 — Component layers: themes, names, icons and where business components live
 
+**Status: accepted.** The current layer contracts live in the
+[UI kit](../web/src/components/ui/README.md), the
+[shared components contract](../web/src/components/shared/README.md) and the
+[frontend hub](../web/README.md).
+
 **Decided.** The frontend has two library layers — `components/ui/` (the shadcn-vue copies
 and hand-written markup wrappers) and `components/shared/` (data-agnostic presentation above
 them) — and one business layer, `components/domain/`. Their boundaries, owned conventions and
-promotion backlog are recorded in `docs/ui-kit.md` and `docs/shared-components.md`; the
-rules in `web/src/components/architecture.spec.ts` stay the mechanical guard.
+promotion backlog are recorded in the
+[UI kit](../web/src/components/ui/README.md) and
+[shared components](../web/src/components/shared/README.md) module docs; the rules in
+`web/src/components/architecture.spec.ts` stay the mechanical guard.
 
 - **Themes.** Light and dark are both supported. Light tokens live in `:root` of
   `web/src/style.css`, dark tokens in a `.dark` block, and the `dark:` variant is bound to the
@@ -1482,7 +1589,7 @@ asserted markup wiring and would freeze the implementation.
 
 **Consequence.** Implemented: the moves, the theme blocks, the pruned classes and the shared
 components are in the tree, the architecture spec and `web/biome.json` are unchanged, and
-`docs/ui-kit.md` and `docs/shared-components.md` record what landed. Views are not emptied:
+the UI kit and shared components module docs record what landed. Views are not emptied:
 each keeps its own chrome — markup, layout, headings, copy and wiring — without the rules.
 
 ## D51 — View state: one union, one mixin, one collection-query composable
@@ -1527,6 +1634,47 @@ import each other. A composable in the route layer. Flag-shaped renderer props (
 render, so renderers are audited when a member is added. A by-id 404 is a route record or a
 new status, never a silent `empty`. A non-collection, single-item query wrapper is a later
 candidate beside `useCollectionQuery`, not part of this change.
+
+---
+
+## Rulings R1–R25 — component layers
+
+Settled rulings from the component-layer design pass (the shared-components review that
+produced D49–D51). They are recorded here as rationale and history so the stable `R`
+numbers used by D50 and D51 remain resolvable; the **current** layer rules live in
+[`../web/src/components/ui/README.md`](../web/src/components/ui/README.md),
+[`../web/src/components/shared/README.md`](../web/src/components/shared/README.md), the
+[frontend hub](../web/README.md) and its module docs, and
+`web/src/components/architecture.spec.ts`. Where a ruling describes a past state of the
+code, the module docs govern.
+
+| Ruling | What it settled |
+|---|---|
+| R1 | A shared select takes a `label` prop; there is no separate "labeled select" wrapper. Shipped as `components/shared/Select`. |
+| R2 | `aria-busy` stays per call site; no shared pending wrapper. |
+| R3 | Dot-joined display strings are banned: display text is never assembled by joining parts with a separator (`' · '`); the parts render as separate elements. Display only — key and path builders join mechanically and stay. No spec enforces the ban: review is the guard. |
+| R4 | `LabelledItem` is the shared label/value pair — the `<dl>`/`<dt>` example — and `StatisticsBlock` is its first site. |
+| R5 | No `tw-animate-css`; the animation classes on the copied select content are pruned (done in D50). |
+| R6 | Every table, `TableSkeleton` included, renders a `THead`. The column descriptor list feeds it; the skeleton takes the column list (`readonly string[]`) and renders the labels (R11). |
+| R7 | Icons are allowed in shared primitives: `components/shared/` may import `@lucide/vue`; rule 2 never inspected package imports. `ExternalLink` is the icon example. |
+| R8 | Business-aware presentation belongs in `components/domain/`, never in `routes/`. `CollectionTable` and `BenchmarkFilter` live there; `SuiteTypeSwitch` renders the shared `TabBar` while its `router.push(renderSwitchTarget(...))` wiring stays in the route. |
+| R9 | Page sizes stay: `PAGE_SIZE_OPTIONS` remains in `domain/collections/list-params/list-params.ts` and reaches the pagination control as the `pageSizes` prop. |
+| R10 | A shared component is named for what it is, plainly: the shared select is `Select`, with an optional `label` prop. The `-Controlled` suffix is reserved for components wired to a form-state library. |
+| R11 | `TableSkeleton` takes the column list (`readonly string[]`) rather than a count and renders a `THead` carrying the labels (rider on R6). |
+| R12 | A view keeps only view-specific chrome with no business logic in it: its markup, layout, headings, state copy, and the wiring of composables and components. Anything with a rule in it is not chrome and leaves the view. |
+| R13 | No lexical guard for R3: a spec rule scanning for the banned join was considered and rejected. The ban stands and is enforced in review. |
+| R14 | No specs for the shared components in the backlog: the proposed specs were rejected as implementation-tied. `ValueText.spec.ts` and `PaginationControls.spec.ts` stand and travel with their components. R25 amends this for `ListState` alone. |
+| R15 | View state is one union prop over the mixin `IViewStateProps` (`state: TViewState`, optional `refetching`), and every renderer extends the mixin. |
+| R16 | `aria-busy` stays per call site (R2 unchanged); `ListState` does not render `refetching` — the dim and `aria-busy` are the call site's. |
+| R17 | Vocabulary: `loading`/`load-error` for the first attempt, `refetching`/`refetch-error` for a subsequent one — it replaces TanStack's `pending`/`fetching` names at the layer boundary. |
+| R18 | The error kind is the status: `ListState` renders `load-error` and `refetch-error` alike, and the call site decides which it wants to show. |
+| R19 | `loading` is a status and `refetching` is a boolean, and they are disjoint: loading implies not refetching, and `refetching = isFetching && !loading`. |
+| R20 | Rule 5 is not widened: the page mechanics, the state builder and `useCollectionQuery` live in one merged module, `lib/use-collection-query`. |
+| R21 | The precedence is pinned in the module spec through the real composable and `toViewState`, not restated as a rule in a view. |
+| R22 | Repository-wide type naming: type aliases get a `T` prefix and interfaces an `I` prefix; generated code (`web/src/api/generated/**`, `lib/cn-tables.ts`) and names vendored from packages are excluded. |
+| R23 | Copy overrides are slot content named by state (`loading`, `error`, `outOfRange`, `empty`; action slots `errorAction`, `outOfRangeAction`); the defaults are fallbacks; `StatePanel` is a two-slot card with no props; `TViewContent` is dropped. |
+| R24 | The composable is `useCollectionQuery` — Collection, not List. |
+| R25 | `ListState` gets its own spec, amending R14 for `ListState` only: the status chain, the slots and the fallbacks are behaviour. |
 
 ---
 

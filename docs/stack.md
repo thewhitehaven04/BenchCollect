@@ -1,157 +1,88 @@
 # Stack
 
-Chosen technology per layer. Versions are pinned when the first project file is created,
-not here; this document records the choice and the reason so a later change is deliberate.
+Current baseline of installed and selected technology. Versions are the ones in the project
+files today; the reasons and the evidence behind each choice live in
+[`decisions.md`](decisions.md) (D-numbers below). A new package or a swap is deliberate:
+record it there with its reason and, for a frontend bundle figure, the build, externals and
+compression it was measured under (D13).
 
 ## Backend
 
-| Layer | Choice | Reason |
+| Layer | Current choice | Reason / decision |
 |---|---|---|
-| Runtime | **.NET 10 LTS**, `net10.0`, SDK 10.0.404 | Decided 2026-11-22. .NET 8 left support on 2026-11-10. Single binary, predictable memory. Pinned in `global.json` |
-| API | ASP.NET Core MVC controllers | Attribute routing, built-in OpenAPI, no extra document library |
-| Data access | **Dapper**, over Npgsql | Reads are aggregate SQL over views; the three dominant paths (percentile grouping, bulk upsert, append-only writes) are all outside what LINQ translates well |
-| Database | **PostgreSQL 17** (17.10 locally) | `percentile_cont` and `stddev_samp` available, real types, mature indexing. SQLite was a close second and rejected in D16 |
-| Migrations | **DbUp** (`db/migrations/*.sql`, forward-only) | Plain SQL, journal table, no model to keep in sync. Forward-only justified by the raw cache: a rebuild costs no requests |
-| HTML parsing | AngleSharp | One job only: the three quarter index pages. Results are CSV. `net10.0` target has no dependencies |
-| HTTP client | `HttpClient` with `SocketsHttpHandler` | One handler per host, connection limit of one |
-| Rate limiting | **Postgres host gate**: `host_state.next_allowed_at` advanced by `update … returning` | One floor shared by every worker on every machine. `System.Threading.RateLimiting` was dropped: a per-process limiter duplicates the database gate (D2) |
-| Retry and backoff | **Hand-written loop**, 5xx only, two attempts, 10 s backoff | One rule in one loop. Polly was rejected: a `429` is a database row, not a circuit to break |
-| API contract | **Built-in OpenAPI generator** + build-time document | `openapi.json` committed; `@hey-api/openapi-ts` writes `web/src/api`; a check regenerates into a temporary directory and fails on difference |
-| Tests | **xUnit v3** + `FakeTimeProvider` + `WebApplicationFactory` | Three categories, not four: unit, pipeline, ingest state (D21) |
-| Ingest runtime | Console app in the same solution | Multi-hour, resumable, scheduled outside the web process |
+| Runtime | .NET 10 (`net10.0`), SDK `10.0.301` pinned in `global.json` | Supported LTS, single binary, predictable memory (D14) |
+| API | ASP.NET Core MVC controllers; built-in `Microsoft.AspNetCore.OpenApi` 10.0.15 | Attribute routing, built-in OpenAPI 3.1 document, no extra document library (D46) |
+| Data access | Dapper 2.1.100 over Npgsql 11.0.0 | Reads are aggregate SQL over views; percentile grouping, bulk upsert and append-only inserts are outside what LINQ translates well (D15) |
+| Database | PostgreSQL 17 | `percentile_cont`, `stddev_samp`, real types, mature indexing; SQLite rejected (D16) |
+| Migrations | DbUp (`dbup-postgresql` 7.0.1), plain `db/migrations/*.sql`, forward-only | Plain SQL and a journal, no model to keep in sync. Forward-only is justified by the raw cache: a rebuild costs no requests (D17) |
+| HTML parsing | AngleSharp 1.11.0, confined to `Infrastructure/Sources/Spec/IndexParser.cs` | The quarter index is the one HTML surface and the one place a silent regex under-match loses hundreds of results (D18) |
+| HTTP client | `HttpClient`, one per Ingest run (60 s timeout), conditional GET with `If-None-Match`, identifiable user agent `BenchCollect/0.1` | No retry, pacing or cache in the adapter; those belong to the worker and the queue (D2, D37) |
+| Rate limiting | Postgres host gate: `host_state.next_allowed_at` advanced by `update … returning` | One floor shared by every worker on every machine (D2, D38) |
+| Retry and backoff | Hand-written loop in the frontier worker, 5xx only, one retry after 10 s | One rule in one loop; a `429` is a database row, not a circuit to break (D2) |
+| API contract | Committed `openapi.json` generated at build by `Microsoft.Extensions.ApiDescription.Server` 10.0.15; `@hey-api/openapi-ts` 0.99.0 generates `web/src/api/generated` | C# shares no types with TypeScript; the document is the contract (D46) |
+| Tests | xUnit v3 4.0.3, `Microsoft.AspNetCore.Mvc.Testing` 10.0.15, `Microsoft.Extensions.TimeProvider.Testing` 11.0.1 | Unit, pipeline and ingest-state categories (D21) |
+| Ingest runtime | Console app in the same solution; `Microsoft.Extensions.DependencyInjection` 10.0.15 for its per-run container; DbUp 7.0.1 | Multi-hour, resumable, scheduled outside the web process (D41) |
 
-Schema: twenty-eight tables in `0001_init.sql` plus `derived_value` deferred to phase 3.
-Nine vocabularies (`vendor`, `isa`, `isa_alias`, `power_kind`, `benchmark`,
-`compiler_family`, `compiler_family_alias`, `compiler_release`, `spec_subtest`),
-five product tables (`cpu`, `cpu_alias`, `cpu_power`, `platform`, `platform_alias`), two
-component tables (`dram`, `configuration_dram`), three publication tables (`result`,
-`spec_result`, `fetch_target`), six observation tables (`configuration`,
-`spec_configuration_language`, `measurement`, `spec_measurement`, `spec_benchmark`,
-`spec_subtest_measurement`), three operational (`host_state`, `ingest_job`,
-`unmatched_name`). Eighteen enum types for closed vocabularies. Rules in D22–D34.
-
-Solution layout:
-
-```
-BenchCollect.sln
-src/BenchCollect.Domain         value objects and pure rules, no dependencies
-src/BenchCollect.Application    use cases: read path, frontier drain, planner, loader, curation
-src/BenchCollect.Infrastructure driven adapters: Postgres, HTTP, artefact files, robots, SPEC parsers
-src/BenchCollect.Api            endpoints, DI, OpenAPI; static hosting for the SPA not wired yet
-src/BenchCollect.Ingest         cli: migrate | discover | fetch | parse | derive | audit
-db/migrations/                  0001_*.sql, applied by DbUp, zero-padded names
-tests/BenchCollect.Tests        xUnit v3
-tests/fixtures/                 captured source files, the offline corpus
-web/                            Vue 3 + Vite SPA: component layers, domain/data/routes modules, generated client
-```
-
-`Domain`, `Application` and `Infrastructure` hold every rule, and both `Api` and `Ingest`
-reference them, so the fetch delay, the parse and the normalisation exist once.
+Assembly and project roles are in [`architecture.md`](architecture.md); local API
+composition is in [`src/BenchCollect.Api/README.md`](../src/BenchCollect.Api/README.md) and
+ingest commands in [`src/BenchCollect.Ingest/README.md`](../src/BenchCollect.Ingest/README.md).
 
 ## Frontend
 
-| Layer | Choice | Reason |
+| Layer | Current choice | Reason / decision |
 |---|---|---|
-| Framework | Vue 3, Composition API, `<script setup>` | Decided |
-| Language | TypeScript, strict | Decided |
-| Build | Vite | Decided |
-| Routing | **Vue Router 5** | 9.2 KB gz. Decided 2026-11-16 against a hand-rolled ~1 KB router. Costs ~9 KB more but provides guards, scroll restoration, typed route records and a maintained implementation |
-| Server state | TanStack Query (`@tanstack/vue-query`), 11.1 KB gz | Explicit staleness and invalidation across filter-driven queries |
-| Rendering | Client-side only, SPA | Interactive charts are client-rendered regardless; no SEO requirement |
-| API client | Generated by `@hey-api/openapi-ts` from the backend OpenAPI document into `web/src/api` | C# shares no types with TS, so codegen replaces it. A check regenerates into a temporary directory and fails on drift |
-| Charting | **D3 submodules**, manually integrated | Decided 2026-11-16 for flexibility and size: `d3-scale`, `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format` (16.8 KB gz measured). The chart layer is ours: box plot, parallel coordinates, zoomable scatter, brush-to-filter, shared axes |
-| Chart ownership | D3 for maths and layout, Vue for DOM | No `selectAll` inside a `v-for` block; charts render from props, and interaction state lives in a composable |
-| Styling | **shadcn-vue**, copy-in components over `reka-ui`, Tailwind 4, CSS custom properties, `cva`, `cn`, `@lucide/vue` icons | Decided 2026-11-16. No remote font: the Google Fonts import is removed and the font family is a system stack |
-| Class merging | **`cn`** (npm package, 10.2 KB gz default entry), shipped as `cn build` compiled tables: `createCn(tables)` from `cn/engine`, tables fitted to this project's sources at `buildStart` (D11). Entry chunk 101.5 KB gz, production build, oxc minify, `gzip -9` | Kept because conflicting utilities must resolve, and forking the generated components is worse. Correctness over bytes |
-| Component scope | Behavioural primitives + basics only | Take dialog, dropdown-menu, select, popover, tooltip, tabs, slider, button, input, label, separator. Write table, card, badge, skeleton by hand: they are markup wrappers with no behaviour. A component is copied the first time a screen needs it, not in one batch (D12); see `docs/ui-kit.md` |
-| Component layers | `components/ui/` primitives, `components/shared/` data-agnostic presentation, `components/domain/` business-aware presentation | Boundaries, owned conventions and the promotion backlog are recorded in `docs/ui-kit.md` and `docs/shared-components.md`, with the rulings in D50 |
+| Framework and language | Vue 3.5, Composition API, `<script setup>`; TypeScript 6 strict | D6 |
+| Build | Vite 8 with `@vitejs/plugin-vue` | D6 |
+| Routing | Vue Router 5.7.1 | Guards, scroll restoration, typed route records; a hand-rolled router was rejected (D8) |
+| Server state | `@tanstack/vue-query` 5.108.7 | Explicit staleness, caching by key and invalidation across filter-driven queries (D9, D51) |
+| Rendering | Client-side only, SPA | The interactive core is client-rendered regardless; no SEO requirement (D7) |
+| API client | Generated by `@hey-api/openapi-ts` 0.99.0 into `web/src/api/generated`, runtime `@hey-api/client-fetch` 0.13.1; hand-written `web/src/api/client.ts` sits outside, owns the single `setConfig` and sets `baseUrl` from `VITE_API_BASE_URL` or same-origin `''` | Codegen clears its output directory, so the hand-written file must live outside it (D46, D49) |
+| Styling | shadcn-vue copy-in components over `reka-ui` 2.12.0, Tailwind 4 (`@tailwindcss/vite`), CSS custom properties in `web/src/style.css`, `class-variance-authority`, `cn`, `@lucide/vue` | No remote font: system font stack (D11) |
+| Class merging | `cn` 0.5.2 as compiled tables (`createCn(tables)` from `cn/engine`), built from project sources at Vite `buildStart` and by `npm run cn:gen` into `web/src/lib/cn-tables.ts` | Conflicting utilities must resolve; correctness over bytes (D11) |
+| Component scope | Copied behavioural primitives present: button, label, separator, select, tabs. Hand-written markup wrappers: table, card, badge, skeleton. Copied on first need, not in one batch | D12; current inventory and rules in the [UI kit](../web/src/components/ui/README.md) |
+| Component layers | `components/ui/` primitives, `components/shared/` data-agnostic presentation, `components/domain/` business-aware presentation; `lib/` generic, `domain/`, `data/`, `routes/` | Edges enforced by `web/src/components/architecture.spec.ts`; D49–D51 and [frontend hub](../web/README.md) |
+| Frontend tests and lint | Vitest 5 + happy-dom + `@vue/test-utils`; Biome 2.6; `vue-tsc` 3.4 | `npm run test:run`, `npm run check`, `npm run typecheck` |
+
+### Planned, not installed
+
+- **Chart layer — D3 submodules, hand-written over Vue DOM (D10).** No `d3-*` package is in
+  `web/package.json` and no chart code exists. The selection on record is `d3-scale`,
+  `d3-shape`, `d3-array`, `d3-quadtree`, `d3-format` plus types as dev dependencies; D3 owns
+  maths and layout, Vue writes the DOM; charts are lazy per-view chunks under the D13
+  budget. Not installed until the chart work starts.
+- **Remaining shadcn-vue primitives** from D12 (dialog, dropdown-menu, input, popover,
+  slider, tooltip) are copied on first need; they are not in the tree.
+- **Dark-theme control.** The `.dark` token block and class-bound `dark:` variant exist in
+  `style.css`; the control that sets the class is app work and is not built.
 
 ## Explicitly not used
 
-- **Nuxt.** Two usable features, both replaceable, and it replaces Vue Router.
-- **SSR.** No SEO requirement, interactive core is client-side, second render path to maintain.
-- **A cross-suite score model.** Scores are normalised per suite and cohort.
-- **Blender Open Data.** Out of scope.
-- **Vercel-style serverless for the API.** .NET does not deploy there.
-- **ECharts, LightningChart, Vega-Lite, Plotly.** Charting alternatives, measured and
-  rejected. ECharts was the earlier choice at 120–200 KB for four chart types; the project
-  prefers flexibility and a smaller bundle, so D3 with a hand-written chart layer wins.
-  LightningChart is commercial, monolithic and aimed at GPU-scale streaming.
-  Vega-Lite and Plotly are 250–400 KB and no more capable for these four charts.
-- **Observable Plot, uPlot, Chart.js.** Rejected earlier on coverage: no parallel
-  coordinates, or no box plots, or time series only.
-- **Svelte, SvelteKit, Solid, Preact, Angular.** Measured and considered on 2026-11-16.
-  SvelteKit matches Vue + Vue Router on size (33.8 vs 34.0 KB gz for the same three-route
-  app), so the decision turned on the router and component ecosystems, where Vue Router's
-  weekly downloads exceed the most-used Svelte router by ~280×, the best-fitting Svelte
-  router has not been updated since July 2024, and the remainder are hash-only or
-  single-maintainer. Solid and Preact offer no benefit for this workload. Angular is the
-  wrong weight class.
-- **Nuxt.** Measured at 61.2 KB gz for a blank static build against SvelteKit's 33.8 and
-  Vue's 34.0. Its value is modules and SSR, neither of which this project needs.
+- **Frontend:** Nuxt (modules and SSR not needed); SSR (no SEO requirement, second render
+  path); a cross-suite score model; Blender Open Data; Vercel-style serverless for the API
+  (.NET does not deploy there); chart libraries — ECharts, LightningChart, Vega-Lite,
+  Plotly, Highcharts, Chart.js, Observable Plot, uPlot were measured or assessed and
+  rejected in D10; Svelte/SvelteKit, Solid, Preact and Angular were rejected in D6 with the
+  router and component ecosystems deciding; `tw-animate-css` (D50).
+- **Backend:** EF Core and EF-only migrations (D15); FluentMigrator, Evolve, grate,
+  Roundhouse (D17); Polly (D2); Swashbuckle, NSwag (D46); SQLite (D16); regex instead of an
+  HTML parser for the index (D18); native AOT (D14); a message broker or second queue table
+  (D38); MediatR or an `IHandler` interface per use case (D41).
 
-## Backend, explicitly not used
+## Choosing a boundary
 
-- **EF Core.** The three dominant operations are percentile grouping, bulk
-  `ON CONFLICT DO NOTHING`, and append-only inserts; LINQ translates none of them well, and
-  change tracking has nothing to track. Using EF only for migrations would describe the
-  schema twice (D15).
-- **FluentMigrator, Evolve, grate, Roundhouse.** All workable. DbUp won on being plain SQL
-  with a journal and nothing else to learn (D17).
-- **Polly.** One retry rule in one sequential loop; a `429` is recorded in `host_state`, not
-  handled by a circuit breaker (D2).
-- **Swashbuckle, NSwag.** The built-in generator emits OpenAPI 3.1 on .NET 10 and needs no
-  second schema pipeline (D46).
-- **SQLite.** Genuinely close: one file, zero operations, WAL fits one writer and many
-  readers. Rejected on D16, mainly so the SQL and the engine match what .NET work uses.
-- **Regex instead of an HTML parser.** Three index pages, but a regex that silently matches
-  250 of 302 links is the failure mode the project most wants to avoid (D18).
-- **Native AOT.** Would cut the 27 MB trimmed publish further, but Dapper maps by
-  reflection and would need hand-written mappers for no benefit at this size (D14).
+- Backend dependencies point inward: `Domain` has no packages, `Application` only the BCL,
+  `Infrastructure` holds the I/O packages, and `Api` / `Ingest` are the only composition
+  roots. A new driver belongs in the existing driven-port pattern; see
+  [`architecture.md`](architecture.md).
+- C# and TypeScript share nothing but `openapi.json`. Change the API, regenerate the
+  document at build, run `npm run api:gen`, and let `npm run api:check` prove the tree.
+- Frontend imports are constrained per layer and checked mechanically; the allowlists and
+  rules are in `web/src/components/architecture.spec.ts`, summarised in the
+  [frontend hub](../web/README.md).
+- A new source or suite is a folder, a profile/vocabulary migration and route/controller
+  wiring, not a new abstraction (D48).
 
-## Measured baselines
+## Still open
 
-Latest re-measure 2026-12-12; rows not re-measured then are from the original comparison and are not relied on for the current choice.
-
-Blank three-route apps, production builds, gzip -9, framework `external` in library
-measurements. Reproduce before quoting: externalise the framework by pattern
-(`/^vue(\/|$)/`, `/^svelte(\/|$)/`) and check the output contains no framework code.
-
-| Stack or component | gz |
-|---|---|
-| Vue 3 + Vue Router, 3 routes | 33.0 KB |
-| Vue 3 + hand-rolled router, 3 routes | 23.4 KB |
-| Vue 3 + router + TanStack Query | 44.8 KB (34.2 KB with a hand-rolled router) |
-| SvelteKit, 3 routes | 33.6 KB |
-| SvelteKit 3 + TanStack Svelte Query | 46.0 KB |
-| Nuxt 4, blank static build | 61.2 KB |
-| `@tanstack/vue-query` | 11.1 KB |
-| `@tanstack/svelte-query` | 9.9 KB (v6) |
-| Vue Router 5 production build | 9.2 KB |
-| `cn` | 10.2 KB (package default entry, full runtime) |
-| `class-variance-authority` | 0.6 KB |
-| `tailwind-variants` | 17.4 KB |
-| `clsx` + `tailwind-merge` | 9.0 KB |
-| `reka-ui` dialog set | 11.8 KB |
-| `bits-ui` dialog set | 17.7 KB |
-| shadcn-vue dependency set, 15 components, `cn` | 66.0 KB — **current choice** |
-| shadcn-vue dependency set, `clsx` only | 57.4 KB |
-| shadcn-svelte, same 7 components | 59.2 KB |
-| reka-ui, 7 primitives, tree-shaken | 53.3 KB |
-| bits-ui, same 7 namespaces | 73.8 KB |
-| shadcn-svelte, same 15 components | 111.3 KB |
-
-## Open
-
-- **Hosting** for both API and ingest. Container host, scheduled container or runner; all
-  undecided. The API does not serve the SPA yet: static hosting plus an SPA fallback, or CORS for a split origin, is a deployment prerequisite (D7).
-- **CPU identity source.** The schema requires a `cpu` row with a `source_url`; where the
-  rows come from (hand-seeded list vs derived from `.cfg` with normalisation) is deferred
-  to phase 1. A few hundred distinct systems are expected, so this is not a trivial choice.
-- **Geekbench unblock.** Parked on a Cloudflare managed challenge (D3); no work planned.
-- **SPEC CPU 2017 date.** Adapter shares code with 2026; adding it is cheap once the
-  parser exists.
-
-Closed since the first draft: runtime version, data access, database engine, migration
-tool, HTML parser, retry strategy, OpenAPI generator, test framework, component shell,
-router variant.
+Hosting and deployment, and the chart layer's files/props/chunk boundary. See
+[`scope.md`](scope.md#open-decisions) and [`plan.md`](plan.md).
