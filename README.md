@@ -91,6 +91,8 @@ Project docs:
   request budgets.
 - [`docs/decisions.md`](docs/decisions.md) — the decision record: rationale, rejected
   alternatives, measurements, status annotations.
+- [`docs/responsive-layout.md`](docs/responsive-layout.md) — responsive layout principles for
+  current and planned screens, and when desktop and touch presentations are separate.
 
 Area hubs:
 
