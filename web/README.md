@@ -5,7 +5,8 @@ generated from the backend's OpenAPI document. It currently has one screen, the 
 screen; the comparison view and charts are not built. Backend area:
 [`docs/backend/README.md`](../docs/backend/README.md); HTTP wire contract:
 [`openapi.json`](../openapi.json). Stack and reasons:
-[`docs/stack.md`](../docs/stack.md).
+[`docs/stack.md`](../docs/stack.md). Responsive layout principles for current and planned
+screens: [`docs/responsive-layout.md`](../docs/responsive-layout.md).
 
 ## Stack and commands
 
