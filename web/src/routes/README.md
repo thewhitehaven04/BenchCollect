@@ -37,7 +37,8 @@ reads `to.params.suite` and `to.params.type`, and throws if they are not strings
 resolve; the path pattern makes the second case unreachable. It returns the codes the
 screen uses: `{ suite: TSuite, collectionType: TCollectionType }`. So the URL carries
 `spec-cpu-2017/results` and the screen receives `spec_cpu_2017`/`observations`; the mapping
-itself lives only in `domain/shared/suites/suites.ts` (see
+syncs the suite vocabulary in `domain/suites/suites.ts` and collection types in
+`domain/collections/collection-types/collection-types.ts` (see
 [`domain/collections`](../domain/collections/README.md)).
 
 Pinned by `routes/index.spec.ts` (redirect, every slug pair, unknown/case/code-shaped/trailing
@@ -104,7 +105,7 @@ check is in the [shared components contract](../components/shared/README.md#what
   the call to `useCollectionQuery`, URL resolution through `routes/paths`, and pushing a
   route.
 - **Leaves:** any rule — slug↔code mappings and benchmark vocabularies go to
-  `domain/shared/suites`; bounds, canonical query and switch targets to
+  `domain/suites`; collection types, bounds, canonical query and switch targets to
   `domain/collections`; DTO mapping and error wording to `data/collections`; generic page
   mechanics and view-state precedence to `lib/use-collection-query`; reusable
   presentation to `components/domain` (business-aware) or `components/shared`

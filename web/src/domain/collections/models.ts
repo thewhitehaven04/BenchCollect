@@ -1,5 +1,6 @@
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
 import type { TBenchmarkView, TProductView, TProvenanceView } from '@/domain/shared/blocks'
-import type { TCollectionType, TSuite } from '@/domain/shared/suites/suites'
+import type { TSuite } from '@/domain/suites/suites'
 
 export type TObservationRowView = {
     kind: 'observation'

@@ -1,7 +1,7 @@
 /**
  * Value and count meaning: what a number or a server-formatted string means to the user. Absent values stay `null` —
  * rendering that absence is the library's job, not this module's. This module is suite-agnostic; suite-specific value
- * formatting lives under `domain/shared/suites/`.
+ * formatting lives under `domain/suites/`.
  */
 
 export function formatValue(v: number | string | null | undefined, unit?: string): string | null {

@@ -2,10 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     benchmarkFromSlug,
     benchmarks,
-    collectionTypeFromSlug,
-    collectionTypes,
     slugOfBenchmark,
-    slugOfCollectionType,
     slugOfSuite,
     suiteFromSlug,
     suiteOfBenchmark,
@@ -21,13 +18,6 @@ describe('suites vocabulary', () => {
         }
     })
 
-    it('maps results to observations and summaries to aggregates', () => {
-        expect(collectionTypeFromSlug('results')).toBe('observations')
-        expect(slugOfCollectionType('observations')).toBe('results')
-        expect(collectionTypeFromSlug('summaries')).toBe('aggregates')
-        expect(slugOfCollectionType('aggregates')).toBe('summaries')
-    })
-
     it('round-trips every benchmark code through its slug', () => {
         for (const suite of suites) {
             for (const benchmark of benchmarks[suite.code]) {
@@ -41,8 +31,6 @@ describe('suites vocabulary', () => {
         expect(suiteFromSlug('SPEC_CPU_2017')).toBeNull()
         expect(suiteFromSlug('spec-cpu-2016')).toBeNull()
         expect(suiteFromSlug('')).toBeNull()
-        expect(collectionTypeFromSlug('observations')).toBeNull()
-        expect(collectionTypeFromSlug('aggregate')).toBeNull()
         expect(benchmarkFromSlug('spec_cpu_2017', 'bogus')).toBeNull()
         expect(benchmarkFromSlug('spec_cpu_2017', '2017_int_base')).toBeNull()
         expect(benchmarkFromSlug('spec_cpu_2017', 'INTEGER-BASE')).toBeNull()
@@ -61,11 +49,6 @@ describe('suites vocabulary', () => {
 
     it('covers every union member in the tables', () => {
         expect(suites.map((suite) => suite.code).sort()).toEqual(['spec_cpu_2017', 'spec_cpu_2026'])
-        expect(collectionTypes.map((collectionType) => collectionType.code).sort()).toEqual([
-            'aggregates',
-            'observations',
-        ])
-        expect(collectionTypes.map((collectionType) => collectionType.slug).sort()).toEqual(['results', 'summaries'])
     })
 
     it('gives both suites an exhaustive benchmark vocabulary', () => {
@@ -94,11 +77,9 @@ describe('suites vocabulary', () => {
 
     it('labels every entry', () => {
         for (const suite of suites) expect(suite.label).not.toBe('')
-        for (const collectionType of collectionTypes) expect(collectionType.label).not.toBe('')
         for (const suite of suites) {
             for (const benchmark of benchmarks[suite.code]) expect(benchmark.label).not.toBe('')
         }
         expect(suites.map((suite) => suite.label)).toEqual(['SPEC CPU 2017', 'SPEC CPU 2026'])
-        expect(collectionTypes.map((collectionType) => collectionType.label)).toEqual(['Results', 'Summaries'])
     })
 })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { benchmarks, suites } from '@/domain/shared/suites/suites'
+import { benchmarks, suites } from '@/domain/suites/suites'
 import { DEFAULT_LIMIT, LIMIT_MAX, LIMIT_MIN, PAGE_SIZE_OPTIONS, parseListQuery } from './list-params'
 
 function parse(query: Parameters<typeof parseListQuery>[2] = {}) {

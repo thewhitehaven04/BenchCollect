@@ -1,6 +1,6 @@
 import { formatValue } from '@/domain/shared/format/format'
-import { formatSpecValue } from '@/domain/shared/suites/spec-format/spec-format'
-import { suiteOfBenchmark, type TSuite } from '@/domain/shared/suites/suites'
+import { formatSpecValue } from '@/domain/suites/spec-format/spec-format'
+import { suiteOfBenchmark, type TSuite } from '@/domain/suites/suites'
 
 type TSuiteValueFormatter = (text: string) => string
 

@@ -5,8 +5,8 @@ import ProductBadge from '@/components/domain/ProductBadge/ProductBadge.vue'
 import ProvenanceLink from '@/components/domain/ProvenanceLink/ProvenanceLink.vue'
 import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import type { TObservationRowView } from '@/domain/collections/models'
-import { formatSpecCopyCount } from '@/domain/shared/suites/spec-format/spec-format'
-import { formatBenchmarkValue } from '@/domain/shared/suites/value-format/value-format'
+import { formatSpecCopyCount } from '@/domain/suites/spec-format/spec-format'
+import { formatBenchmarkValue } from '@/domain/suites/value-format/value-format'
 
 const props = defineProps<{ row: TObservationRowView }>()
 defineEmits<{ tap: [] }>()

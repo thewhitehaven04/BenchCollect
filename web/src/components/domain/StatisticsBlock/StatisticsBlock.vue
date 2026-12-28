@@ -4,7 +4,7 @@ import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import type { TAggregateRowView } from '@/domain/collections/models'
 import type { TBenchmarkView } from '@/domain/shared/blocks'
 import { formatCount } from '@/domain/shared/format/format'
-import { formatBenchmarkValue } from '@/domain/shared/suites/value-format/value-format'
+import { formatBenchmarkValue } from '@/domain/suites/value-format/value-format'
 
 const props = defineProps<{ statistics: TAggregateRowView['statistics']; benchmark: TBenchmarkView }>()
 

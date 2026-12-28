@@ -6,7 +6,7 @@ import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import { TD, TR } from '@/components/ui/table'
 import type { TObservationRowView } from '@/domain/collections/models'
 import { formatCount } from '@/domain/shared/format/format'
-import { formatBenchmarkValue } from '@/domain/shared/suites/value-format/value-format'
+import { formatBenchmarkValue } from '@/domain/suites/value-format/value-format'
 
 const props = defineProps<{ row: TObservationRowView }>()
 

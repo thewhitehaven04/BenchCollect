@@ -4,8 +4,8 @@ import AggregateRow from '@/components/domain/AggregateRow/AggregateRow.vue'
 import { collectionColumns } from '@/components/domain/CollectionTable/columns'
 import ObservationRow from '@/components/domain/ObservationRow/ObservationRow.vue'
 import { Table, TBody, TH, THead, TR } from '@/components/ui/table'
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
 import type { TCollectionRow } from '@/domain/collections/models'
-import type { TCollectionType } from '@/domain/shared/suites/suites'
 
 const props = defineProps<{ rows: TCollectionRow[]; collectionType: TCollectionType }>()
 

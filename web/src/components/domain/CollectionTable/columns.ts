@@ -1,4 +1,4 @@
-import type { TCollectionType } from '@/domain/shared/suites/suites'
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
 
 const observationColumns: readonly string[] = [
     'Benchmark',

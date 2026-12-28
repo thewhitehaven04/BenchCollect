@@ -25,7 +25,7 @@ types. Everything it renders arrives as props.
 
 ## Imports
 
-Allowed: `vue`, `domain/shared/`, the matching `domain/<domain>/` (here
+Allowed: `vue`, `domain/shared/`, `domain/suites/`, the matching `domain/<domain>/` (here
 `domain/collections/`), `components/shared/`, `components/ui/`, `lib/`, and its own
 sibling folders. A domain component may import another component in this same layer (for
 example `CollectionTable` imports `ObservationRow`, `AggregateRow` and the column

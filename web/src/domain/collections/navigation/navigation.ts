@@ -1,4 +1,5 @@
-import { benchmarkFromSlug, slugOfBenchmark, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
+import { benchmarkFromSlug, slugOfBenchmark, type TSuite } from '@/domain/suites/suites'
 
 export type TSwitchSource = {
     suite: TSuite

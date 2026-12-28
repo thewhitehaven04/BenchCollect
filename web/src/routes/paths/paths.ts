@@ -1,6 +1,7 @@
+import { collectionTypes, slugOfCollectionType } from '@/domain/collections/collection-types/collection-types'
 import { DEFAULT_LIMIT } from '@/domain/collections/list-params/list-params'
 import type { TSwitchTarget } from '@/domain/collections/navigation/navigation'
-import { collectionTypes, slugOfCollectionType, slugOfSuite, suites } from '@/domain/shared/suites/suites'
+import { slugOfSuite, suites } from '@/domain/suites/suites'
 
 /** The default collection, built from the vocabulary tables so a slug rename cannot leave it stale. */
 export const defaultPath = `/benchmarks/${slugOfSuite('spec_cpu_2017')}/${slugOfCollectionType('observations')}`

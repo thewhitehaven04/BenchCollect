@@ -116,6 +116,9 @@ function folderAfter(path: string, prefix: string): string | undefined {
     return rest.slice(0, slash)
 }
 
+/** Lower-level domains every other domain and data module may depend on. */
+const SUPPORTING_DOMAINS = new Set(['suites'])
+
 function isSiblingJump(edge: TEdge): boolean {
     const dataFolder = /^data\/([^/]+)\//.exec(edge.file)?.[1]
     if (dataFolder !== undefined) {
@@ -125,13 +128,18 @@ function isSiblingJump(edge: TEdge): boolean {
     if (!under(edge.file, 'domain')) return false
     const domainFolder = folderAfter(edge.file, 'domain/')
     const targetFolder = folderAfter(edge.target, 'src/domain/')
-    if (targetFolder === undefined || targetFolder === 'shared') return false
+    if (targetFolder === undefined || targetFolder === 'shared' || SUPPORTING_DOMAINS.has(targetFolder)) return false
     return targetFolder !== domainFolder
 }
 
 function isDomainLayerEdge(edge: TEdge): boolean {
     if (!under(edge.file, 'domain')) return false
-    if (isPrefix(edge.target, 'src/lib') || isPrefix(edge.target, 'src/domain/shared')) return false
+    if (
+        isPrefix(edge.target, 'src/lib') ||
+        isPrefix(edge.target, 'src/domain/shared') ||
+        isPrefix(edge.target, 'src/domain/suites')
+    )
+        return false
     const ownFolder = folderAfter(edge.file, 'domain/')
     return ownFolder === undefined || !isPrefix(edge.target, `src/domain/${ownFolder}`)
 }
@@ -139,7 +147,12 @@ function isDomainLayerEdge(edge: TEdge): boolean {
 function isDataLayerEdge(edge: TEdge): boolean {
     if (!under(edge.file, 'data')) return false
     if (isPrefix(edge.target, 'src/api/generated')) return false
-    if (isPrefix(edge.target, 'src/lib') || isPrefix(edge.target, 'src/domain/shared')) return false
+    if (
+        isPrefix(edge.target, 'src/lib') ||
+        isPrefix(edge.target, 'src/domain/shared') ||
+        isPrefix(edge.target, 'src/domain/suites')
+    )
+        return false
     // Bare package imports are external, not an upward edge inside our trees.
     if (!isInternal(edge.target)) return false
     const folder = folderAfter(edge.file, 'data/')
@@ -308,12 +321,12 @@ describe('architecture rules', () => {
         ])
     })
 
-    it('allows data/<domain> to reach only domain/shared and its own domain folder', () => {
+    it('allows data/<domain> to reach domain/shared, domain/suites and its own domain folder', () => {
         const synthetic: TEdge[] = [
             {
                 file: 'data/collections/endpoints/endpoints.ts',
-                specifier: '@/domain/shared/suites/suites',
-                target: normalizeSpecifier('data/collections/endpoints/endpoints.ts', '@/domain/shared/suites/suites'),
+                specifier: '@/domain/suites/suites',
+                target: normalizeSpecifier('data/collections/endpoints/endpoints.ts', '@/domain/suites/suites'),
             },
             {
                 file: 'data/collections/endpoints/endpoints.ts',
@@ -329,6 +342,28 @@ describe('architecture rules', () => {
 
         expect(violations(synthetic, isDataLayerEdge)).toEqual([
             'data/collections/endpoints/endpoints.ts → @/domain/other/models [src/domain/other/models]',
+        ])
+    })
+
+    it('allows domains to depend on the suites domain but not the reverse or on sibling domains', () => {
+        const synthetic: TEdge[] = [
+            {
+                file: 'domain/collections/models.ts',
+                specifier: '@/domain/suites/suites',
+                target: normalizeSpecifier('domain/collections/models.ts', '@/domain/suites/suites'),
+            },
+            {
+                file: 'domain/suites/suites.ts',
+                specifier: '@/domain/collections/models',
+                target: normalizeSpecifier('domain/suites/suites.ts', '@/domain/collections/models'),
+            },
+        ]
+
+        expect(violations(synthetic, isSiblingJump)).toEqual([
+            'domain/suites/suites.ts → @/domain/collections/models [src/domain/collections/models]',
+        ])
+        expect(violations(synthetic, isDomainLayerEdge)).toEqual([
+            'domain/suites/suites.ts → @/domain/collections/models [src/domain/collections/models]',
         ])
     })
 
