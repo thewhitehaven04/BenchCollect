@@ -1416,10 +1416,11 @@ screen shows is projected before it renders:
   keep-previous. It holds no
   business vocabulary, and `components/architecture.spec.ts` checks that lexically.
 - Business knowledge lives in `domain/`, grouped like `data/`. `domain/shared/` carries
-  what every screen reads: `suites/suites.ts` (vocabulary tables and the six slug↔code lookups),
-  `blocks.ts` (projection blocks) and `format/format.ts` (value meaning,
-  returning `string | null` and never a dash). `domain/collections/` holds the collection's
-  own rules: `models.ts` view models, `list-params/list-params.ts` bounds and canonical
+  what every screen reads: `blocks.ts` (projection blocks) and `format/format.ts` (value
+  meaning, returning `string | null` and never a dash). `domain/suites/` is the lower-level
+  suite domain: `suites.ts` (suite/benchmark vocabulary and slug↔code lookups) and its
+  suite-specific formatters. `domain/collections/` holds the collection's own rules:
+  `collection-types/collection-types.ts`, `models.ts` view models, `list-params/list-params.ts` bounds and canonical
   query, and `navigation/navigation.ts` pure semantic switch targets — suite, collection type, benchmark slug to
   keep or none, limit to preserve; no URL string and no query object. A new domain gets a
   sibling folder in both trees.
@@ -1433,7 +1434,8 @@ screen shows is projected before it renders:
   the envelope numbers. DTOs never leave `data/`, and components construct view models.
 - The URL speaks user-facing slugs (`spec-cpu-2017`, `results`, `integer-base`); the API and
   the code speak codes (`spec_cpu_2017`, `observations`, `2017_int_base`).
-  `domain/shared/suites/suites.ts` is the single mapping. `routes/paths/paths.ts` owns the URL shape —
+  `domain/suites/suites.ts` and `domain/collections/collection-types/collection-types.ts` are the single mappings.
+  `routes/paths/paths.ts` owns the URL shape —
   `defaultPath`, the route path pattern and the renderer from a semantic switch target to
   `{ path, query }` — all derived from the vocabulary tables; that pattern is the validation,
   so an invalid slug pair never matches the collection record and falls through to the

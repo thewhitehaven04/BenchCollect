@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import TabBar from '@/components/shared/TabBar/TabBar.vue'
-import { targetForSwitch } from '@/domain/collections/navigation/navigation'
 import {
     collectionTypeFromSlug,
     collectionTypes,
     slugOfCollectionType,
-    slugOfSuite,
-    suiteFromSlug,
-    suites,
     type TCollectionType,
-    type TSuite,
-} from '@/domain/shared/suites/suites'
+} from '@/domain/collections/collection-types/collection-types'
+import { targetForSwitch } from '@/domain/collections/navigation/navigation'
+import { slugOfSuite, suiteFromSlug, suites, type TSuite } from '@/domain/suites/suites'
 import { renderSwitchTarget } from '@/routes/paths/paths'
 
 const props = defineProps<{

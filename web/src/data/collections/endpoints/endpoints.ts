@@ -16,8 +16,9 @@ import {
     toAggregateRow,
     toObservationRow,
 } from '@/data/collections/view-models/view-models'
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
 import type { TCollectionRow, TListParams } from '@/domain/collections/models'
-import type { TCollectionType, TSuite } from '@/domain/shared/suites/suites'
+import type { TSuite } from '@/domain/suites/suites'
 
 type TListQuery = { benchmarkCode?: string; limit: number; offset: number }
 type TEnvelopeFallbacks = { limit: number; offset: number }

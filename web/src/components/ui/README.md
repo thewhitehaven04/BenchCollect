@@ -39,6 +39,25 @@ preference, so with no `.dark` class the app renders light-only. The control tha
 class is app work and is not built. There is no `tw-animate-css` package: the animation
 utilities on the copied select content are pruned (D50).
 
+### Container geometry
+
+Two container tiers keep corners and alignment consistent across pages:
+
+- a **top-level container** is the first container level directly below the page;
+- a **level-1 container** is a container directly inside a top-level container.
+
+Top-level containers own `--container-inset` (0.5rem): it is the page inset/padding of a
+surfaced top-level container, the basis of its outer radius `--radius-top`
+(`calc(var(--radius) + var(--container-inset))`, 18px), and the vertical gap between
+level-1 containers in the shared list (`RecordList`/`RecordSkeleton` use
+`gap-[var(--container-inset)]`). Level-1 containers align to that content box and use
+`--radius-level1` (the base `--radius`, 10px); their internal content padding stays the
+standard card padding (`p-4`). The relation keeps nested corners concentric:
+`--radius-top = --radius-level1 + --container-inset`. A borderless top-level container
+still uses the token for its list gap and aligns to the page content box; the radius
+relation applies when surfaces nest. `rounded-top` and `rounded-level1` are the Tailwind
+utilities; `Card` and the phone record cards use `rounded-level1` (no literal radii).
+
 ## Copied primitives
 
 Copied from shadcn-vue over `reka-ui`. Every folder has an `index.ts` barrel;

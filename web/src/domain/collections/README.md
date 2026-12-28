@@ -7,8 +7,8 @@ Frontend hub: [`web/README.md`](../../../README.md). Consumers:
 [`components/domain`](../../components/domain/README.md) and
 [`routes`](../../routes/README.md).
 
-Imports only `domain/shared/`, `lib/` and its own folder (rule 9; rule 2 family). A new
-domain gets a sibling folder here and in `data/`.
+Imports `domain/shared/`, the lower-level `domain/suites/`, `lib/` and its own folder
+(rule 9; rule 2 family). A new domain gets a sibling folder here and in `data/`.
 
 ## View models — `models.ts`
 
@@ -68,32 +68,27 @@ Pure semantic switch targets, no URL string and no query object.
 `renderSwitchTarget` from `routes/paths`; the URL shape is not decided here. Pinned by
 `navigation.spec.ts`.
 
-## Shared vocabulary and formatting boundaries
+## Vocabulary and formatting boundaries
 
-`domain/shared/` holds what every screen reads; `domain/collections` does not redefine it.
+This domain owns collection types; suite/benchmark vocabulary and suite-specific formatting
+live in the lower-level `domain/suites/`; whatever every screen shares stays in
+`domain/shared/`.
 
-- **`suites/suites.ts` is the single slug↔code mapping and vocabulary table.**
-    - Suites: `TSuite = 'spec_cpu_2017' | 'spec_cpu_2026'`; slugs `spec-cpu-2017` /
-      `spec-cpu-2026`; labels `SPEC CPU 2017` / `SPEC CPU 2026`.
-    - Collection types: `TCollectionType = 'observations' | 'aggregates'`; slugs `results`
-      (observations, label Results) and `summaries` (aggregates, label Summaries).
-    - Benchmarks per suite: four entries with slug `integer-base`, `integer-peak`,
-      `floating-point-base`, `floating-point-peak`, code `<year>_int_base`,
-      `<year>_int_peak`, `<year>_fp_base`, `<year>_fp_peak`, and labels. The two suites'
-      codes are disjoint.
-    - Exports the tables (`suites`, `collectionTypes`, `benchmarks`) and the only lookups:
-      `suiteFromSlug`, `collectionTypeFromSlug`, `benchmarkFromSlug(suite, slug)` (null for an
-      unknown slug) and `slugOfSuite`, `slugOfCollectionType`, `slugOfBenchmark`. Pinned by
-      `suites.spec.ts`.
-    - **The URL speaks user-facing slugs; the API and the code speak codes.** The single
-      mapping lives here; `routes/collection-params.ts` is the single path-parameter
-      resolution site and `routes/paths/paths.ts` the only URL builder.
-- **`blocks.ts`** — the shared projection blocks: `TProductView { vendor, model, isa? }`,
-  `TProvenanceView { label, href, note? }`, `TBenchmarkView { code, unit?, direction? }`,
-  `TDirection = 'higher' | 'lower' | 'neutral'`.
-- **`format/format.ts`** — value and count meaning, returning `string | null`.
-  `formatValue(v, unit?)`: null/undefined or an empty/whitespace-only string is `null`; a
-  number and its string form format identically (`String(v)`); the unit is appended with a
-  space only when a value is present. `formatCount(v)` is `formatValue(v)` with no unit.
-  It never emits a dash — rendering absence is the presentation layer's job
-  (`ValueText`). Pinned by `format.spec.ts`.
+- **`collection-types/collection-types.ts`** — the collection-type vocabulary:
+  `TCollectionType = 'observations' | 'aggregates'`; slugs `results` (observations, label
+  Results) and `summaries` (aggregates, label Summaries); the `collectionTypes` table and
+  the lookups `collectionTypeFromSlug` and `slugOfCollectionType`. Pinned by
+  `collection-types.spec.ts`.
+- **`domain/suites/`** — suite/benchmark vocabulary, slug↔code lookups and suite value
+  formatting. The collection types, suites and benchmarks all speak user-facing slugs in
+  the URL while the API and code speak codes: `routes/collection-params.ts` is the single
+  path-parameter resolution site and `routes/paths/paths.ts` the only URL builder.
+- **`domain/shared/blocks.ts`** — the shared projection blocks: `TProductView { vendor,
+  model, isa? }`, `TProvenanceView { label, href, note? }`, `TBenchmarkView { code, unit?,
+  direction? }`, `TDirection = 'higher' | 'lower' | 'neutral'`.
+- **`domain/shared/format/format.ts`** — suite-agnostic value and count meaning, returning
+  `string | null`. `formatValue(v, unit?)`: null/undefined or an empty/whitespace-only
+  string is `null`; a number and its string form format identically (`String(v)`); the unit
+  is appended with a space only when a value is present. `formatCount(v)` is `formatValue(v)`
+  with no unit. No formatter emits a dash — rendering absence is the presentation layer's
+  job (`ValueText`). Pinned by `format.spec.ts`.

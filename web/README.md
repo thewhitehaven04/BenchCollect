@@ -51,16 +51,17 @@ The table is the current map; the mechanical authority is
 [`src/components/architecture.spec.ts`](src/components/architecture.spec.ts), which pins
 the rules below. Edges point downward only.
 
-| Folder                             | Role                                                                                                                                 | May import (own tree unless a package)                                                                    | Imported by                                                |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `lib/`                             | Generic utilities and composables: `utils.ts` (`cn` via `createCn(tables)`), `key/`, `use-collection-query/`                         | nothing of ours; rule 5 allows only `lib/utils.ts` → the generated `lib/cn-tables.ts`                     | everything                                                 |
-| `components/ui/`                   | Library primitives over the design tokens: copied shadcn-vue behaviour plus hand-written markup wrappers                             | `vue`, `reka-ui`, `class-variance-authority`, `@vueuse/core`, `@lucide/vue`, `@/lib/utils`, its own files | `components/shared`, `components/domain`, `routes`         |
-| `components/shared/`               | Data-agnostic presentation above the primitives                                                                                      | `components/ui/`, `lib/`, its own layer, `vue`, `@lucide/vue`                                             | `components/domain`, `routes`                              |
-| `domain/shared/`                   | Business vocabulary every screen reads: suite/type/benchmark tables and slug↔code lookups, projection blocks, value/count formatting | `lib/`, own files                                                                                         | `domain/` folders, `data/`, `components/domain/`, `routes` |
-| `domain/<domain>/` (`collections`) | The domain's rules: view models, list params and bounds, pure navigation switch targets                                              | `domain/shared/`, `lib/`, own folder                                                                      | `data/<same domain>/`, `components/domain/`, `routes`      |
-| `data/<domain>/` (`collections`)   | Transport grouped by domain: endpoints and DTO→view-model mapping                                                                    | `@/api/generated`, `lib/`, `domain/shared/`, own domain's `domain/<domain>/`, own data folder             | `routes`                                                   |
-| `components/domain/`               | Business-aware presentation: aggregate/summary and observation components                                                            | `domain/shared/`, `domain/collections/`, `components/shared/`, `components/ui/`, `lib/`, `vue`            | `routes`                                                   |
-| `routes/`                          | Composition root: the router, route records and the screens                                                                          | any layer below plus `vue-router`                                                                         | `main.ts` only                                             |
+| Folder                             | Role                                                                                                                               | May import (own tree unless a package)                                                                           | Imported by                                                      |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `lib/`                             | Generic utilities and composables: `utils.ts` (`cn` via `createCn(tables)`), `key/`, `use-collection-query/`, `use-layout-family/` | nothing of ours; rule 5 allows only `lib/utils.ts` → the generated `lib/cn-tables.ts`                            | everything                                                       |
+| `components/ui/`                   | Library primitives over the design tokens: copied shadcn-vue behaviour plus hand-written markup wrappers                           | `vue`, `reka-ui`, `class-variance-authority`, `@vueuse/core`, `@lucide/vue`, `@/lib/utils`, its own files        | `components/shared`, `components/domain`, `routes`               |
+| `components/shared/`               | Data-agnostic presentation above the primitives                                                                                    | `components/ui/`, `lib/`, its own layer, `vue`, `@lucide/vue`                                                    | `components/domain`, `routes`                                    |
+| `domain/shared/`                   | Shared domain building blocks every screen reads: projection blocks and generic value/count formatting                             | `lib/`, own files                                                                                                | `domain/` folders, `data/`, `components/domain/`, `routes`       |
+| `domain/suites/`                   | Suite domain: suite/benchmark vocabulary and slug↔code lookups, suite-specific value and copy-count formatting                     | `domain/shared/`, `lib/`, own folder                                                                             | other `domain/` folders, `data/`, `components/domain/`, `routes` |
+| `domain/<domain>/` (`collections`) | The domain's rules: collection types, view models, list params and bounds, pure navigation switch targets                          | `domain/shared/`, `domain/suites/`, `lib/`, own folder                                                           | `data/<same domain>/`, `components/domain/`, `routes`            |
+| `data/<domain>/` (`collections`)   | Transport grouped by domain: endpoints and DTO→view-model mapping                                                                  | `@/api/generated`, `lib/`, `domain/shared/`, `domain/suites/`, own domain's `domain/<domain>/`, own data folder  | `routes`                                                         |
+| `components/domain/`               | Business-aware presentation: aggregate/summary and observation components                                                          | `domain/shared/`, `domain/suites/`, `domain/collections/`, `components/shared/`, `components/ui/`, `lib/`, `vue` | `routes`                                                         |
+| `routes/`                          | Composition root: the router, route records and the screens                                                                        | any layer below plus `vue-router`                                                                                | `main.ts` only                                                   |
 
 The enforced rules, by number: **1** generated API only under `data/**` and `api/client.ts`;
 **2** the library (`lib/`, `ui/`, `shared/`) never imports `domain`, `data`,
@@ -71,7 +72,8 @@ its own files; **5** `lib/` imports nothing of ours except `lib/utils.ts` → `c
 domain-free (the word list lives only in the spec); **7** `vue-router` only in `main.ts`,
 `App.vue` and `routes/**`, and `@/routes` only in `main.ts`; **8** `setConfig` only in
 `api/client.ts`; **9** `domain/` and `data/` stay grouped by domain, import only downward,
-and `domain/shared/` imports only `lib/` and itself.
+`domain/suites/` is the lower-level domain other domains and data may depend on, and
+`domain/shared/` imports only `lib/` and itself.
 
 Module contracts:
 
@@ -83,15 +85,20 @@ Module contracts:
   presentation components.
 - [`src/lib/use-collection-query/README.md`](src/lib/use-collection-query/README.md) — view
   state statuses, loading vs refetching, precedence, page mechanics, where `QueryClient` lives.
+- [`src/lib/use-layout-family/README.md`](src/lib/use-layout-family/README.md) — the 1200px
+  phone-family/desktop matchMedia composable.
 - [`src/domain/collections/README.md`](src/domain/collections/README.md) — view models, list
-  params and canonical URL rules, navigation targets, slug↔code ownership.
+  params and canonical URL rules, navigation targets, collection-type vocabulary ownership.
+- [`src/domain/suites/README.md`](src/domain/suites/README.md) — suite/benchmark vocabulary,
+  slug↔code lookups, suite-specific value and copy formatting.
 - [`src/data/collections/README.md`](src/data/collections/README.md) — endpoints, generated
   client use, DTO mapping, error wording.
 - [`src/routes/README.md`](src/routes/README.md) — route records and screens, URL resolution,
   what stays in a route, composition.
 
 `src/domain/shared/` has no separate README; its rules are covered by the domain and routes
-docs. `src/domain/collections/README.md` owns the shared-vocabulary and format boundary.
+docs. `src/domain/suites/README.md` and `src/domain/collections/README.md` own their
+vocabulary and format boundaries.
 
 ## URL contract
 
@@ -111,10 +118,11 @@ benchmark is written back as its slug, and a non-canonical address is replaced.
 
 **Vocabulary ownership.** The URL speaks user-facing slugs (`spec-cpu-2017`, `results`,
 `integer-base`); the API and the code speak codes (`spec_cpu_2017`, `observations`/`aggregates`,
-`2017_int_base`). `src/domain/shared/suites/suites.ts` is the single slug↔code mapping and
-`src/routes/collection-params.ts` the single path-parameter resolution site, so a URL never
-carries a code. The library layers and the hand-written primitives carry no domain
-vocabulary (rule 6). Details in the domain and routes module docs.
+`2017_int_base`). `src/domain/suites/suites.ts` owns the suite/benchmark slug↔code mapping
+and `src/domain/collections/collection-types/collection-types.ts` owns the collection-type
+mapping; `src/routes/collection-params.ts` is the single path-parameter resolution site, so
+a URL never carries a code. The library layers and the hand-written primitives carry no
+domain vocabulary (rule 6). Details in the domain and routes module docs.
 
 ## Cache and data fetching
 

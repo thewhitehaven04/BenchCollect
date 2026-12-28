@@ -5,9 +5,9 @@ besides `src/api/client.ts` that imports the generated client, and the only plac
 field names are spoken. Frontend hub: [`web/README.md`](../../../README.md). Consumers:
 [`routes`](../../routes/README.md) only.
 
-Imports: `@/api/generated`, `lib/key`, `domain/shared/` and its own `domain/collections/`
-models, plus its own folder (rules 1 and 9). Nothing above it in `data/` or `domain/` may
-be imported.
+Imports: `@/api/generated`, `lib/key`, `domain/shared/`, `domain/suites/` and its own
+`domain/collections/` models, plus its own folder (rules 1 and 9). Nothing above it in
+`data/` or `domain/` may be imported.
 
 ## Endpoints — `endpoints/endpoints.ts`
 

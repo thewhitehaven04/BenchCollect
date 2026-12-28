@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RouteLocationNormalized } from 'vue-router'
-import { collectionTypes, suites } from '@/domain/shared/suites/suites'
+import { collectionTypes } from '@/domain/collections/collection-types/collection-types'
+import { suites } from '@/domain/suites/suites'
 import { router } from '@/routes'
 import { defaultPath } from '@/routes/paths/paths'
 

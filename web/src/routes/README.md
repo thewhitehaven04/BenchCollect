@@ -37,7 +37,8 @@ reads `to.params.suite` and `to.params.type`, and throws if they are not strings
 resolve; the path pattern makes the second case unreachable. It returns the codes the
 screen uses: `{ suite: TSuite, collectionType: TCollectionType }`. So the URL carries
 `spec-cpu-2017/results` and the screen receives `spec_cpu_2017`/`observations`; the mapping
-itself lives only in `domain/shared/suites/suites.ts` (see
+syncs the suite vocabulary in `domain/suites/suites.ts` and collection types in
+`domain/collections/collection-types/collection-types.ts` (see
 [`domain/collections`](../domain/collections/README.md)).
 
 Pinned by `routes/index.spec.ts` (redirect, every slug pair, unknown/case/code-shaped/trailing
@@ -67,13 +68,16 @@ not the rules:
   a page-size change resets offset to 0 and keeps the filter; "back to first" sets offset 0.
 - **Rendering.** `SuiteTypeSwitch` (suite and type tab bars) and `BenchmarkFilter` above a
   `ListState` driven by `view.state` with `@retry="refetch()"` and
-  `@back-to-first="onBackToFirst"`. The view supplies `#loading` (`TableSkeleton` with
-  `rows = params.limit` and the computed `collectionColumns(collectionType)`) and
-  `#outOfRange` (its own total sentence); error, empty and the default actions come from
-  `ListState`. The slot content wraps `CollectionTable` in a div carrying
-  `:aria-busy="view.refetching"` and an opacity dim while refetching. `PaginationControls`
-  renders unless the state is `loading`, with the served total, requested limit/offset,
-  `refetching` and `PAGE_SIZE_OPTIONS`.
+  `@back-to-first="onBackToFirst"`. `useLayoutFamily()` supplies the layout family; on
+  phone-family widths observations render `RecordList` with one `ObservationRecord` per
+  row, while desktop observations and aggregates at every width keep `CollectionTable`.
+  The view supplies `#loading` (`RecordSkeleton` on phone observations, otherwise
+  `TableSkeleton` with `rows = params.limit` and the computed
+  `collectionColumns(collectionType)`) and `#outOfRange` (its own total sentence); error,
+  empty and the default actions come from `ListState`. The slot content wraps the active
+  presentation in a div carrying `:aria-busy="view.refetching"` and an opacity dim while
+  refetching. `PaginationControls` renders unless the state is `loading`, with the served
+  total, requested limit/offset, `refetching` and `PAGE_SIZE_OPTIONS`.
 - `columns` is `collectionColumns(props.collectionType)` — the same list the table header
   uses (`components/domain/CollectionTable/columns.ts`), so the skeleton header cannot
   disagree with the table.
@@ -88,8 +92,9 @@ forbids `vue-router` inside `components/`; only the rendering is the shared `Tab
 `CollectionView.spec.ts` pins: skeleton while loading, error panel with pagination still
 mounted, out-of-range with the true total, empty at zero and at a later offset, table and
 pagination on success, rows kept while the next page fetches, non-canonical query replaced,
-offset dropped on filter change and page-size change, and back-to-first navigating to
-offset 0.
+offset dropped on filter change and page-size change, back-to-first navigating to offset 0,
+the phone-family observation records/record-skeleton branches, switching without refetching
+or URL changes, unchanged aggregates, and the `Copies` column label.
 
 ## What stays in a route, and what leaves
 
@@ -100,7 +105,7 @@ check is in the [shared components contract](../components/shared/README.md#what
   the call to `useCollectionQuery`, URL resolution through `routes/paths`, and pushing a
   route.
 - **Leaves:** any rule — slug↔code mappings and benchmark vocabularies go to
-  `domain/shared/suites`; bounds, canonical query and switch targets to
+  `domain/suites`; collection types, bounds, canonical query and switch targets to
   `domain/collections`; DTO mapping and error wording to `data/collections`; generic page
   mechanics and view-state precedence to `lib/use-collection-query`; reusable
   presentation to `components/domain` (business-aware) or `components/shared`

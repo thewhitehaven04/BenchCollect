@@ -1,5 +1,6 @@
+import type { TCollectionType } from '@/domain/collections/collection-types/collection-types'
 import type { TListParams } from '@/domain/collections/models'
-import { benchmarkFromSlug, slugOfBenchmark, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
+import { benchmarkFromSlug, slugOfBenchmark, type TSuite } from '@/domain/suites/suites'
 
 export const LIMIT_MIN = 1
 export const LIMIT_MAX = 100

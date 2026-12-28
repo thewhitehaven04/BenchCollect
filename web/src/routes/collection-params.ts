@@ -1,4 +1,5 @@
-import { collectionTypeFromSlug, suiteFromSlug, type TCollectionType, type TSuite } from '@/domain/shared/suites/suites'
+import { collectionTypeFromSlug, type TCollectionType } from '@/domain/collections/collection-types/collection-types'
+import { suiteFromSlug, type TSuite } from '@/domain/suites/suites'
 
 export type TCollectionParams = { suite: TSuite; collectionType: TCollectionType }
 

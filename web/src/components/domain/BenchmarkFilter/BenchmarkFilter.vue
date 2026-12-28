@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import Select from '@/components/shared/Select/Select.vue'
-import { benchmarks, type TSuite } from '@/domain/shared/suites/suites'
+import { benchmarks, type TSuite } from '@/domain/suites/suites'
 
 const ALL = 'all'
 

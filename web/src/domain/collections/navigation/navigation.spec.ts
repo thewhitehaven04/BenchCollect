@@ -1,13 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { benchmarkFromSlug } from '@/domain/shared/suites/suites'
+import { benchmarkFromSlug } from '@/domain/suites/suites'
 import { targetForSwitch } from './navigation'
 
 // The drop branch only fires for a future suite with a divergent benchmark vocabulary; today both suites share the
 // four slugs, so the spec forces a miss at the vocabulary seam instead of inventing a suite.
 const state = vi.hoisted(() => ({ dropBenchmark: false }))
 
-vi.mock('@/domain/shared/suites/suites', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@/domain/shared/suites/suites')>()
+vi.mock('@/domain/suites/suites', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('@/domain/suites/suites')>()
     return {
         ...actual,
         benchmarkFromSlug: (suite: Parameters<typeof actual.benchmarkFromSlug>[0], slug: string) =>
