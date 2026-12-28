@@ -30,7 +30,7 @@ public sealed class Spec2017SubmissionLoaderTests
 
         var result = await IngestTestDb.QueryAsync<ResultRow>(
             """
-            select r.source as Source, s.quarter as Quarter
+            select r.source as Source, s.quarter as Quarter, s.result_date::text as ResultDate
               from result r
               join spec_result s on s.result_id = r.id
              where r.result_key = @key
@@ -38,6 +38,18 @@ public sealed class Spec2017SubmissionLoaderTests
             new { key = ResultKey });
         Assert.Equal("spec_cpu_2017", Assert.Single(result).Source);
         Assert.Equal("2026q3", result[0].Quarter);
+        Assert.Equal("2026-08-11", result[0].ResultDate);
+
+        var viewDate = await IngestTestDb.ScalarAsync<string>(
+            """
+            select result_date::text
+              from v_observation
+             where source = 'spec_cpu_2017'
+               and result_key = @key
+             limit 1
+            """,
+            new { key = ResultKey });
+        Assert.Equal("2026-08-11", viewDate);
 
         var baseMeasurement = await MeasurementAsync(ResultKey, "2017_fp_base");
         var peakMeasurement = await MeasurementAsync(ResultKey, "2017_fp_peak");
@@ -123,7 +135,7 @@ public sealed class Spec2017SubmissionLoaderTests
         return Assert.Single(rows);
     }
 
-    private sealed record ResultRow(string Source, string Quarter);
+    private sealed record ResultRow(string Source, string Quarter, string? ResultDate);
 
     private sealed record MeasurementRowView(Guid Id, Guid ConfigurationId, decimal Value, string Label);
 

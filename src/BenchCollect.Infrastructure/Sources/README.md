@@ -4,13 +4,15 @@ The SPEC ingest machinery shared by every suite, plus one folder per suite.
 
 Surface:
 
-- `Spec/SpecSuiteProfile` — source code, suite label, year, CSV file prefix.
+- `Spec/SpecSuiteProfile` — source code, suite label, year, CSV file prefix; `ISpecSuiteSource`
+  lets a suite source expose its profile.
 - `Spec/` also holds `IndexParser`, `SpecCsvParser` with `SpecSubmission`,
   `SpecAggregateValue`, `SpecSubtestValue`, `SpecMachine` and the
-  `SpecComponent`/`SpecMode`/`SpecLevel` enums, `SpecResultLedger`, `SpecSubmissionLoader`
-  and `FixtureArtefacts`.
-- `Spec2026/` and `Spec2017/` hold only their own constants and frontier source adapters.
-  Implements `IFrontierSource`, `IResultLedger`, `ISubmissionLoader`.
+  `SpecComponent`/`SpecMode`/`SpecLevel` enums, `SpecResultLedger` (`IResultLedger`),
+  `SpecSubmissionLoader` (`ISubmissionLoader`), `FixtureArtefacts`, and `SpecResultKey` for
+  the date embedded in a result key.
+- `Spec2026/` and `Spec2017/` hold only their own constants and frontier source adapters
+  implementing `ISpecSuiteSource`, an `IFrontierSource` that exposes its suite profile.
 
 Invariants:
 
@@ -19,6 +21,8 @@ Invariants:
   shared files are parameterised by the profile.
 - Unresolved names are recorded in `unmatched_name`, never invented.
 - The `result`/`spec_result` SQL exists once, in the ledger.
+- `spec_result.result_date` is derived from the result key; malformed or invalid keys store
+  null instead of failing ingest.
 - Compiler disclosures are parsed per `;` clause; each clause owns its languages, release
   and build, and an unknown family keeps a null release.
 - Subtest lookup is suite-scoped: `(suite, code)`, and unknown codes are skipped.

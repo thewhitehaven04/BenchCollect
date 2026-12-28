@@ -1,3 +1,5 @@
+using BenchCollect.Application.Sources.Ports;
+
 namespace BenchCollect.Infrastructure.Sources.Spec;
 
 /// <summary>
@@ -9,3 +11,9 @@ public sealed record SpecSuiteProfile(
     string SuiteLabel,
     string Year,
     string CsvFilePrefix);
+
+/// <summary>A SPEC frontier source that carries its suite profile.</summary>
+public interface ISpecSuiteSource : IFrontierSource
+{
+    SpecSuiteProfile Profile { get; }
+}
