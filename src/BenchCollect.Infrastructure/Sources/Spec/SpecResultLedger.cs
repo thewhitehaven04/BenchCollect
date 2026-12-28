@@ -10,6 +10,8 @@ namespace BenchCollect.Infrastructure.Sources.Spec;
 /// </summary>
 public sealed class SpecResultLedger(string connectionString, IFrontierSource source) : IResultLedger
 {
+    private readonly SpecSuiteProfile? _profile = (source as ISpecSuiteSource)?.Profile;
+
     public async Task<IReadOnlyList<RecordedResult>> RecordAsync(
         IReadOnlyList<string> resultKeys,
         string unit,
@@ -30,12 +32,16 @@ public sealed class SpecResultLedger(string connectionString, IFrontierSource so
                 """,
                 new { sourceCode = source.SourceCode, key }, transaction);
 
+            var resultDate = _profile is null ? null : SpecResultKey.ParseDate(key, _profile);
             await connection.ExecuteAsync(
                 """
-                insert into spec_result (result_id, quarter) values (@resultId, @unit)
-                on conflict (result_id) do update set quarter = excluded.quarter
+                insert into spec_result (result_id, quarter, result_date)
+                values (@resultId, @unit, @resultDate)
+                on conflict (result_id) do update set
+                    quarter = excluded.quarter,
+                    result_date = excluded.result_date
                 """,
-                new { resultId, unit }, transaction);
+                new { resultId, unit, resultDate }, transaction);
 
             recorded.Add(new RecordedResult(ResultKey: key, ResultId: resultId));
         }

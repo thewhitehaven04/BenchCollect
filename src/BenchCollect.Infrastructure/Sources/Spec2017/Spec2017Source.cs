@@ -7,9 +7,11 @@ namespace BenchCollect.Infrastructure.Sources.Spec2017;
 /// SPEC CPU 2017's frontier identity. Its quarter directories share a name and host with
 /// 2026's, so both sort keys are namespaced: `fetch_target` is unique on (host, sort_key).
 /// </summary>
-public sealed class Spec2017Source : IFrontierSource
+public sealed class Spec2017Source : ISpecSuiteSource
 {
-    public string SourceCode => "spec_cpu_2017";
+    public SpecSuiteProfile Profile => Spec2017Profile.Instance;
+
+    public string SourceCode => Profile.SourceCode;
 
     public string UnitIndexKind => "quarter_index";
 
@@ -24,5 +26,5 @@ public sealed class Spec2017Source : IFrontierSource
     public string ResultSortKey(string unit, string resultKey) => $"result:cpu2017:{unit}:{resultKey}";
 
     public IReadOnlyList<string> ReadResultKeys(string indexHtml) =>
-        IndexParser.ParseResultKeys(indexHtml, "cpu2017-");
+        IndexParser.ParseResultKeys(indexHtml, Profile.CsvFilePrefix);
 }
