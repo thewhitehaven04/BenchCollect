@@ -83,7 +83,8 @@ Pure semantic switch targets, no URL string and no query object.
       codes are disjoint.
     - Exports the tables (`suites`, `collectionTypes`, `benchmarks`) and the only lookups:
       `suiteFromSlug`, `collectionTypeFromSlug`, `benchmarkFromSlug(suite, slug)` (null for an
-      unknown slug) and `slugOfSuite`, `slugOfCollectionType`, `slugOfBenchmark`. Pinned by
+      unknown slug), `slugOfSuite`, `slugOfCollectionType`, `slugOfBenchmark` and
+      `suiteOfBenchmark(code)` (null for an unknown code). Pinned by
       `suites.spec.ts`.
     - **The URL speaks user-facing slugs; the API and the code speak codes.** The single
       mapping lives here; `routes/collection-params.ts` is the single path-parameter
@@ -91,9 +92,18 @@ Pure semantic switch targets, no URL string and no query object.
 - **`blocks.ts`** — the shared projection blocks: `TProductView { vendor, model, isa? }`,
   `TProvenanceView { label, href, note? }`, `TBenchmarkView { code, unit?, direction? }`,
   `TDirection = 'higher' | 'lower' | 'neutral'`.
-- **`format/format.ts`** — value and count meaning, returning `string | null`.
+- **`format/format.ts`** — suite-agnostic value and count meaning, returning `string | null`.
   `formatValue(v, unit?)`: null/undefined or an empty/whitespace-only string is `null`; a
   number and its string form format identically (`String(v)`); the unit is appended with a
   space only when a value is present. `formatCount(v)` is `formatValue(v)` with no unit.
-  It never emits a dash — rendering absence is the presentation layer's job
+  No formatter emits a dash — rendering absence is the presentation layer's job
   (`ValueText`). Pinned by `format.spec.ts`.
+- **Suite value formatting** — benchmark-aware formatting lives in the suite domain, split
+  per suite family rather than collected in the generic format module:
+  `suites/spec-format/spec-format.ts` rounds SPEC numeric values to one decimal
+  (`1234.545005` → `1234.5`; non-numeric strings preserved) and formats copy counts in
+  SPEC n-copy notation (`formatSpecCopyCount` → `4-copy`, `null` when absent);
+  `suites/value-format/value-format.ts` resolves the suite from the benchmark code via
+  `suiteOfBenchmark` and dispatches to that suite's formatter, falling back to raw
+  `formatValue` for unknown benchmarks and appending units. `TSuite`-keyed dispatch is
+  exhaustive, so a new suite requires a formatter entry. Pinned by the colocated specs.

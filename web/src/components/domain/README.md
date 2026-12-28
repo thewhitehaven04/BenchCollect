@@ -13,8 +13,9 @@ Decisions: D49, D50, D51; R8, R12.
   `domain/shared/blocks`.
 - Business presentation vocabulary: which columns an observation or aggregate table has,
   how a direction reads in words, how a statistics group is laid out.
-- Applying the domain's formatters (`formatValue`, `formatCount`) at the presentation
-  boundary and handing the results to shared primitives such as `ValueText`.
+- Applying the domain's formatters (`formatValue`, `formatCount`, `formatSpecCopyCount`,
+  `formatBenchmarkValue`) at the presentation boundary and handing the results to shared
+  primitives such as `ValueText`.
 
 It does **not** own rules: slug mapping, bounds, canonical queries and switch targets live
 in `domain/`; fetching and DTO mapping in `data/`; page mechanics in `lib/`; generic
@@ -43,18 +44,25 @@ rule 3 (components never import transport/routes/router) does. Rule 9 constrains
   `ObservationRow` when `row.kind === 'observation'`, otherwise an `AggregateRow`.
 - `CollectionTable/columns.ts` — the column descriptor, the one place the labels per shape
   are declared: `collectionColumns('observations')` = `Benchmark, Product, Platform, Value,
-  Workers, Spec, Provenance`; `collectionColumns('aggregates')` = `Benchmark, Product,
-  Platform, Workers, Statistics`. Shared by the table header and by the view's
+  Copies, Spec, Provenance`; `collectionColumns('aggregates')` = `Benchmark, Product,
+  Platform, Copies, Statistics`. Shared by the table header and by the view's
   `TableSkeleton`, so the two cannot drift.
+- `ObservationRecord/ObservationRecord.vue` — props `row: TObservationRowView`; declares a
+  `tap` event in its emits surface (outline only: no handler attached and no page listens
+  yet). Renders the phone-family primary-only record: `ProductBadge` and the score
+  (`formatBenchmarkValue(row.value, row.benchmark)`) in the top row; benchmark code (`BenchmarkHeader`), the
+  SPEC n-copy count (`formatSpecCopyCount(row.workers)` → e.g. `4-copy`) and a right-aligned
+  compact `ProvenanceLink` (`showNote=false`) in the meta row. Platform and spec are
+  omitted; no disclosure or expanded state.
 - `ObservationRow/ObservationRow.vue` — props `row: TObservationRowView`. One `TR`:
   benchmark code in monospace; `ProductBadge`; platform; `ValueText` of
-  `formatValue(row.value)`; `ValueText` of `formatCount(row.workers)`; the SPEC block —
+  `formatBenchmarkValue(row.value, row.benchmark)`; `ValueText` of `formatCount(row.workers)`; the SPEC block —
   `level`, `mode`, `quarter` filtered to present strings and rendered as separate spans
   (no separator join), or `ValueText` with null (the em dash) when there are none; and
   `ProvenanceLink`.
 - `AggregateRow/AggregateRow.vue` — props `row: TAggregateRowView`. One `TR`:
   `BenchmarkHeader`; `ProductBadge`; platform; `ValueText` of `formatCount(row.workers)`;
-  `StatisticsBlock` with the row's statistics and `benchmark.unit`.
+  `StatisticsBlock` with the row's statistics and `benchmark`.
 
 **Business blocks**
 
@@ -66,13 +74,15 @@ rule 3 (components never import transport/routes/router) does. Rule 9 constrains
 - `ProductBadge/ProductBadge.vue` — props `product: TProductView`. Vendor as muted small
   text when present, the model in a secondary `Badge`, the ISA code as muted small text
   when present — three separate elements in a wrapping row.
-- `ProvenanceLink/ProvenanceLink.vue` — props `provenance: TProvenanceView`. Renders the
-  shared `ExternalLink` with the provenance label and href, and beneath it, when a note is
-  present, `ValueText` with `muted` showing the result key. No `target`/`rel` logic here:
+- `ProvenanceLink/ProvenanceLink.vue` — props `provenance: TProvenanceView`,
+  `showNote?: boolean` (true), `truncate?: boolean` (false). Renders the shared
+  `ExternalLink` with the provenance label and href, and beneath it, when `showNote` is
+  true and a note is present, `ValueText` with `muted` showing the result key. The phone
+  record passes `:show-note="false"` and `:truncate="true"`. No `target`/`rel` logic here:
   `ExternalLink` owns it.
 - `StatisticsBlock/StatisticsBlock.vue` — props `statistics: TAggregateRowView['statistics']`,
-  `unit?: string`. Maps the group to labelled cells — `runs` via `formatCount(runCount)`,
-  `min`, `max`, `mean`, `median` via `formatValue(value, unit)` — and renders them as a
+  `benchmark: TBenchmarkView`. Maps the group to labelled cells — `runs` via `formatCount(runCount)`,
+  `min`, `max`, `mean`, `median` via `formatBenchmarkValue(value, benchmark.code, benchmark.unit)` — and renders them as a
   `<dl>` of label/value pairs with `ValueText` for each value. It is the first site for the
   shared `LabelledItem` candidate; the mapping out of the statistics object stays here.
 
@@ -96,12 +106,13 @@ and 6) and editorial here.
 - If a piece is generic presentation with no business word — a state panel, a value with
   an em dash, a page range, an external link, a select over strings — it belongs in
   `components/shared/` and is promoted by the path in that layer's README. `ValueText`,
-  `ExternalLink`, `Select`, `TabBar`, `ListState`, `TableSkeleton` and `PaginationControls`
-  are already there; `CollectionTable` and `BenchmarkFilter` are here because they name
-  suites, benchmarks or a table shape.
+  `ExternalLink`, `Select`, `TabBar`, `ListState`, `TableSkeleton`, `RecordList`,
+  `RecordSkeleton` and `PaginationControls` are already there; `CollectionTable` and
+  `BenchmarkFilter` are here because they name suites, benchmarks or a table shape.
 - A domain component composes shared and UI components rather than duplicating their
-  markup. `ObservationRow` delegates the workers cell to `ValueText`, `ProvenanceLink` to
-  `ExternalLink`, `BenchmarkFilter` to `Select`.
+  markup. `ObservationRow` delegates the copy-count cell to `ValueText`, `ProvenanceLink`
+  to `ExternalLink`, `ObservationRecord` to `RecordList` at the view, `BenchmarkFilter` to
+  `Select`.
 - A shared component never imports this layer; the dependency points down.
 
 No component in `components/domain/` has its own spec today. Their behaviour is pinned where

@@ -8,6 +8,7 @@ import {
     slugOfCollectionType,
     slugOfSuite,
     suiteFromSlug,
+    suiteOfBenchmark,
     suites,
 } from './suites'
 
@@ -46,6 +47,16 @@ describe('suites vocabulary', () => {
         expect(benchmarkFromSlug('spec_cpu_2017', '2017_int_base')).toBeNull()
         expect(benchmarkFromSlug('spec_cpu_2017', 'INTEGER-BASE')).toBeNull()
         expect(slugOfBenchmark('spec_cpu_2017', 'bogus')).toBeNull()
+    })
+
+    it('finds the suite for every benchmark code and null for unknown codes', () => {
+        for (const suite of suites) {
+            for (const benchmark of benchmarks[suite.code]) {
+                expect(suiteOfBenchmark(benchmark.code)).toBe(suite.code)
+            }
+        }
+        expect(suiteOfBenchmark('bogus')).toBeNull()
+        expect(suiteOfBenchmark('')).toBeNull()
     })
 
     it('covers every union member in the tables', () => {

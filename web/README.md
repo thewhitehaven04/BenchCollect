@@ -53,7 +53,7 @@ the rules below. Edges point downward only.
 
 | Folder                             | Role                                                                                                                                 | May import (own tree unless a package)                                                                    | Imported by                                                |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `lib/`                             | Generic utilities and composables: `utils.ts` (`cn` via `createCn(tables)`), `key/`, `use-collection-query/`                         | nothing of ours; rule 5 allows only `lib/utils.ts` → the generated `lib/cn-tables.ts`                     | everything                                                 |
+| `lib/`                             | Generic utilities and composables: `utils.ts` (`cn` via `createCn(tables)`), `key/`, `use-collection-query/`, `use-layout-family/`   | nothing of ours; rule 5 allows only `lib/utils.ts` → the generated `lib/cn-tables.ts`                     | everything                                                 |
 | `components/ui/`                   | Library primitives over the design tokens: copied shadcn-vue behaviour plus hand-written markup wrappers                             | `vue`, `reka-ui`, `class-variance-authority`, `@vueuse/core`, `@lucide/vue`, `@/lib/utils`, its own files | `components/shared`, `components/domain`, `routes`         |
 | `components/shared/`               | Data-agnostic presentation above the primitives                                                                                      | `components/ui/`, `lib/`, its own layer, `vue`, `@lucide/vue`                                             | `components/domain`, `routes`                              |
 | `domain/shared/`                   | Business vocabulary every screen reads: suite/type/benchmark tables and slug↔code lookups, projection blocks, value/count formatting | `lib/`, own files                                                                                         | `domain/` folders, `data/`, `components/domain/`, `routes` |
@@ -83,6 +83,8 @@ Module contracts:
   presentation components.
 - [`src/lib/use-collection-query/README.md`](src/lib/use-collection-query/README.md) — view
   state statuses, loading vs refetching, precedence, page mechanics, where `QueryClient` lives.
+- [`src/lib/use-layout-family/README.md`](src/lib/use-layout-family/README.md) — the 1200px
+  phone-family/desktop matchMedia composable.
 - [`src/domain/collections/README.md`](src/domain/collections/README.md) — view models, list
   params and canonical URL rules, navigation targets, slug↔code ownership.
 - [`src/data/collections/README.md`](src/data/collections/README.md) — endpoints, generated

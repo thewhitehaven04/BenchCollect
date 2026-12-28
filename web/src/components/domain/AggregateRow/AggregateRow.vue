@@ -16,6 +16,6 @@ const props = defineProps<{ row: TAggregateRowView }>()
         <TD><ProductBadge :product="props.row.product" /></TD>
         <TD>{{ props.row.platform }}</TD>
         <TD><ValueText :value="formatCount(props.row.workers)" /></TD>
-        <TD><StatisticsBlock :statistics="props.row.statistics" :unit="props.row.benchmark.unit" /></TD>
+        <TD><StatisticsBlock :statistics="props.row.statistics" :benchmark="props.row.benchmark" /></TD>
     </TR>
 </template>

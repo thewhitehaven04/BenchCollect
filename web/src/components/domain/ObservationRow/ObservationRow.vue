@@ -5,7 +5,8 @@ import ProvenanceLink from '@/components/domain/ProvenanceLink/ProvenanceLink.vu
 import ValueText from '@/components/shared/ValueText/ValueText.vue'
 import { TD, TR } from '@/components/ui/table'
 import type { TObservationRowView } from '@/domain/collections/models'
-import { formatCount, formatValue } from '@/domain/shared/format/format'
+import { formatCount } from '@/domain/shared/format/format'
+import { formatBenchmarkValue } from '@/domain/shared/suites/value-format/value-format'
 
 const props = defineProps<{ row: TObservationRowView }>()
 
@@ -21,7 +22,7 @@ const specParts = computed(() =>
         <TD class="font-mono text-xs">{{ props.row.benchmark }}</TD>
         <TD><ProductBadge :product="props.row.product" /></TD>
         <TD>{{ props.row.platform }}</TD>
-        <TD><ValueText :value="formatValue(props.row.value)" /></TD>
+        <TD><ValueText :value="formatBenchmarkValue(props.row.value, props.row.benchmark)" /></TD>
         <TD><ValueText :value="formatCount(props.row.workers)" /></TD>
         <TD>
             <span v-if="specParts.length > 0" class="flex flex-wrap items-center gap-1">

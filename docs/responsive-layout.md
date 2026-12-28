@@ -3,9 +3,12 @@
 Target design contract for how BenchCollect's current and planned screens adapt across
 phones, tablets and desktop, and when a separate implementation is justified.
 
-Status: this is a target contract, not a description of built behaviour. Today the app has
-only the collection screen at `/benchmarks/:suite/:type`. The other screens and the separate
-presentations described here are planned and are not built yet. Scope is in
+Status: this is a target contract, not a full description of built behaviour. Today the app
+has the collection screen at `/benchmarks/:suite/:type`: its Results (observations) tab
+renders the primary-only record list (`ObservationRecord`) on phone-family widths, while
+desktop widths and the Summaries/aggregates tab keep the native table. The other screens
+and the remaining separate presentations described here are planned and are not built yet.
+Scope is in
 [`scope.md`](scope.md), open work in [`plan.md`](plan.md), and the built frontend in
 [`../web/README.md`](../web/README.md).
 
@@ -13,10 +16,10 @@ presentations described here are planned and are not built yet. Scope is in
 
 There are two layout families only: phone-family and desktop.
 
-| Family         | Width                           | Covers                                                              |
-| -------------- | ------------------------------- | ------------------------------------------------------------------- |
-| phone-family   | below 1200 CSS px               | phones and tablets                                                  |
-| desktop        | 1200 CSS px and above           | laptop and desktop displays, and large tablets reaching that width  |
+| Family       | Width                 | Covers                                                             |
+| ------------ | --------------------- | ------------------------------------------------------------------ |
+| phone-family | below 1200 CSS px     | phones and tablets                                                 |
+| desktop      | 1200 CSS px and above | laptop and desktop displays, and large tablets reaching that width |
 
 Width is measured on the actual browser layout viewport in CSS pixels. The 1200px threshold
 deliberately leaves room for approximately 80px macOS side docks on laptop-class displays.
@@ -53,16 +56,16 @@ actions and rules stay shared: formatting, ordering, filters, selection rules, U
 loading rules, actions and other domain behaviour. Presentations must not duplicate business
 logic.
 
-| Feature                         | Desktop composition                                                  | Phone-family composition                                                                      |
-| ------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Collection results and aggregates | Native data table                                                  | Records led by device and score, secondary information subordinate; no native data table as the primary presentation |
-| Selection controls              | Table-oriented selection                                             | Touch-oriented selection on records                                                           |
-| Selection actions               | Toolbar or action area                                               | Persistent bottom action bar                                                                  |
-| Loading collection data         | Table skeleton                                                       | Record skeleton                                                                               |
-| Collection search control       | Always inline in the header                                          | Expandable inline field with an active-query indicator                                        |
-| Row or marker details           | Hover and keyboard where available                                   | Tap-to-reveal or pinned details on touch                                                      |
-| Comparison digital values       | Comparison table of exact digital values                             | Readable records of exact digital values                                                      |
-| Charts                          | Separate drawing and interaction; hover-oriented details where hover and keyboard are available | Separate drawing and interaction; tap-oriented details on touch                    |
+| Feature                           | Desktop composition                                                                             | Phone-family composition                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Collection results and aggregates | Native data table                                                                               | Records led by device and score, secondary information subordinate; no native data table as the primary presentation |
+| Selection controls                | Table-oriented selection                                                                        | Touch-oriented selection on records                                                                                  |
+| Selection actions                 | Toolbar or action area                                                                          | Persistent bottom action bar                                                                                         |
+| Loading collection data           | Table skeleton                                                                                  | Record skeleton                                                                                                      |
+| Collection search control         | Always inline in the header                                                                     | Expandable inline field with an active-query indicator                                                               |
+| Row or marker details             | Hover and keyboard where available                                                              | Tap-to-reveal or pinned details on touch                                                                             |
+| Comparison digital values         | Comparison table of exact digital values                                                        | Readable records of exact digital values                                                                             |
+| Charts                            | Separate drawing and interaction; hover-oriented details where hover and keyboard are available | Separate drawing and interaction; tap-oriented details on touch                                                      |
 
 Detail reveal follows the available input, not the layout family. Hover and keyboard reveal
 details where they are available; touch uses tap-to-reveal or pinned details. This applies on

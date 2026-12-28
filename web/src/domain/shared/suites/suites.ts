@@ -68,3 +68,10 @@ export function slugOfBenchmark(suite: TSuite, code: string): string | null {
     const entry = benchmarks[suite].find((candidate) => candidate.code === code)
     return entry ? entry.slug : null
 }
+
+export function suiteOfBenchmark(code: string): TSuite | null {
+    for (const suite of suites) {
+        if (benchmarks[suite.code].some((benchmark) => benchmark.code === code)) return suite.code
+    }
+    return null
+}
