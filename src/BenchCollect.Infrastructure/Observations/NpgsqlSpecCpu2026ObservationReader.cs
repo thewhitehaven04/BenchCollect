@@ -5,7 +5,7 @@ using BenchCollect.Application.Paging;
 namespace BenchCollect.Infrastructure.Observations;
 
 /// <summary>SPEC CPU 2026's view of the observation projection.</summary>
-public sealed class NpgsqlSpecCpu2026ObservationReader(NpgsqlSpecObservationQuery query)
+public sealed class NpgsqlSpecCpu2026ObservationReader(NpgsqlObservationQuery query)
     : ISpecCpu2026ObservationReader
 {
     private const string SourceCode = "spec_cpu_2026";

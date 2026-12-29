@@ -11,7 +11,8 @@ What already exists, so the phases below are read against it: migrations and cur
 vocabulary, fixture corpora for both SPEC suites, the frontier planner/worker and loader,
 read-only observation and aggregate endpoints for 2026 and 2017, the generated TypeScript
 client, and the collection screen (results and summaries, benchmark filter, pagination)
-built on the `ui`, `shared`, `domain`, `data`, `lib` and `routes` layers. The API serves the
+built on the `ui`, `shared`, `domain`, `data`, `lib` and `routes` layers, including the
+phone-family observation record list and its 1200 CSS px layout switch. The API serves the
 built SPA when `wwwroot` is present.
 
 ## Phase 2 — Geekbench adapter (parked)
@@ -41,9 +42,14 @@ with the maths in C# and never in the client; efficiency valid only within one p
 
 Built already: the collection screen at `/benchmarks/:suite/:type`, its filter and
 pagination, the shared presentation layers, and typed data access with a view-state
-model. Not built yet:
+model. The Results (observations) collection renders the primary-only phone-family record
+list below 1200 CSS px, with its record skeleton; desktop and Summaries (aggregates) keep
+the native table. Not built yet:
 
 - **Comparison view**, chip detail and additional filters.
+- **Phone-family aggregate records and collection search control** from
+  [`responsive-layout.md`](responsive-layout.md); aggregates currently keep the table at
+  every width and collection search is not built.
 - **Charts:** a hand-written D3 layer — scales and layout from D3 submodules, DOM from Vue.
   No `d3-*` package is installed. Box plot, parallel coordinates, zoomable scatter,
   brush-to-filter, shared axes.

@@ -8,13 +8,29 @@ owned by the controllers in `Controllers/` together with the generated
 [`openapi.json`](../../openapi.json); this file covers only local composition, hosting,
 OpenAPI workflow and tests.
 
-## Composition (`Program.cs`)
+## Composition (`Program.cs` and `Composition/`)
+
+The composition module's rules are owned by
+[`Composition/README.md`](Composition/README.md).
 
 `Program.cs` is top-level statements plus `public partial class Program;` at the end, so
-`WebApplicationFactory<Program>` can anchor on it in tests. It does four things.
+`WebApplicationFactory<Program>` can anchor on it in tests. It delegates composition to
+explicit extension methods under `Composition/`:
 
-**1. Connection string.** `builder.Configuration.GetConnectionString("BenchCollect")`, else
-the `BENCHCOLLECT_DB` environment variable, else
+- `Composition/DatabaseConnectionString.cs` resolves the connection string.
+- `Composition/ApiComposition.cs` is the one entrypoint, `AddBenchCollectApi`, which calls
+  the feature modules and the API surface.
+- `Composition/ObservationReads.cs` registers the shared observation query, its port,
+  source readers and observation/search handlers.
+- `Composition/AggregateReads.cs` registers the aggregate reader and handler.
+- `Composition/ApiSurface.cs` registers compression, OpenAPI and MVC, and owns the ordered
+  pipeline in `UseBenchCollectPipeline`.
+
+The composition does the following.
+
+**1. Connection string.** `DatabaseConnectionString.Resolve` reads
+`builder.Configuration.GetConnectionString("BenchCollect")`, else the
+`BENCHCOLLECT_DB` environment variable, else
 `Host=localhost;Port=55432;Database=benchcollect;Username=benchcollect;Password=benchcollect`.
 No connection is opened at startup; readers open one per call. This matters because the
 build-time OpenAPI generator runs the entry point against a mock server.
@@ -23,11 +39,13 @@ build-time OpenAPI generator runs the entry point against a mock server.
 
 | Service | Implementation |
 |---|---|
-| `NpgsqlSpecObservationQuery` | instance built with the connection string; the one observation SQL and row mapper |
+| `NpgsqlObservationQuery` | instance built with the connection string; the one observation SQL and row mapper |
+| `IObservationSearchReader` | the same `NpgsqlObservationQuery` instance |
 | `ISpecCpu2026ObservationReader` | `NpgsqlSpecCpu2026ObservationReader` |
 | `ISpecCpu2017ObservationReader` | `NpgsqlSpecCpu2017ObservationReader` |
 | `ListSpecCpu2026ObservationsHandler` | itself |
 | `ListSpecCpu2017ObservationsHandler` | itself |
+| `SearchObservationsHandler` | itself |
 | `IAggregateReader` | instance `NpgsqlAggregateReader(connectionString)` |
 | `ListAggregatesHandler` | itself |
 | Response compression | `AddResponseCompression`: `EnableForHttps = true`, default MIME types plus `text/javascript`, gzip and brotli providers at `CompressionLevel.Optimal` |
@@ -35,10 +53,11 @@ build-time OpenAPI generator runs the entry point against a mock server.
 | MVC | `AddControllers()` |
 
 Adapters hold configuration only; connections are created inside the calls that need them.
-A new handler or reader is registered here by type (or as an instance only when it owns no
+A new handler or reader is registered in `Composition/ObservationReads.cs` or
+`Composition/AggregateReads.cs` by type (or as an instance only when it owns no
 `IDisposable`). Nothing below this root takes an `IServiceProvider`.
 
-**3. Pipeline**, in order:
+**3. Pipeline**, in order in `Composition/ApiSurface.cs`:
 
 ```
 app.UseResponseCompression();
@@ -122,6 +141,7 @@ redirects for unknown client routes.
 | `ResponseCompressionTests` | gzip on `/assets/app.js`, `/` and `/api/health` with `Accept-Encoding: gzip`; `Vary: Accept-Encoding`; no `Content-Encoding` without `Accept-Encoding`. No database |
 | `NegativeOffsetTests` (`PaginationEndpointTests.cs`) | each list action answers `offset=-1` with the documented `400` `application/json` problem before any handler. No database |
 | `ObservationEndpointTests`, `AggregateEndpointTests`, `SpecCpu2017EndpointTests` | the list actions end to end: envelope and total, limit clamp, offset past end, statistics, provenance, and 404 for `/api/spec-cpu-9999/observations` and `/api/observations`. Database-backed except the 404 facts; gated on `BENCHCOLLECT_TEST_DB` |
+| `SearchEndpointValidationTests`, `SearchObservationsEndpointTests` | search request validation without a database; search scopes, fields, ordering, paging and alias matching against the real database; gated on `BENCHCOLLECT_TEST_DB` |
 | `PaginationEndpointTests`, `QualityIssueViewTests` | tied rows page without repeats or gaps; quality-issue view. Gated on `BENCHCOLLECT_TEST_DB` |
 
 ## Where to add or change an endpoint

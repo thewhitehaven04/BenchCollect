@@ -6,9 +6,9 @@ public static class PagingWindow
     public const int DefaultLimit = 10;
     public const int MaxLimit = 100;
 
-    public static (int Limit, int Offset) Resolve(int? limit, int? offset)
+    public static (int Limit, int Offset) Resolve(int? limit, int? offset, int defaultLimit = DefaultLimit)
     {
-        var resolvedLimit = Math.Clamp(limit ?? DefaultLimit, 1, MaxLimit);
+        var resolvedLimit = Math.Clamp(limit ?? defaultLimit, 1, MaxLimit);
         var resolvedOffset = offset ?? 0;
         if (resolvedOffset < 0)
         {

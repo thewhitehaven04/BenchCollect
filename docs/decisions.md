@@ -1637,6 +1637,35 @@ render, so renderers are audited when a member is added. A by-id 404 is a route 
 new status, never a silent `empty`. A non-collection, single-item query wrapper is a later
 candidate beside `useCollectionQuery`, not part of this change.
 
+## D52 — Cross-suite observation search: a neutral route over the shared observation query
+
+**Decided.** `GET /api/search/observations` is a neutral literal route over `v_observation`
+with required `q`, optional `suite` and `benchmarkCode`, a `limit` default of 20 (clamped
+1–100), and a non-negative `offset`; it returns `Page<Observation>`. Search terms are
+whitespace-split, lowercased, deduplicated and ANDed. Matching is case-insensitive literal
+substring over CPU vendor, CPU model, CPU aliases, platform model, platform vendor, ISA and
+OS. Ordering is `result_date desc nulls last, benchmark_code, value desc nulls last,
+measurement_id`.
+
+**Why a neutral route.** A scope of all benchmarks in one suite or all suites spans the two
+source-bound routes, and an empty text predicate with a fixed suite is a constrained case of
+the same read. The source routes stay literal and untouched; search does not become a
+`{source}` route parameter.
+
+**Shared adapter.** Search is a generalised observation read, not a separate storage edge.
+`Application/Search` declares `IObservationSearchReader`, and
+`Infrastructure/Observations/NpgsqlObservationQuery` implements it alongside the
+source-bound `ListAsync` used by the two source readers. The source readers continue to bind
+their own corpus; no `Infrastructure/Search` adapter or duplicate SQL/mapping exists.
+
+**Rejected.** Extending source-named observation ports with a source parameter; a second
+adapter for the same view; querying both source endpoints and merging pages client-side
+(wrong order, total and pagination); fuzzy matching for a substring requirement (no
+extension or index needed at the current corpus size).
+
+**Consequence.** Search needs no schema change; it reuses `v_observation` and `result_date`.
+The route is additive and the existing observation and aggregate contracts are unchanged.
+
 ---
 
 ## Rulings R1–R25 — component layers
