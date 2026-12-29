@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { GetHealthData, GetHealthResponses, ListSpecCpu2017AggregatesData, ListSpecCpu2017AggregatesErrors, ListSpecCpu2017AggregatesResponses, ListSpecCpu2017ObservationsData, ListSpecCpu2017ObservationsErrors, ListSpecCpu2017ObservationsResponses, ListSpecCpu2026AggregatesData, ListSpecCpu2026AggregatesErrors, ListSpecCpu2026AggregatesResponses, ListSpecCpu2026ObservationsData, ListSpecCpu2026ObservationsErrors, ListSpecCpu2026ObservationsResponses } from './types.gen';
+import type { GetHealthData, GetHealthResponses, ListSpecCpu2017AggregatesData, ListSpecCpu2017AggregatesErrors, ListSpecCpu2017AggregatesResponses, ListSpecCpu2017ObservationsData, ListSpecCpu2017ObservationsErrors, ListSpecCpu2017ObservationsResponses, ListSpecCpu2026AggregatesData, ListSpecCpu2026AggregatesErrors, ListSpecCpu2026AggregatesResponses, ListSpecCpu2026ObservationsData, ListSpecCpu2026ObservationsErrors, ListSpecCpu2026ObservationsResponses, SearchObservationsData, SearchObservationsErrors, SearchObservationsResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -19,6 +19,8 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 };
 
 export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>): RequestResult<GetHealthResponses, unknown, ThrowOnError> => (options?.client ?? client).get<GetHealthResponses, unknown, ThrowOnError>({ url: '/api/health', ...options });
+
+export const searchObservations = <ThrowOnError extends boolean = false>(options: Options<SearchObservationsData, ThrowOnError>): RequestResult<SearchObservationsResponses, SearchObservationsErrors, ThrowOnError> => (options.client ?? client).get<SearchObservationsResponses, SearchObservationsErrors, ThrowOnError>({ url: '/api/search/observations', ...options });
 
 export const listSpecCpu2017Observations = <ThrowOnError extends boolean = false>(options?: Options<ListSpecCpu2017ObservationsData, ThrowOnError>): RequestResult<ListSpecCpu2017ObservationsResponses, ListSpecCpu2017ObservationsErrors, ThrowOnError> => (options?.client ?? client).get<ListSpecCpu2017ObservationsResponses, ListSpecCpu2017ObservationsErrors, ThrowOnError>({ url: '/api/spec-cpu-2017/observations', ...options });
 

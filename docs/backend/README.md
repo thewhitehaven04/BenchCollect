@@ -69,6 +69,7 @@ Handlers, driven ports, read models.
 - [Observations](../../src/BenchCollect.Application/Observations/README.md) — the SPEC 2026 and 2017 observation read use cases, read models and source-named ports.
 - [Paging](../../src/BenchCollect.Application/Paging/README.md) — `Page<T>` and the `limit`/`offset` window.
 - [Products](../../src/BenchCollect.Application/Products/README.md) — the shared `Product` block.
+- [Search](../../src/BenchCollect.Application/Search/README.md) — the cross-suite observation search use case: `SearchObservationsHandler`, `IObservationSearchReader`.
 - [Sources](../../src/BenchCollect.Application/Sources/README.md) — `IFrontierSource` and `IResultLedger`.
 
 ### Domain
@@ -84,7 +85,7 @@ Driven adapters.
 - [Curation](../../src/BenchCollect.Infrastructure/Curation/README.md) — `CurationFile` and `PostgresVocabularyStore`.
 - [Fetching](../../src/BenchCollect.Infrastructure/Fetching/README.md) — `CachedRobotsProvider`, `RobotsTextParser`.
 - [Http](../../src/BenchCollect.Infrastructure/Http/README.md) — `HttpArtefactFetcher`.
-- [Observations](../../src/BenchCollect.Infrastructure/Observations/README.md) — `NpgsqlSpecObservationQuery` and the two source-named readers over `v_observation`.
+- [Observations](../../src/BenchCollect.Infrastructure/Observations/README.md) — `NpgsqlObservationQuery`, the two source-named readers and the cross-suite search over `v_observation`.
 - [Postgres](../../src/BenchCollect.Infrastructure/Postgres/README.md) — `PostgresFrontierQueue` over `fetch_target` and `host_state`.
 - [Sources](../../src/BenchCollect.Infrastructure/Sources/README.md) — the SPEC machinery and its per-suite folders.
 - [Sources/Spec](../../src/BenchCollect.Infrastructure/Sources/Spec/README.md) — shared SPEC index/CSV parsing, ledger, submission loader, fixture reader.
@@ -95,4 +96,5 @@ Driven adapters.
 ### Composition roots
 
 - [BenchCollect.Api](../../src/BenchCollect.Api/README.md) — controllers, registrations, OpenAPI, static SPA hosting, response compression.
+- [Composition](../../src/BenchCollect.Api/Composition/README.md) — the Api's explicit service graph and ordered HTTP pipeline rules.
 - [BenchCollect.Ingest](../../src/BenchCollect.Ingest/README.md) — CLI verbs, options, exit codes, per-run DI, deploy ownership.

@@ -12,9 +12,9 @@ comparison and analysis.
   `load`, `plan`, `work` and `requeue`.
 - **Sources.** SPEC CPU 2026 and SPEC CPU 2017 are both implemented as separate sources
   with their own identity and routes. Geekbench 7 and 6 are parked on a managed challenge.
-- **API.** Read-only HTTP JSON for both suites: observations and replicate aggregates
-  (shown as results and summaries), plus a health route. The API serves the built SPA
-  from `wwwroot` through static files and an `index.html` fallback when that directory is
+- **API.** Read-only HTTP JSON for both suites: observations, replicate aggregates and
+  cross-suite observation search, plus a health route. The API serves the built SPA from
+  `wwwroot` through static files and an `index.html` fallback when that directory is
   present; otherwise it still answers the API and `/openapi`.
 - **Web.** Vue 3 SPA with the collection screen at `/benchmarks/:suite/:type` (filters,
   pagination, results and summaries). The comparison view, chip detail and charts are

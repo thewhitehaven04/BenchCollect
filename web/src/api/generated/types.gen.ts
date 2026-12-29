@@ -23,6 +23,13 @@ export type Observation = {
     provenance: Provenance;
 };
 
+export type PageOfObservation = {
+    items: Array<Observation>;
+    total: number | string;
+    limit: number | string;
+    offset: number | string;
+};
+
 export type PageOfReplicateAggregate = {
     items: Array<ReplicateAggregate>;
     total: number | string;
@@ -116,6 +123,37 @@ export type GetHealthResponses = {
 };
 
 export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type SearchObservationsData = {
+    body?: never;
+    path?: never;
+    query: {
+        q: string;
+        suite?: string;
+        benchmarkCode?: string;
+        limit?: number | string;
+        offset?: number | string;
+    };
+    url: '/api/search/observations';
+};
+
+export type SearchObservationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: ValidationProblemDetails;
+};
+
+export type SearchObservationsError = SearchObservationsErrors[keyof SearchObservationsErrors];
+
+export type SearchObservationsResponses = {
+    /**
+     * OK
+     */
+    200: PageOfObservation;
+};
+
+export type SearchObservationsResponse = SearchObservationsResponses[keyof SearchObservationsResponses];
 
 export type ListSpecCpu2017ObservationsData = {
     body?: never;

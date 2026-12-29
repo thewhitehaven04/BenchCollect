@@ -50,12 +50,12 @@ database. The rules that keeps its shape:
    does not exist.
 4. **Parsers are adapters.** Parsing is translation between an external format and the
    canonical model, not a domain rule.
-5. **Two composition roots, one mechanism.** `Api/Program.cs` and `Ingest/Program.cs` are
-   the only places that name adapters. Both wire with `Microsoft.Extensions.DependencyInjection`:
-   Api through the ASP.NET host, Ingest through a `ServiceCollection` built per run.
-   Registrations are explicit — no scanning, no registration by convention — and no
-   `IServiceProvider` appears below a composition root. That last rule is enforced by review,
-   not by a test.
+5. **Two composition roots, one mechanism.** The Api composition (`Program.cs` and its
+   `Composition/` extension files) and `Ingest/Program.cs` are the only places that name
+   adapters. Both wire with `Microsoft.Extensions.DependencyInjection`: Api through the
+   ASP.NET host, Ingest through a `ServiceCollection` built per run. Registrations are
+   explicit — no scanning, no registration by convention — and no `IServiceProvider` appears
+   below a composition root. That last rule is enforced by review, not by a test.
 6. **No entity, aggregate or repository layer.** The domain is value objects and pure
    functions; invariants live in SQL constraints and in tests. The project does not grow into
    DDD by ambition.
@@ -138,19 +138,22 @@ Lifetimes and ownership:
 
 ### Read path: HTTP to JSON
 
-`Api` controller (`HealthController`, `SpecCpu2026Controller`, `SpecCpu2017Controller`)
-calls a handler in `Application`: `ListSpecCpu2026ObservationsHandler` /
-`ListSpecCpu2017ObservationsHandler` or `ListAggregatesHandler`. The observation handlers
+`Api` controllers (`HealthController`, `SpecCpu2026Controller`, `SpecCpu2017Controller`,
+`SearchController`) call handlers in `Application`:
+`ListSpecCpu2026ObservationsHandler`, `ListSpecCpu2017ObservationsHandler`,
+`ListAggregatesHandler` or `SearchObservationsHandler`. The source observation handlers
 call a source-named driven port (`ISpecCpu2026ObservationReader` /
-`ISpecCpu2017ObservationReader`); the aggregate handler calls `IAggregateReader`.
+`ISpecCpu2017ObservationReader`), the aggregate handler calls `IAggregateReader`, and the
+search handler calls the neutral `IObservationSearchReader`.
 
-`Infrastructure/Observations` implements both observation readers over `v_observation`:
-one SQL and row-mapping class, `NpgsqlSpecObservationQuery`, receives the source from the
-reader that binds it. `Infrastructure/Aggregates` implements `IAggregateReader` over
-`measurement` directly, because the latest-value view cannot count replicates. Both run
-the count and the page in one repeatable-read transaction, so a page past the end still
-reports the real total. Every list projection returns `Page<T>` with the rows, the total
-under the filters and the served window.
+`Infrastructure/Observations` implements both observation readers and the cross-suite
+search over `v_observation`: one SQL and row-mapping class, `NpgsqlObservationQuery`,
+receives the source from the source-named reader for collection reads, and takes optional
+suite/benchmark filters and normalized text terms for search. `Infrastructure/Aggregates`
+implements `IAggregateReader` over `measurement` directly, because the latest-value view
+cannot count replicates. Both run the count and the page in one repeatable-read
+transaction, so a page past the end still reports the real total. Every list projection
+returns `Page<T>` with the rows, the total under the filters and the served window.
 
 ### Plan: fill the frontier
 
